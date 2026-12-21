@@ -27,6 +27,8 @@ import { known } from './font.js';
 
 uppd.startaAppuppdatering();      // inom 15 s, annars rullar Capgo tillbaka till förra versionen
 const mat = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
+// köpflödet i stats8 version 2 (rapporten p2): varifrån butiken öppnades och vad som hände med varje köp
+const s8 = (f, ...a) => { try { window.stats8?.[f]?.(...a); } catch { /* ingen statistik */ } };
 
 // ---------- start ----------
 st.ladda();
@@ -188,7 +190,7 @@ const api = {
   pris,
   oppnad(namn) {
     ljud('open');
-    if (namn === 'butik') mat('butik_oppnad');
+    if (namn === 'butik') { mat('butik_oppnad'); s8('butik', ark.arkData()?.plats || 'hud'); }
     if (namn === 'vanner') laddaVanner();
     if (namn === 'fler') laddaFlerSpel();
   },
@@ -200,14 +202,20 @@ const api = {
     S.gems -= gems; S.mynt = Math.max(S.mynt, d.pris); st.spara(true); mat('gems_mynt');
     ark.stang(); d.gor?.();
   },
-  gemBrist() { ljud('fel'); ark.stangAlla(); ark.visa('butik', { fokus: 'gems' }); api.sett('gems'); },
+  gemBrist() { ljud('fel'); ark.stangAlla(); ark.visa('butik', { fokus: 'gems', plats: 'slut_pa_gems' }); api.sett('gems'); },
   sackMynt: () => Math.round(Math.max(100 * mult(), takt() * 60 * SACK_MIN)),
   gemBoost() { S.gems -= BOOST_GEMS; S.boost = Math.max(S.boost, Date.now()) + BOOST_MIN * 60e3; st.spara(true); ljud('upp'); mat('gems_boost'); meddela(T(['Double income for {0} minutes!', 'Dubbel intäkt i {0} minuter!'], BOOST_MIN), F.gul0); },
   gemSack() { const n = api.sackMynt(); S.gems -= SACK_GEMS; tjana(n); st.spara(true); ljud('mynt'); mat('gems_sack'); meddela(`+${tal(n)}`, F.gul0); },
   gemKaravan() { S.gems -= KARAVAN_GEMS; mack.karavan(5); st.spara(true); ljud('tuta'); mat('gems_karavan'); ark.stangAlla(); meddela(T(['A camper caravan is on its way!', 'En husbilskaravan är på väg!']), F.gul0); },
   kop(k) {
     vacka();
+    const plats = ark.oppen() || 'okand', p = butik.prisInfo(k);
+    s8('kopStart', k, plats);
     butik.buy(k).then((r) => {
+      if (r === 'ok') s8('kop', k, p?.pris, p?.valuta, plats);
+      else if (r === 'cancel') s8('kopAvbrutet', k, plats, 'avbrot');
+      else if (r === 'pending') s8('kopVantar', k, plats);
+      else if (r === 'error') s8('kopFel', k, plats, butik.senasteFel() || 'fel');
       if (r === 'ok') kopKlart(k);
       else if (r === 'web') meddela(T(['Purchases are in the App Store version.', 'Köpen finns i App Store-versionen.']), F.gul0);
       else if (r === 'owned') meddela(T(['You already own it.', 'Du har det redan.']));
@@ -215,6 +223,7 @@ const api = {
     });
   },
   aterstall() {
+    s8('aterstall');
     butik.restore().then((n) => meddela(n ? T(['Purchases restored!', 'Köpen är återställda!']) : T(['Nothing to restore.', 'Inget att återställa.'])));
   },
   placeraNy, flytta,
@@ -303,7 +312,7 @@ const api = {
   notisSvar(ja) { if (ja) notiser.askOnce(); else notiser.declineAsk(); },
   sprak(k) { bytSprak(k); },
   guideIgen() { ark.stangAlla(); P = null; flyttlage = false; guide.starta(); },
-  betyg() { mat('betyg_lank'); oppnaLank(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`); },
+  betyg() { mat('betyg_lank'); s8('betyg', 'knapp'); oppnaLank(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`); },
   lank(vad) { oppnaLank(`${WEB}${vad}.html`); },
   versionsrad: () => spel.versionsrad || `Road Diner ${VERSION}`,
   vanner: () => ({ kod: kompisar.kod(), lista: spel.vanner, laddar: spel.vannerLaddar }),
@@ -340,7 +349,7 @@ const api = {
     });
   },
   flerSpel: () => spel.flerSpel,
-  oppnaSpel(a) { mat('flerspel_klick'); oppnaLank(a.url); },
+  oppnaSpel(a) { mat('flerspel_klick'); s8('flerSpel', String(a.namn || a.id || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 30)); oppnaLank(a.url); },
   bortaTa(dubbla, gems) {
     const d = ark.arkData(); if (!d) return;
     let n = d.mynt;
@@ -513,8 +522,8 @@ function ritaHud() {
     skriv(s, px + 17, py + 4, { color: F.kram0 });
     if (id) yta(id, px, py - 4, w, 24, gor, { marg: 2 });
   };
-  piller(x0, 66, 'mynt', tal(spel.visMynt), 'hud:mynt', () => ark.visa('butik'));
-  piller(x0 + 69, 40, 'gem', tal(S.gems), 'hud:gems', () => ark.visa('butik', { fokus: 'gems' }));
+  piller(x0, 66, 'mynt', tal(spel.visMynt), 'hud:mynt', () => ark.visa('butik', { plats: 'hud_mynt' }));
+  piller(x0 + 69, 40, 'gem', tal(S.gems), 'hud:gems', () => ark.visa('butik', { fokus: 'gems', plats: 'hud_gems' }));
   // stjärnmätaren: det riktiga antalet (fler än tio när macken är klar)
   const sx = x0 + 112, m = M(), K = D.STJARNOR_KRAV, visa = m.stjarnor - spel.stjFlyg.length, puls = spel.stjPuls > 0 ? Math.round(Math.sin((0.35 - spel.stjPuls) / 0.35 * Math.PI) * 2) : 0;
   rita(G.ikon('stjarna', 12), sx, py - 1 - puls);
