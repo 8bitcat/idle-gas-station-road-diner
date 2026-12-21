@@ -350,15 +350,16 @@ function malRuta(x, y, w) {
   y += rubrik(T(['Weekend event', 'Helgens händelse']), x, y, w);
   if (h) {
     const klar = S.handelse.har >= h.mal;
-    rad(x, y, w, 56, F.gul0);
-    rita(ik(h.typ === 'husbil' ? 'husbil' : h.typ === 'veteran' ? 'veteran' : 'lastbil'), x + 5, y + 5);
+    const th = hojdFor(T(h.text), w - 12), hh = 38 + th, my = y + 22 + th;   // rutan växer med texten
+    rad(x, y, w, hh, F.gul0);
+    rita(ik(h.typ), x + 5, y + 5);
     skriv(T(h.namn), x + 21, y + 5, { color: F.rod3 });
     stycke(T(h.text), x + 6, y + 18, w - 12, { color: F.blak2 });
-    matare(x + 6, y + 44, w - 76, 6, S.handelse.har / h.mal, F.gul2, F.kram2);
-    skriv(`${Math.min(S.handelse.har, h.mal)}/${h.mal}`, x + w - 66, y + 42, { color: F.blak2, align: 'r' });
-    if (S.handelse.tagen) bock(x + w - 20, y + 40);
-    else if (klar) knapp('handelse:ta', x + w - 62, y + 36, 58, 18, `+${HANDELSE_GEMS}`, () => api.taHandelse(), { farg: 'tur', ikon: ik('gem'), ljud: null });
-    y += 60;
+    matare(x + 6, my + 2, w - 108, 6, S.handelse.har / h.mal, F.gul2, F.kram2);
+    skriv(`${Math.min(S.handelse.har, h.mal)}/${h.mal}`, x + w - 66, my, { color: F.blak2, align: 'r' });
+    if (S.handelse.tagen) bock(x + w - 20, my - 2);
+    else if (klar) knapp('handelse:ta', x + w - 62, my - 6, 58, 18, `+${HANDELSE_GEMS}`, () => api.taHandelse(), { farg: 'tur', ikon: ik('gem'), ljud: null });
+    y += hh + 4;
   } else {
     const n = nastaHandelse();
     if (n) y += brodtext(T(['Next: {0} in {1} days (Thursday to Sunday).', 'Nästa: {0} om {1} dagar (torsdag till söndag).'], T(n.h.namn), n.dagar), x, y, w) + 4;

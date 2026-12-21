@@ -95,12 +95,16 @@ export const FORDON = {
   elbil: { namn: ['electric car', 'elbil'], bransle: 'ladd', tank: 1, vikt: 0, hunger: 0.9, langd: 24 },
   lastbil: { namn: ['big rig', 'långtradare'], bransle: 'diesel', tank: 3, vikt: 0, hunger: 1, langd: 46 },
   veteran: { namn: ['vintage car', 'veteranbil'], bransle: 'bensin', tank: 1.2, vikt: 0, hunger: 0.8, langd: 26 },
+  // bara under helgens händelser (rapporten s7)
+  buss: { namn: ['school bus', 'skolbuss'], bransle: 'diesel', tank: 2.4, vikt: 0, hunger: 1, langd: 32 },
+  mattruck: { namn: ['food truck', 'matbil'], bransle: 'diesel', tank: 1.8, vikt: 0, hunger: 0.2, langd: 32 },
 };
 // bilalbumet (rapporten s3): varje fordonstyp som tankar hos dig; en full sida ger ädelstenar
 export const ALBUM = [
   { id: 'vag', namn: ['Road regulars', 'Vägens vanliga'], typer: ['bil', 'mc', 'husbil', 'pickup'] },
   { id: 'fjarran', namn: ['From far away', 'Långväga'], typer: ['jeep', 'surf', 'taxi', 'elbil'] },
   { id: 'sallsynt', namn: ['Rare rides', 'Sällsynta'], typer: ['lastbil', 'veteran', 'vip'] },
+  { id: 'helg', namn: ['Weekend guests', 'Helgens gäster'], typer: ['buss', 'mattruck',] },   // kommat: inte en text att översätta
 ];
 export const ALBUM_GEMS = 25;
 export const BILFARGER = [0xe0503a, 0xf6d050, 0x4fa3a0, 0x5a90dc, 0xf0e4cc, 0x86c04a, 0xf08a50, 0xa874d0];
@@ -182,6 +186,10 @@ export const HANDELSER = [
   { id: 'karavan', typ: 'husbil', namn: ['Camper Caravan', 'Husbilskaravanen'], text: ['Campers everywhere, and they tip double!', 'Husbilar överallt, och de ger dubbel dricks!'], mal: 20 },
   { id: 'rally', typ: 'veteran', namn: ['Vintage Car Rally', 'Veteranbilsrallyt'], text: ['Shiny vintage cars roll in and pay triple!', 'Blanka veteranbilar rullar in och betalar trefaldigt!'], mal: 15 },
   { id: 'konvoj', typ: 'lastbil', namn: ['Truck Convoy', 'Lastbilskonvojen'], text: ['A convoy of hungry truckers. The diner pays double!', 'En konvoj hungriga chaufförer. Dinern betalar dubbelt!'], mal: 12 },
+  // rapporten s7: tre till, så att samma händelse kommer var sjätte vecka. rakna: vad målet räknar (annars tankningar av typ)
+  { id: 'mcklubb', typ: 'mc', namn: ['Motorbike Club', 'Motorcykelklubben'], text: ['A biker club rides through. Bikers pay triple!', 'En motorcykelklubb kör igenom. Motorcyklisterna betalar trefaldigt!'], mal: 25 },
+  { id: 'skolbuss', typ: 'buss', namn: ['School Bus Trip', 'Skolutflykten'], text: ['School buses stop for lunch. A class lunch pays x4!', 'Skolbussar stannar för lunch. En klasslunch betalar x4!'], mal: 8 },
+  { id: 'festival', typ: 'mattruck', rakna: 'mat', namn: ['Food Truck Festival', 'Matbilsfestivalen'], text: ['Food trucks roll by on the way to the festival. Every meal pays double!', 'Matbilar rullar förbi på väg till festivalen. Varje måltid betalar dubbelt!'], mal: 50 },
 ];
 export const HANDELSE_GEMS = 30;
 

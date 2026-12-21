@@ -56,6 +56,8 @@ const MAT = (typ, farg) => {
   if (typ === 'taxi') return 0xf6d050;
   if (typ === 'husbil') return farg === 0xe0503a ? 0x6cc4bc : 0x8cd4cc;
   if (typ === 'surf') return 0xf08a50;
+  if (typ === 'buss') return 0xe8aa38;     // skolbussgul
+  if (typ === 'mattruck') return [0xff9ac8, 0x6cc4bc, 0xf6d050][farg % 3 | 0] || 0xff9ac8;
   if (typ === 'elbil') return 0xf0e4cc;
   if (typ === 'lastbil') return farg;
   if (typ === 'veteran') return [0x962a30, 0x2e5c9c, 0x3e7a36, 0xe8aa38][farg % 4 | 0] || 0x962a30;
@@ -78,7 +80,7 @@ export const SNETT = [24, 22];
 export function fordonSnett(typ, farg, ner, ram = 0) {
   const [W, H] = SNETT;
   return bild(`fs/${typ}/${farg}/${ner ? 1 : 0}/${ram}`, W, H, (P) => {
-    const c = ramp(MAT(typ, farg)), glas = R.glas, lang = typ === 'husbil' ? 17 : 15;
+    const c = ramp(MAT(typ, farg)), glas = R.glas, lang = typ === 'husbil' || typ === 'buss' || typ === 'mattruck' ? 17 : 15;
     const pt = (a, b) => { const x = (a + b) / 2, y = (a - b) / 2; return [Math.round(11.5 + x), Math.round(10.5 + (ner ? y : -y))]; };
     // hjulen först (karossen täcker det mesta av dem); de två på den nedre sidan syns
     for (const a of [-lang + 5, lang - 5]) for (const b of [-8, 8]) { const [x, y] = pt(a, b); P.rect(x - 1, y - 1, 3, 3, R.dack[1]); P.px(x, y, R.krom[2 + ram]); }
@@ -100,8 +102,9 @@ export function fordonSnett(typ, farg, ner, ram = 0) {
   });
 }
 export function fordonMatt(typ, vy) {
-  if (vy === 'h') return typ === 'lastbil' ? [50, 24] : typ === 'mc' ? [18, 16] : typ === 'husbil' ? [34, 22] : typ === 'surf' ? [30, 20] : [28, 16];
-  return typ === 'lastbil' ? [20, 34] : typ === 'mc' ? [8, 18] : typ === 'husbil' ? [18, 30] : [16, 24];
+  const stor = typ === 'husbil' || typ === 'buss' || typ === 'mattruck';
+  if (vy === 'h') return typ === 'lastbil' ? [50, 24] : typ === 'mc' ? [18, 16] : stor ? [34, 22] : typ === 'surf' ? [30, 20] : [28, 16];
+  return typ === 'lastbil' ? [20, 34] : typ === 'mc' ? [8, 18] : stor ? [18, 30] : [16, 24];
 }
 function sida(P, typ, c, ram) {
   const [w, h] = fordonMatt(typ, 'h');
@@ -134,6 +137,26 @@ function sida(P, typ, c, ram) {
     P.rect(4, 0 + b, 10, 1, R.krom[2]);
     P.px(32, 12 + b, R.gul[0]); P.px(1, 12 + b, R.rod[1]);
     P.rect(1, 16 + b, 31, 1, R.dack[2]);
+    hjul(P, 7, h - 4, ram); hjul(P, 26, h - 4, ram);
+    return;
+  }
+  if (typ === 'buss') {   // skolbussen (rapporten s7): gul, svarta ränder, en rad fönster och stoppskylten
+    platta(P, 1, 1 + b, 31, 15, c); P.rect(2, 10 + b, 29, 1, KONT); P.rect(2, 12 + b, 29, 1, KONT);
+    for (const x of [3, 8, 13, 18]) { P.rect(x, 4 + b, 4, 4, glas[1]); P.px(x, 4 + b, glas[0]); }
+    P.rect(26, 3 + b, 5, 6, glas[1]); P.px(26, 3 + b, glas[0]); P.rect(23, 4 + b, 2, 10, c[3]);
+    P.rect(22, 6 + b, 1, 3, R.rod[2]); P.px(21, 7 + b, R.rod[2]);
+    P.rect(4, 0 + b, 18, 1, c[1]); P.px(32, 12 + b, R.gul[0]); P.px(1, 12 + b, R.rod[1]);
+    P.rect(1, 16 + b, 31, 1, KONT);
+    hjul(P, 7, h - 4, ram); hjul(P, 26, h - 4, ram);
+    return;
+  }
+  if (typ === 'mattruck') {   // matbilen: luckan med randig markis, disken och en burgare på taket
+    platta(P, 1, 3 + b, 31, 13, c);
+    P.rect(6, 6 + b, 13, 5, R.tra[4]); P.rect(6, 10 + b, 13, 1, R.krom[1]); P.px(9, 8 + b, R.gul[1]); P.px(14, 8 + b, R.rod[1]);
+    for (let x = 5; x < 20; x++) P.rect(x, 4 + b, 1, 2, (x >> 1) % 2 ? VIT : R.rod[1]);
+    P.rect(26, 5 + b, 5, 5, glas[1]); P.px(26, 5 + b, glas[0]); P.rect(23, 5 + b, 2, 10, c[3]);
+    P.rect(10, 0 + b, 6, 1, R.tra[1]); P.rect(9, 1 + b, 8, 1, R.gron[1]); P.rect(9, 2 + b, 8, 1, R.tra[3]);
+    P.px(32, 12 + b, R.gul[0]); P.px(1, 12 + b, R.rod[1]); P.rect(1, 16 + b, 31, 1, R.dack[2]);
     hjul(P, 7, h - 4, ram); hjul(P, 26, h - 4, ram);
     return;
   }
@@ -176,7 +199,7 @@ function fram(P, typ, c, ram) {
     P.rect(0, 5, 8, 1, R.krom[2]);
     return;
   }
-  const s = typ === 'lastbil' ? 3 : typ === 'husbil' ? 2 : 0;
+  const s = typ === 'lastbil' ? 3 : typ === 'husbil' || typ === 'buss' || typ === 'mattruck' ? 2 : 0;
   // hjulen syns i hörnen
   P.rect(0, h - 8, 2, 5, R.dack[1]); P.rect(w - 2, h - 8, 2, 5, R.dack[1]); P.rect(0, 5, 2, 4, R.dack[1]); P.rect(w - 2, 5, 2, 4, R.dack[1]);
   platta(P, 1, 1, w - 2, h - 2, c);
@@ -190,6 +213,8 @@ function fram(P, typ, c, ram) {
   P.rect(3, tak0, w - 6, takH, c[1]); P.rect(3, tak0, w - 6, 1, c[0]);
   if (typ === 'husbil') { P.rect(4, tak0 + 2, 4, 3, R.krom[1]); P.rect(9, tak0 + 1, w - 13, 1, c[3]); }
   if (typ === 'surf') { P.rect(5, 1, 6, h - 6, 0x6cc4e4); P.rect(5, 1, 6, 1, 0xa8e4f0); }
+  if (typ === 'buss') { P.rect(2, 1, w - 4, 1, KONT); for (let y = tak0 + 2; y < tak0 + takH; y += 3) P.rect(4, y, w - 8, 1, c[2]); }
+  if (typ === 'mattruck') { P.rect(5, tak0 + 1, w - 10, 4, R.tra[1]); P.rect(5, tak0 + 2, w - 10, 1, R.gron[1]); for (let y = 2; y < tak0; y++) P.px(1, y, y % 2 ? VIT : R.rod[1]); }
   if (typ === 'taxi') { P.rect(5, tak0 + 3, w - 10, 2, VIT); P.px(7, tak0 + 3, R.rod[2]); }
   if (typ === 'pickup') { P.rect(3, 2, w - 6, 6, c[3]); P.rect(5, 3, 4, 3, R.tra[2]); }
   const vy = tak0 + takH;
@@ -217,6 +242,8 @@ function bak(P, typ, c, ram) {
   const tak0 = 7, takH = Math.round(h * 0.34);
   P.rect(3, tak0, w - 6, takH, c[1]); P.rect(3, tak0, w - 6, 1, c[0]);
   if (typ === 'surf') { P.rect(5, 2, 6, h - 6, 0x6cc4e4); P.rect(5, 2, 6, 1, 0xa8e4f0); }
+  if (typ === 'buss') { for (let y = tak0 + 2; y < tak0 + takH; y += 3) P.rect(4, y, w - 8, 1, c[2]); P.rect(2, h - 4, w - 4, 1, KONT); }
+  if (typ === 'mattruck') { P.rect(5, tak0 + 1, w - 10, 4, R.tra[1]); P.rect(5, tak0 + 2, w - 10, 1, R.gron[1]); }
   if (typ === 'husbil') { P.rect(4, tak0 + 2, 4, 3, R.krom[1]); P.rect(w - 6, h - 12, 3, 6, R.dack[1]); P.px(w - 5, h - 10, R.krom[2]); }
   if (typ === 'pickup') { P.rect(3, tak0 + takH, w - 6, 5, c[3]); P.rect(5, tak0 + takH + 1, 4, 3, R.tra[2]); }
   const by = tak0 + takH + (typ === 'pickup' ? 5 : 0);
@@ -637,6 +664,9 @@ const IKONER = {
   krona: (P) => { P.rect(1, 4, 10, 6, R.gul[1]); P.rect(1, 2, 2, 2, R.gul[1]); P.rect(5, 1, 2, 3, R.gul[1]); P.rect(9, 2, 2, 2, R.gul[1]); P.px(5, 6, R.rod[1]); P.rect(1, 9, 10, 1, R.gul[3]); },
   eld: (P) => { P.rect(3, 4, 6, 7, R.rod[1]); P.rect(4, 2, 3, 2, R.rod[1]); P.rect(7, 1, 1, 3, R.rod[1]); P.rect(4, 6, 4, 5, R.gul[1]); P.rect(5, 8, 2, 3, R.gul[0]); },
   husbil: (P) => { P.rect(1, 3, 10, 6, 0x6cc4bc); P.rect(1, 3, 10, 1, 0xa6e4dc); P.rect(2, 4, 3, 2, R.glas[1]); P.rect(8, 4, 2, 2, R.glas[1]); P.rect(1, 6, 10, 1, VIT); P.rect(2, 9, 2, 2, R.dack[1]); P.rect(8, 9, 2, 2, R.dack[1]); },
+  mc: (P) => { P.rect(1, 8, 3, 3, R.dack[1]); P.rect(8, 8, 3, 3, R.dack[1]); P.px(2, 9, R.krom[1]); P.px(9, 9, R.krom[1]); P.rect(3, 6, 6, 2, R.rod[2]); P.rect(3, 6, 6, 1, R.rod[1]); P.rect(8, 3, 1, 4, R.krom[2]); P.rect(4, 3, 3, 3, 0x5a6ea8); P.rect(4, 1, 3, 2, R.gul[1]); },
+  buss: (P) => { P.rect(1, 2, 10, 7, R.gul[2]); P.rect(1, 2, 10, 1, R.gul[1]); for (const x of [2, 5]) P.rect(x, 4, 2, 2, R.glas[1]); P.rect(8, 3, 2, 3, R.glas[1]); P.rect(1, 7, 10, 1, KONT); P.rect(2, 9, 2, 2, R.dack[1]); P.rect(8, 9, 2, 2, R.dack[1]); },
+  mattruck: (P) => { P.rect(1, 3, 10, 6, R.rosa[1]); P.rect(1, 3, 10, 1, R.rosa[0]); P.rect(2, 5, 5, 3, R.tra[4]); for (let x = 2; x < 7; x++) P.px(x, 4, x % 2 ? VIT : R.rod[1]); P.rect(8, 4, 2, 2, R.glas[1]); P.rect(3, 1, 3, 1, R.tra[1]); P.rect(2, 9, 2, 2, R.dack[1]); P.rect(8, 9, 2, 2, R.dack[1]); },
   veteran: (P) => { P.rect(2, 4, 7, 4, R.rod[3]); P.rect(1, 6, 10, 3, R.rod[3]); P.rect(3, 5, 4, 2, R.glas[1]); P.rect(2, 9, 2, 2, R.dack[1]); P.rect(8, 9, 2, 2, R.dack[1]); P.px(10, 7, R.gul[0]); },
   luft: (P) => { P.ellips(6, 7, 5, 4, R.dack[1]); P.ellips(6, 7, 2, 1, R.krom[2]); P.rect(9, 1, 1, 4, R.bla[2]); P.rect(8, 1, 3, 1, R.bla[1]); P.px(3, 4, R.dack[0]); },
   tvatt: (P) => { P.ellips(4, 5, 3, 3, VIT); P.ellips(8, 4, 3, 3, 0xa8e4f0); P.ellips(6, 8, 3, 2, VIT); P.px(3, 4, 0xfff8ec); P.rect(2, 10, 8, 1, R.bla[2]); },

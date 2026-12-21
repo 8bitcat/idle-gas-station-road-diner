@@ -607,7 +607,7 @@ function ritaBrickor() {
   if (b > 0) bricka('boost', `x2 ${tid(b / 1000)}`, null, null, F.gul0);
   if (S.kop.own.dubbel) bricka('mynt', 'x2', null, null, F.gul0);
   const h = st.handelseNu();
-  if (h && !S.handelse.tagen) bricka(h.typ === 'husbil' ? 'husbil' : h.typ === 'veteran' ? 'veteran' : 'lastbil', `${Math.min(S.handelse.har, h.mal)}/${h.mal}`, 'hud:handelse', () => ark.visa('mal'), F.tur0);
+  if (h && !S.handelse.tagen) bricka(h.typ, `${Math.min(S.handelse.har, h.mal)}/${h.mal}`, 'hud:handelse', () => ark.visa('mal'), F.tur0);
 }
 function ritaPlaceringsText() {
   if (!P && !flyttlage) return;

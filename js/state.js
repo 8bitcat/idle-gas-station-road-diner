@@ -91,7 +91,7 @@ export function raknaUpp(typ, n = 1) {
   m.rakn[typ] = (m.rakn[typ] || 0) + n;
   S.dag.rakn[typ] = (S.dag.rakn[typ] || 0) + n;
   const h = handelseNu();
-  if (h && (typ === `tank:${h.typ}`)) S.handelse.har += n;
+  if (h && typ === (h.rakna || `tank:${h.typ}`)) S.handelse.har += n;
 }
 // målens tal räknas från när målet blev aktivt (startvärdet sparas när det visas)
 function malVarde(mal, m) {
@@ -182,11 +182,18 @@ export function taGava() {
 
 // ---------- veckans händelse: torsdag–söndag ----------
 export function handelseNu(t = Date.now()) {
+  if (globalThis.__handelse) {   // provkörning: tvinga fram en händelse
+    const h = HANDELSER.find((x) => x.id === globalThis.__handelse);
+    if (h) { if (S.handelse.id !== h.id) S.handelse = { vecka: vecka(t), id: h.id, har: 0, tagen: false }; return h; }
+  }
   const d = new Date(t).getDay();
   if (!(d === 4 || d === 5 || d === 6 || d === 0)) return null;
   const v = vecka(t), nr = parseInt(v.slice(-2), 10) || 0;
-  if (S.handelse.vecka !== v) S.handelse = { vecka: v, har: 0, tagen: false };
-  return HANDELSER[nr % HANDELSER.length];
+  const h = HANDELSER[nr % HANDELSER.length];
+  // ny vecka, eller en annan händelse än den som räknades (fler händelser i en uppdatering): börja om
+  if (S.handelse.vecka !== v || (S.handelse.id && S.handelse.id !== h.id)) S.handelse = { vecka: v, id: h.id, har: 0, tagen: false };
+  else if (!S.handelse.id) S.handelse.id = h.id;
+  return h;
 }
 export function nastaHandelse(t = Date.now()) {
   for (let k = 0; k < 8; k++) { const tt = t + k * DAG; const d = new Date(tt).getDay(); if (d === 4) return { dagar: k, h: HANDELSER[(parseInt(vecka(tt).slice(-2), 10) || 0) % HANDELSER.length] }; }

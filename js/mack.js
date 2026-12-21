@@ -249,6 +249,7 @@ function vilkenTyp() {
   const l = mack.typer.map((t) => [t, FORDON[t].vikt * (h?.typ === t ? 4 : 1)]);
   if (har('ladd')) l.push(['elbil', 4]);
   if (h?.typ === 'veteran' || S.kop.own.allt) l.push(['veteran', h?.typ === 'veteran' ? 6 : 1]);
+  if (h?.typ === 'buss' || h?.typ === 'mattruck') l.push([h.typ, 5]);   // helgens gäster (rapporten s7)
   return viktat(l);
 }
 function behov(typ) {
@@ -451,7 +452,7 @@ function betalaKassa(p) {
   if (b.vip) sum *= b.vipTryck ? VIP_F : 2;
   if (natt()) sum *= NATT_F;   // VIP: tio gånger om du tryckte i tid, annars dubbelt (rapporten s2)
   const h = handelseNu();
-  sum *= mult() * dricksF(niva('kiosk')) * intaktF() * pyntF() * (h?.typ === 'husbil' && b.typ === 'husbil' ? 2 : 1);
+  sum *= mult() * dricksF(niva('kiosk')) * intaktF() * pyntF() * (h?.typ === 'husbil' && b.typ === 'husbil' ? 2 : 1) * (h?.typ === 'mc' && b.typ === 'mc' ? 3 : 1);
   let godis = 0;
   if (rnd() < kioskChans(niva('kiosk'))) godis = PRIS.godis * prisF(niva('kiosk')) * mult() * intaktF();
   raknaUpp('kassa');
@@ -512,9 +513,14 @@ function lamnaBord(p, nojd) {
   const o = husO('diner');
   if (nojd && o) {
     let sum = (MENY[p.ratt]?.pris || PRIS.maltid) * prisF(niva('diner')) * mult() * intaktF() * pyntF() * (p.roll === 'chauffor' ? 2 : 1) * (natt() ? NATT_F : 1);
-    if (handelseNu()?.typ === 'lastbil' && p.roll === 'chauffor') sum *= 2;
+    const h = handelseNu();
+    if (h?.typ === 'lastbil' && p.roll === 'chauffor') sum *= 2;
+    if (h?.typ === 'mattruck') sum *= 2;                            // matbilsfestivalen: varje måltid dubbelt
+    const klass = h?.typ === 'buss' && p.bil?.typ === 'buss';        // skolutflykten: hela klassen äter
+    if (klass) sum *= 4;
     const n = tjana(sum), [fx0, fy0] = G.DINER.fonster[p.bord];
     lyssnare('maltid', { n, x: L.lx + o.c * RUTA + fx0, y: L.ly + o.r * RUTA - 18 + fy0 });
+    if (klass) fx.push({ typ: 'text', x: L.lx + o.c * RUTA + fx0, y: L.ly + o.r * RUTA - 32 + fy0, text: T(['Class lunch x4!', 'Klasslunch x4!']), farg: F.gul0, t: 0, liv: 1.6 });
   } else lyssnare('gick', p);
   if (o) { p.x = cx(o.c + BYGG.diner.dorr); p.y = cy(o.r + 3) - 4; }
   hem(p);

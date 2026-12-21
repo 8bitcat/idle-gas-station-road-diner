@@ -172,6 +172,14 @@
   "sv": "veteranbil"
  },
  {
+  "en": "school bus",
+  "sv": "skolbuss"
+ },
+ {
+  "en": "food truck",
+  "sv": "matbil"
+ },
+ {
   "en": "Road regulars",
   "sv": "Vägens vanliga"
  },
@@ -182,6 +190,10 @@
  {
   "en": "Rare rides",
   "sv": "Sällsynta"
+ },
+ {
+  "en": "Weekend guests",
+  "sv": "Helgens gäster"
  },
  {
   "en": "Pump Attendant",
@@ -384,6 +396,30 @@
   "sv": "En konvoj hungriga chaufförer. Dinern betalar dubbelt!"
  },
  {
+  "en": "Motorbike Club",
+  "sv": "Motorcykelklubben"
+ },
+ {
+  "en": "A biker club rides through. Bikers pay triple!",
+  "sv": "En motorcykelklubb kör igenom. Motorcyklisterna betalar trefaldigt!"
+ },
+ {
+  "en": "School Bus Trip",
+  "sv": "Skolutflykten"
+ },
+ {
+  "en": "School buses stop for lunch. A class lunch pays x4!",
+  "sv": "Skolbussar stannar för lunch. En klasslunch betalar x4!"
+ },
+ {
+  "en": "Food Truck Festival",
+  "sv": "Matbilsfestivalen"
+ },
+ {
+  "en": "Food trucks roll by on the way to the festival. Every meal pays double!",
+  "sv": "Matbilar rullar förbi på väg till festivalen. Varje måltid betalar dubbelt!"
+ },
+ {
   "en": "Road Trip Pack",
   "sv": "Roadtrip-paketet"
  },
@@ -506,6 +542,10 @@
  {
   "en": "Got it",
   "sv": "Okej"
+ },
+ {
+  "en": "Class lunch x4!",
+  "sv": "Klasslunch x4!"
  },
  {
   "en": "Lv {0}",
