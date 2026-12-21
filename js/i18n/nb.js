@@ -283,4 +283,8 @@ export default {
   "A green tag means you can upgrade. Tap the station to make it faster!": "En grønn lapp betyr at du kan oppgradere. Trykk på stasjonen for å gjøre den raskere!",
   "Then {0} coins to drive there": "Deretter {0} mynter for å kjøre dit",
   "Offer": "Tilbud",
+  "Drove on": "Kjørte videre",
+  "A customer drove on! The pump attendant fills up cars faster, or build one more pump.": "En kunde kjørte videre! Pumpebetjenten fyller bilene raskere, eller bygg en pumpe til.",
+  "A customer drove on! More pumps bring more customers.": "En kunde kjørte videre! Flere pumper gir flere kunder.",
+  "The number by a pump is how many cars are waiting in line for it.": "Tallet ved en pumpe er hvor mange biler som står i kø til den.",
 };

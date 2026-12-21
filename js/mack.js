@@ -242,7 +242,7 @@ function spawna(dt) {
     spawnT = (3.4 / (0.5 + 0.5 * n) + 0.8) * (0.75 + rnd() * 0.5);
     const typ = vilkenTyp(), bransle = FORDON[typ].bransle;
     const kund = har(bransle) && vagKo().length < 3;
-    if (!kund && har(bransle)) { varld.missade++; lyssnare('missad', typ); }
+    if (!kund && har(bransle)) { varld.missade++; lyssnare('missad', { typ, x: null }); }
     nyBil(typ, kund ? 'ovre' : 'nedre', kund);
   }
   trafikT -= dt;
@@ -264,7 +264,7 @@ function stegVag(b, dt) {
       const st = ledigStation(b.behov[0]);
       if (st) { b.x = x0; gaTill(b, st, [inf.c, inf.r]); b.vag.unshift([x0, cy(inf.r)]); return; }
       b.vantInf = (b.vantInf || 0) + dt;   // väntar vid infarten; tröttnar efter en stund och kör vidare
-      if (b.vantInf > 5) { b.kund = false; varld.missade++; lyssnare('missad', b.typ); }
+      if (b.vantInf > 5) { b.kund = false; varld.missade++; lyssnare('missad', { typ: b.typ, x: b.x, y: b.y }); }
       return;
     }
     const framfor = fordon.some((o) => o !== b && o.lage === 'vag' && o.fil === b.fil && o.x > b.x && o.x - b.x < (FORDON[o.typ].langd + FORDON[b.typ].langd) / 2 + 5);

@@ -52,13 +52,15 @@ mack.planera(U.W);
 mack.nollstall();
 
 // det som bara lever medan appen är öppen
-const spel = { meddelanden: [], visMynt: S.mynt, vanner: [], vannerLaddar: false, flerSpel: [], sett: new Set(), versionsrad: '', notadeMal: new Set(), missT: 0, gickT: 0, kopT: {} };
+const spel = { meddelanden: [], visMynt: S.mynt, vanner: [], vannerLaddar: false, flerSpel: [], sett: new Set(), versionsrad: '', notadeMal: new Set(), missT: 0, gickT: 0, kopT: {}, tipsKo: [], tipsT: -1e9 };
+// tips som förklarar något visas ett i taget och lite längre, så att en ny spelare hinner läsa
+function tipsa(s, farg) { if (!spel.tipsKo.some(([x]) => x === s)) spel.tipsKo.push([s, farg]); }
 const kam = { x: 0, y: 0, dx: 0, dy: 0 };
 let P = null;          // placering: { obj, ny, pris, c, r, ok }
 let flyttlage = false;
-Object.assign(window, { __S: S, __M: M, __mack: mack, __L: L, __ark: ark, __guide: guide, __P: () => P, __U: U });
+Object.assign(window, { __spel: spel, __S: S, __M: M, __mack: mack, __L: L, __ark: ark, __guide: guide, __P: () => P, __U: U });
 
-function meddela(s, farg = F.vit) { if (spel.meddelanden.some((m) => m.s === s)) return; spel.meddelanden.push({ s, farg, t: performance.now() }); if (spel.meddelanden.length > 3) spel.meddelanden.shift(); }
+function meddela(s, farg = F.vit, liv = 3200) { if (spel.meddelanden.some((m) => m.s === s)) return; spel.meddelanden.push({ s, farg, t: performance.now(), liv }); if (spel.meddelanden.length > 3) spel.meddelanden.shift(); }
 function oppnaLank(url) {
   const B = window.Capacitor?.Plugins?.Browser;
   if (B?.open) { B.open({ url }).catch(() => window.open(url, '_blank')); return; }
@@ -74,7 +76,17 @@ mack.lyssna((typ, d) => {
     ljud(typ === 'betalt' ? 'kassa' : 'mynt');
     if (!S.erbj.forstaVinst) { S.erbj.forstaVinst = true; mat('forsta_vinst'); }
   } else if (typ === 'missad') {
-    if (performance.now() - spel.missT > 45000 && S.guide.klar) { spel.missT = performance.now(); meddela(T(['Cars are queuing on the road! More pumps bring more customers.', 'Bilarna köar på vägen! Fler pumpar ger fler kunder.']), F.gul0); }
+    // de första gångerna: «Kunden körde vidare» vid bilen och ett tips om vad som hjälper (rapporten m5)
+    const forsta = (S.tips?.missade || 0) < 3 && (S.guide.klar || S.guide.steg >= 2);
+    if (forsta && d.x != null) mack.lagg({ typ: 'text', x: d.x, y: d.y - 14, text: T(['Drove on', 'Körde vidare']), farg: F.rod0, liv: 2.2 });
+    if (forsta || (performance.now() - spel.missT > 45000 && S.guide.klar)) {
+      if (forsta) { S.tips = { ...S.tips, missade: (S.tips?.missade || 0) + 1 }; st.spara(true); }
+      spel.missT = performance.now();
+      const pumpTips = har('bensin') && !anstalld('pumpis');
+      tipsa(pumpTips
+        ? T(['A customer drove on! The pump attendant fills up cars faster, or build one more pump.', 'En kund körde vidare! Pumpskötaren tankar bilarna snabbare, eller bygg en pump till.'])
+        : T(['A customer drove on! More pumps bring more customers.', 'En kund körde vidare! Fler pumpar ger fler kunder.']), F.gul0);
+    }
   } else if (typ === 'gick') {
     if (performance.now() - spel.gickT > 60000 && !anstalld('servitris')) { spel.gickT = performance.now(); meddela(T(['A guest got tired of waiting. Tap the orders, or hire a waitress!', 'En gäst tröttnade på att vänta. Tryck på beställningarna, eller anställ en servitris!']), F.rod0); }
   } else if (typ === 'framme' && d.typ === 'veteran') ljud('tuta');
@@ -465,7 +477,8 @@ function ritaBar() {
 // pratremsor: kort besked ovanför knapparna
 function ritaMeddelanden() {
   const nu = performance.now();
-  spel.meddelanden = spel.meddelanden.filter((m) => nu - m.t < 3200);
+  spel.meddelanden = spel.meddelanden.filter((m) => nu - m.t < m.liv);
+  if (spel.tipsKo.length && nu - spel.tipsT > 5500) { const [s, f] = spel.tipsKo.shift(); spel.tipsT = nu; meddela(s, f, 5200); }
   let y = U.H - U.nere - BAR_H - 6 - (visaNasta() ? NASTA_H : 0);
   for (let i = spel.meddelanden.length - 1; i >= 0; i--) {
     const m = spel.meddelanden[i], rader = ui.wrap(m.s, U.bw - 30).slice(0, 2);
@@ -523,7 +536,12 @@ function ruta(nu) {
   // första gången en uppgradering går att köpa: säg en gång att stationen ska tryckas på
   if (S.guide.klar && !S.tips?.uppgr && !P && D.BYGGORDNING.some((k) => har(k) && niva(k) < D.MAXNIVA && S.mynt >= nivaPris(k, niva(k), mult()))) {
     S.tips = { ...S.tips, uppgr: true }; st.spara(true);
-    meddela(T(['A green tag means you can upgrade. Tap the station to make it faster!', 'En grön lapp betyder att du kan uppgradera. Tryck på stationen för att göra den snabbare!']), F.gron0);
+    tipsa(T(['A green tag means you can upgrade. Tap the station to make it faster!', 'En grön lapp betyder att du kan uppgradera. Tryck på stationen för att göra den snabbare!']), F.gron0);
+  }
+  // första gången det står en kö vid en station: förklara siffran en gång (rapporten m5)
+  if (!S.tips?.ko && (S.guide.klar || S.guide.steg >= 2) && [...mack.varld.stationer.values()].some((x) => x.ko.length > 1)) {
+    S.tips = { ...S.tips, ko: true }; st.spara(true);
+    tipsa(T(['The number by a pump is how many cars are waiting in line for it.', 'Siffran vid en pump är hur många bilar som står i kö till den.']), F.tur0);
   }
   for (const a of st.aktivaMal()) if (a.klar && !spel.notadeMal.has(a.mal.id)) { spel.notadeMal.add(a.mal.id); if (S.guide.klar) { meddela(T(['Goal done! Collect your star in Goals.', 'Målet klart! Hämta stjärnan under Mål.']), F.gul0); ljud('stjarna'); } }
 

@@ -283,4 +283,8 @@ export default {
   "A green tag means you can upgrade. Tap the station to make it faster!": "Vihreä lappu tarkoittaa, että voit parantaa. Napauta asemaa tehdäksesi siitä nopeamman!",
   "Then {0} coins to drive there": "Sitten {0} kolikkoa sinne ajamiseen",
   "Offer": "Tarjous",
+  "Drove on": "Ajoi ohi",
+  "A customer drove on! The pump attendant fills up cars faster, or build one more pump.": "Asiakas ajoi ohi! Pumppari tankkaa autot nopeammin, tai rakenna yksi pumppu lisää.",
+  "A customer drove on! More pumps bring more customers.": "Asiakas ajoi ohi! Lisää pumppuja tuo lisää asiakkaita.",
+  "The number by a pump is how many cars are waiting in line for it.": "Pumpun vieressä oleva luku kertoo, montako autoa jonottaa siihen.",
 };

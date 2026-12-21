@@ -283,4 +283,8 @@ export default {
   "A green tag means you can upgrade. Tap the station to make it faster!": "Ein grünes Schild heißt: Du kannst ausbauen. Tippe auf die Station, um sie schneller zu machen!",
   "Then {0} coins to drive there": "Dann {0} Münzen, um hinzufahren",
   "Offer": "Angebot",
+  "Drove on": "Weitergefahren",
+  "A customer drove on! The pump attendant fills up cars faster, or build one more pump.": "Ein Kunde ist weitergefahren! Die Tankwartin tankt Autos schneller, oder baue noch eine Zapfsäule.",
+  "A customer drove on! More pumps bring more customers.": "Ein Kunde ist weitergefahren! Mehr Zapfsäulen bringen mehr Kunden.",
+  "The number by a pump is how many cars are waiting in line for it.": "Die Zahl an einer Zapfsäule zeigt, wie viele Autos dort anstehen.",
 };

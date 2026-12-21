@@ -36,3 +36,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - m3 Tips en gång: «En grön lapp betyder att du kan uppgradera».
 - m2 Andra pumpen föreslås bredvid den första på samma rad (bilarna ställer sig på var sin sida), i stället för ovanför.
 - m4 En bil som väntar tankar själv efter 6 s, tre gånger så långsamt. Ett tryck ger full fart igen. Gäller inte guidens två första steg.
+- m5 Första gången det står kö förklaras siffran vid pumpen. De tre första kunderna som kör vidare får «Körde vidare» vid bilen och ett tips (pumpskötaren eller en pump till). Tips visas nu ett i taget i 5 s.

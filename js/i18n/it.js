@@ -283,4 +283,8 @@ export default {
   "A green tag means you can upgrade. Tap the station to make it faster!": "Un'etichetta verde vuol dire che puoi migliorare. Tocca la stazione per renderla più veloce!",
   "Then {0} coins to drive there": "Poi {0} monete per andarci",
   "Offer": "Offerta",
+  "Drove on": "Se n'è andato",
+  "A customer drove on! The pump attendant fills up cars faster, or build one more pump.": "Un cliente se n'è andato! La benzinaia fa il pieno più in fretta, oppure costruisci un'altra pompa.",
+  "A customer drove on! More pumps bring more customers.": "Un cliente se n'è andato! Più pompe portano più clienti.",
+  "The number by a pump is how many cars are waiting in line for it.": "Il numero vicino a una pompa indica quante auto sono in coda.",
 };

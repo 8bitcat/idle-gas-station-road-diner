@@ -283,4 +283,8 @@ export default {
   "A green tag means you can upgrade. Tap the station to make it faster!": "Een groen label betekent dat je kunt upgraden. Tik op het station om het sneller te maken!",
   "Then {0} coins to drive there": "Daarna {0} munten om erheen te rijden",
   "Offer": "Aanbod",
+  "Drove on": "Doorgereden",
+  "A customer drove on! The pump attendant fills up cars faster, or build one more pump.": "Een klant reed door! De pompbediende tankt auto's sneller, of bouw nog een pomp.",
+  "A customer drove on! More pumps bring more customers.": "Een klant reed door! Meer pompen brengen meer klanten.",
+  "The number by a pump is how many cars are waiting in line for it.": "Het getal bij een pomp is hoeveel auto's ervoor in de rij staan.",
 };

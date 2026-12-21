@@ -472,8 +472,16 @@
   "sv": "Nv {0}"
  },
  {
-  "en": "Cars are queuing on the road! More pumps bring more customers.",
-  "sv": "Bilarna köar på vägen! Fler pumpar ger fler kunder."
+  "en": "Drove on",
+  "sv": "Körde vidare"
+ },
+ {
+  "en": "A customer drove on! The pump attendant fills up cars faster, or build one more pump.",
+  "sv": "En kund körde vidare! Pumpskötaren tankar bilarna snabbare, eller bygg en pump till."
+ },
+ {
+  "en": "A customer drove on! More pumps bring more customers.",
+  "sv": "En kund körde vidare! Fler pumpar ger fler kunder."
  },
  {
   "en": "A guest got tired of waiting. Tap the orders, or hire a waitress!",
@@ -642,6 +650,10 @@
  {
   "en": "A green tag means you can upgrade. Tap the station to make it faster!",
   "sv": "En grön lapp betyder att du kan uppgradera. Tryck på stationen för att göra den snabbare!"
+ },
+ {
+  "en": "The number by a pump is how many cars are waiting in line for it.",
+  "sv": "Siffran vid en pump är hur många bilar som står i kö till den."
  },
  {
   "en": "Goal done! Collect your star in Goals.",
