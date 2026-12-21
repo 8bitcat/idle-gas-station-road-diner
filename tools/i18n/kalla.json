@@ -112,6 +112,26 @@
   "sv": "Palm"
  },
  {
+  "en": "Coffee",
+  "sv": "Kaffe"
+ },
+ {
+  "en": "Pancakes",
+  "sv": "Pannkakor"
+ },
+ {
+  "en": "Burger",
+  "sv": "Hamburgare"
+ },
+ {
+  "en": "Apple Pie",
+  "sv": "Äppelpaj"
+ },
+ {
+  "en": "Milkshake",
+  "sv": "Milkshake"
+ },
+ {
   "en": "car",
   "sv": "bil"
  },
@@ -560,6 +580,10 @@
   "sv": "Inget att återställa."
  },
  {
+  "en": "New on the menu: {0}! Guests pay more for it.",
+  "sv": "Nytt på menyn: {0}! Gästerna betalar mer för den."
+ },
+ {
   "en": "{0} has started working!",
   "sv": "{0} har börjat jobba!"
  },
@@ -694,6 +718,10 @@
  {
   "en": "A green tag means you can upgrade. Tap the station to make it faster!",
   "sv": "En grön lapp betyder att du kan uppgradera. Tryck på stationen för att göra den snabbare!"
+ },
+ {
+  "en": "A new dish can go on the diner menu! Tap the diner to add it.",
+  "sv": "En ny rätt kan komma på dinerns meny! Tryck på dinern för att lägga till den."
  },
  {
   "en": "Level {0}",
@@ -886,6 +914,18 @@
  {
   "en": "Move it",
   "sv": "Flytta den"
+ },
+ {
+  "en": "On the menu",
+  "sv": "På menyn"
+ },
+ {
+  "en": "Pays {0}",
+  "sv": "Betalar {0}"
+ },
+ {
+  "en": "Diner level {0}",
+  "sv": "Dinern nivå {0}"
  },
  {
   "en": "Hired",
