@@ -114,6 +114,12 @@ export function kanStalla(o, c, r) {
 }
 // ett förslag på var något nytt kan stå (närmast mitten först)
 export function forslag(o) {
+  // finns redan en av samma sort: bredvid den på samma rad först, så att tryckytorna inte täcker varandra (rapporten m2)
+  const [w] = fot(o);
+  for (const s of M().objekt.filter((x) => x.k === o.k && x !== o)) {
+    const [sw] = fot(s);
+    for (const c of [s.c + sw, s.c - w, s.c + sw + 1, s.c - w - 1]) if (kanStalla(o, c, s.r)) return [c, s.r];
+  }
   const lista = [];
   for (let r = 0; r < RADER; r++) for (let c = 0; c < KOLS; c++) lista.push([c, r, Math.abs(c - 6) + Math.abs(r - 6) * 0.9]);
   lista.sort((a, b) => a[2] - b[2]);

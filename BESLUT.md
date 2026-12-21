@@ -34,3 +34,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - u6 Menyn: musik och ljud har − och + i stället för bara ett tryck.
 - m1 Dagsmål som kräver något spelaren inte har byggt väljs inte, och två nya dagsmål finns (kassan, bygg något).
 - m3 Tips en gång: «En grön lapp betyder att du kan uppgradera».
+- m2 Andra pumpen föreslås bredvid den första på samma rad (bilarna ställer sig på var sin sida), i stället för ovanför.
