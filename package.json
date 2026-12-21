@@ -1,12 +1,12 @@
 {
-  "name": "car-wash-tycoon-pixel-garage",
-  "version": "0.1.0",
+  "name": "idle-gas-station-road-diner",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Car Wash Tycoon (io.eightbitcat.carwashtycoonpixelgarage)",
+  "description": "Idle Gas Station: Road Diner (io.eightbitcat.idlegasstationroaddiner)",
   "scripts": {
     "serve": "node tools/serve.mjs",
-    "test": "node tools/guideprov.mjs sv"
+    "test": "node tools/i18n.mjs koll"
   },
   "devDependencies": {
     "playwright": "1.65.2"

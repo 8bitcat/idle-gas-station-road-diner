@@ -1,14 +1,14 @@
 {
-  "appId": "io.eightbitcat.carwashtycoonpixelgarage",
-  "appName": "Car Wash Tycoon",
+  "appId": "io.eightbitcat.idlegasstationroaddiner",
+  "appName": "Road Diner",
   "webDir": "www",
-  "backgroundColor": "#2f80b0",
+  "backgroundColor": "#2a1c1e",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#2f80b0"
+    "backgroundColor": "#2a1c1e"
   },
   "plugins": {
     "CapacitorUpdater": {

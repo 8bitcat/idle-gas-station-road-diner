@@ -1,11 +1,10 @@
 // Skärmbilder till App Store ur riktigt spel (aldrig startbilden, APPLE-FEL B 2.3.3), stående, utan rubriker.
-//   node tools/storebilder.mjs [en|sv|de…] [iphone69|iphone65|ipad]
+//   node tools/storebilder.mjs [en|sv|de…|alla] [iphone69|iphone65|ipad]
 //   → app/store/skarmbilder/<språk>/iphone69-N.png (1320×2868), iphone65-N.png (1242×2688), ipad-N.png (2064×2752)
-//   node tools/storebilder.mjs iap  → app/store/iap/granskning.jpg (butiken med köpen, 1242×2208)
-//   node tools/storebilder.mjs alla → alla 15 språk
-// Bilderna (fabriken på Hamnen med fem hallar och bana 2): 1 fabriken med bilar i båda banorna, 2 putsen och vaxet längre ner,
-// 3 Tvätthallen med personal och maskin, 4 hallarna, 5 runt biltvätten, 6 Bilboken.
-import { chromium } from 'playwright';
+//   node tools/storebilder.mjs iap  → app/store/iap/granskning.jpg (butiken med köpen, 1206×2622)
+// Bilderna: 1 Kaktushörnet fullt utbyggt med bilar, 2 en dieselpump som placeras (rutnätet), 3 Bygg, 4 Mål,
+// 5 Bergspasset, 6 Vägkartan.
+import { chromium } from 'file:///C:/GamesProjects/car-wash-tycoon-pixel-garage/node_modules/playwright/index.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,26 +14,44 @@ const PORT = 9100 + Math.floor(Math.random() * 300);
 const IAP = process.argv[2] === 'iap';
 const ALLA = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
 const SPRAK = IAP ? ['en'] : process.argv[2] === 'alla' ? ALLA : process.argv[2] ? [process.argv[2]] : ['en', 'sv'];
-const ENHET = { iphone69: { vp: [440, 956], dpr: 3 }, iphone65: { vp: [414, 896], dpr: 3 }, ipad: { vp: [1032, 1376], dpr: 2 }, iap: { vp: [414, 736], dpr: 3 } };
-const ENHETER = IAP ? ['iap'] : process.argv[3] ? [process.argv[3]] : ['iphone69', 'ipad'];      // 6,5" behövs inte när 6,9" finns
+const ENHET = { iphone69: { vp: [440, 956], dpr: 3 }, iphone65: { vp: [414, 896], dpr: 3 }, ipad: { vp: [1032, 1376], dpr: 2 }, iap: { vp: [402, 874], dpr: 3 } };
+const ENHETER = IAP ? ['iap'] : process.argv[3] ? [process.argv[3]] : ['iphone69', 'ipad'];
 
-// en spelare som kommit en bit: Hamnen med fem hallar, personal, maskiner, alla områden och bana 2, halva Bilboken
-function spar(p = 2) {
+// en spelare som kommit en bit: Kaktushörnet fullt utbyggt, Bergspasset öppnat
+function spar() {
   const nu = Date.now(), d = new Date(), idag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const bok = { 0: 14, 1: 11, 2: 9, 3: 8, 4: 6, 5: 5, 6: 4, 7: 2, 8: 3, 12: 1 };
-  const hamnen = { h: { tvatt: { folk: ['Majken', 'Bengt', 'Sigge'], m: 2 }, skolj: { folk: ['Kalle', 'Ada'], m: 2 }, tork: { folk: ['Nils'], m: 1 },
-    puts: { folk: ['Greta', 'Olle'], m: 0 }, vax: { folk: ['Saga'], m: 0 } }, o: { skylt: 3, kafe: 2, rast: 1, bana: 1 } };
+  const niva = (n) => ({ bensin: n, kiosk: n, diner: n, luft: Math.max(1, n - 3), diesel: Math.max(1, n - 2), tvatt: Math.max(1, n - 4), verkstad: Math.max(1, n - 5), ladd: Math.max(1, n - 6), lastbil: 0 });
+  const kaktus = {
+    open: true, stjarnor: 7, takt: 40, tjanat: 120000, rakn: {}, bas: {},
+    klara: ['tanka1', 'pump2', 'diner', 'mat1', 'luft', 'pumpis', 'diesel'],
+    niva: niva(9), personal: { pumpis: true, servitris: true, forestandare: true },
+    objekt: [
+      { k: 'kiosk', c: 0, r: 0 }, { k: 'diner', c: 6, r: 0 },
+      { k: 'bensin', c: 2, r: 5 }, { k: 'bensin', c: 4, r: 5 }, { k: 'diesel', c: 6, r: 5 }, { k: 'ladd', c: 8, r: 5 },
+      { k: 'luft', c: 10, r: 5 }, { k: 'tvatt', c: 1, r: 8 }, { k: 'verkstad', c: 6, r: 8 },
+      { k: 'dekor', d: 'palm', dekor: true, c: 12, r: 0 }, { k: 'dekor', d: 'kaktus', dekor: true, c: 12, r: 3 },
+      { k: 'dekor', d: 'lykta', dekor: true, c: 0, r: 3 }, { k: 'dekor', d: 'blommor', dekor: true, c: 4, r: 3 },
+      { k: 'dekor', d: 'bank', dekor: true, c: 12, r: 9 }, { k: 'dekor', d: 'skylt', dekor: true, c: 10, r: 9 },
+      { k: 'infart', c: 1, r: 12 }, { k: 'utfart', c: 11, r: 12 },
+    ],
+  };
+  const berg = {
+    open: true, stjarnor: 2, takt: 300, tjanat: 0, rakn: {}, bas: {}, klara: ['tanka1', 'pump2'],
+    niva: niva(4), personal: { pumpis: true },
+    objekt: [
+      { k: 'kiosk', c: 1, r: 1 }, { k: 'diner', c: 7, r: 1 },
+      { k: 'bensin', c: 3, r: 6 }, { k: 'bensin', c: 6, r: 6 }, { k: 'diesel', c: 9, r: 6 }, { k: 'luft', c: 11, r: 8 },
+      { k: 'dekor', d: 'lykta', dekor: true, c: 0, r: 4 }, { k: 'dekor', d: 'bank', dekor: true, c: 12, r: 4 },
+      { k: 'infart', c: 2, r: 12 }, { k: 'utfart', c: 10, r: 12 },
+    ],
+  };
   return {
-    v: 1, skapad: nu - 9 * 864e5, mynt: 18450, namnNr: 12,
-    plats: p, platser: [0, 1, 2, 3].filter((i) => i <= Math.max(p, 2)), stj: [160, 140, 96, 40, 0],
-    fab: { [p]: hamnen, 0: { h: { tvatt: { folk: ['Majken', 'Bengt'], m: 3 }, skolj: { folk: ['Sigge'], m: 2 }, tork: { folk: ['Kalle'], m: 2 } }, o: { skylt: 2 } } },
-    dag: { n: 9, bilar: 11 }, bok, sidor: { 0: nu - 3e8 }, borste: true,
-    special: { dag: idag, klar: true, modell: 12 },
-    tvattade: 186, auto: 240, intakt: 61200, gick: 12, vecka: { v: '', n: 0 },
-    gava: { i: 5, sista: idag }, svit: { n: 6, sista: idag, bast: 6, forlat: '' }, borta: nu,
-    kop: { own: {}, tx: [] }, erbj: { start: nu - 4e8, startSedd: true, gata: true, gyllene: true },
-    guide: { steg: 6, del: 0, klar: true }, dagar: [idag], sessioner: 30, nick: 'Sudsy Racer 42',
-    ljud: { musik: 0, ljud: 0 }, sett: { notisFragad: true }, ab: 'a',
+    v: 1, mynt: 48250, gems: 135, mack: 0, mackar: [kaktus, berg],
+    dag: { datum: '', n: 0, mal: [], rakn: {} }, gava: { idx: 5, senast: idag, svit: 6, raddad: '' },
+    boost: 0, guldpump: false, kop: { own: {}, tx: [] }, erbj: { roadtrip: nu - 100 * 3600e3, forstaVinst: true },
+    sessioner: 30, forst: nu - 9 * 864e5, sedd: nu, totalt: 150000,
+    ljud: { musik: 0, ljud: 0 }, guide: { klar: true, steg: 6 }, notisVisad: true,
+    handelse: { vecka: '', har: 0, tagen: false }, nick: 'Dusty Driver 42', glada: 0, kopta: 0,
   };
 }
 
@@ -47,42 +64,44 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   pg.on('pageerror', (e) => fel.push(`${lang} ${enh}: ${e.message}`));
   await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
   await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
-  await pg.route('**/carwash.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"kod":"482915","vanner":[]}' }));
-  const plats = process.env.PLATS ? +process.env.PLATS : 2;
-  await pg.addInitScript((s) => { if (!sessionStorage.getItem('lagd')) { localStorage.setItem('carwash.spar', JSON.stringify(s)); sessionStorage.setItem('lagd', '1'); } }, spar(plats));
+  await pg.route('**/roaddiner.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"kod":"482915","vanner":[]}' }));
+  await pg.addInitScript((s) => { if (!sessionStorage.getItem('lagd')) { localStorage.setItem('roaddiner.spel', JSON.stringify(s)); sessionStorage.setItem('lagd', '1'); } }, spar());
   await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}${enh.startsWith('iphone') || IAP ? '&notch=1' : ''}`);
-  await pg.waitForFunction(() => !!window.__G && !!window.__zon, null, { timeout: 20000 });
+  await pg.waitForFunction(() => !!window.__api && !!window.__yta, null, { timeout: 20000 });
   const ev = (f, a) => pg.evaluate(f, a);
-  const stang = () => ev(() => { while (window.__R.namn) window.__stang(); });
-  await pg.waitForTimeout(600); await stang();
+  const stang = () => ev(() => window.__ark.stangAlla());
+  await pg.waitForTimeout(400); await stang();
   const mapp = IAP ? path.join(ROOT, 'app', 'store', 'iap') : path.join(ROOT, 'app', 'store', 'skarmbilder', lang);
   fs.mkdirSync(mapp, { recursive: true });
+  const bild = async (n) => { const f = path.join(mapp, `${enh}-${n}.png`); await pg.screenshot({ path: f }); console.log('✓', path.relative(ROOT, f)); };
   if (IAP) {
-    await ev(() => window.__visa('butik', {}));
-    await pg.waitForTimeout(700); await pg.screenshot({ path: path.join(mapp, 'granskning.jpg'), type: 'jpeg', quality: 92 });
-    console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); continue;
+    await ev(() => window.__visa('butik')); await pg.waitForTimeout(400);
+    await ev(() => { window.__ark.rulla(-150); });
+    await pg.waitForTimeout(300);
+    const png = path.join(mapp, 'granskning.png');
+    await pg.screenshot({ path: png });
+    const { execFileSync } = await import('node:child_process');
+    execFileSync('python', ['-c', `from PIL import Image\nImage.open(r'${png}').convert('RGB').save(r'${path.join(mapp, 'granskning.jpg')}', quality=92)`]);
+    fs.unlinkSync(png); console.log('✓ app/store/iap/granskning.jpg');
+    await pg.close(); continue;
   }
-  let n = 0;
-  const bild = async (vanta, nr) => { await pg.waitForTimeout(vanta); await pg.screenshot({ path: path.join(mapp, `${enh}-${nr}.png`) }); n++; };
-  const kamera = (rad) => ev((rad) => { const r = window.__FL.rader[rad]; window.__K.mal = Math.max(0, r ? r.y - 30 : 0); }, rad);
-  // fabriken får gå en stund så att kön, hallarna och bilarna fylls
-  await ev(() => window.__sim(70)); await stang();
-  // 1. fabriken: rödljusen och hallarna uppifrån med bilar i båda banorna (rapporten p6: första bilden visar fabriken)
-  await ev(() => { const y = Math.max(0, window.__FL.rader[0].y - 34); window.__K.mal = y; window.__K.y = y; }); await bild(1500, 1); await stang();
-  // 2. putsen och vaxet längre ner
-  await ev(() => window.__sim(6)); await stang();
-  await kamera(2); await bild(1800, 2); await stang();
-  // 3. Tvätthallen med personal och maskin
-  await ev(() => { window.__K.mal = 0; }); await pg.waitForTimeout(800);
-  await ev(() => window.__visa('hall', { id: 'tvatt' })); await bild(700, 3); await stang();
-  // 4. hallarna
-  await ev(() => window.__visa('hallar', {})); await bild(700, 4); await stang();
-  // 5. runt biltvätten
-  await ev(() => window.__visa('omraden', {})); await bild(700, 5); await stang();
-  // 6. Bilboken
-  await ev(() => window.__visa('bok', { sida: 0 })); await bild(700, 6); await stang();
-  console.log(`✓ ${lang} ${enh}: ${n} bilder`);
+  // 1: macken full av bilar (spola fram så att kön och dinern fylls)
+  await ev(() => window.__sim(40)); await pg.waitForTimeout(1500); await stang();
+  await bild(1);
+  // 2: en dieselpump placeras (rutnätet och det gröna spöket)
+  await ev(() => { window.__api.placeraNy({ k: 'diesel' }, 1600); const P = window.__P(); if (P) { P.c = 9; P.r = 8; P.ok = window.__mack.kanStalla(P.obj, 9, 8); } });
+  await pg.waitForTimeout(500); await bild(2);
+  await ev(() => { const P = window.__P(); if (P) window.__yta('placera:nej')?.gor(); });
+  // 3: Bygg
+  await ev(() => window.__visa('bygg')); await pg.waitForTimeout(500); await bild(3); await stang();
+  // 4: Mål
+  await ev(() => window.__visa('mal')); await pg.waitForTimeout(500); await bild(4); await stang();
+  // 5: Bergspasset
+  await ev(() => window.__api.bytMack(1)); await ev(() => window.__sim(30)); await pg.waitForTimeout(1500); await stang(); await bild(5);
+  // 6: Vägkartan
+  await ev(() => window.__visa('karta')); await pg.waitForTimeout(500); await bild(6);
   await pg.close();
 }
-if (fel.length) { console.log('FEL:\n' + [...new Set(fel)].join('\n')); process.exitCode = 1; }
-process.exit(process.exitCode || 0);
+await br.close(); srv.close();
+if (fel.length) { console.log('FEL:\n' + fel.join('\n')); process.exit(1); }
+process.exit(0);

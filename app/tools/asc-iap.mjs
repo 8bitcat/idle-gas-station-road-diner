@@ -1,4 +1,4 @@
-// Car Wash Tycoons köp i App Store Connect via App Store Connect API – kopierad från Burrowbright 2026-12-19.
+// Road Diners köp i App Store Connect via App Store Connect API – kopierad från Burrowbright 2026-12-19.
 // Priser i USD med USA som basland (Apple räknar om övriga länder), samma som js/data.js KOP (BESLUT.md 18 dec).
 // Alla länder utom Kina. Spelets sida: js/data.js (KOP) + js/shop.js. Namn och text: tools/i18n/butik-*.json.
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
@@ -14,10 +14,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'store');
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6849529494';   // Car Wash Tycoon: Pixel Garage
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6850287089';   // Idle Gas Station: Road Diner
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/storebilder.mjs iap)
-const REVIEW = "Open the shop with the Shop button (far right of the five buttons at the bottom of the shop screen); the coin counter at the top left also opens it. Starter Box (one-time, starter pack): 10,000 coins, one extra display case slot and a shiny album cover; it is also offered once after the first won duel, from the third session, for 72 hours. Coin Pocket (consumable): 2,500 coins. Coin Bag (consumable): 8,000 coins. Golden Shelf (one-time): a fourth, golden shelf in the shop that brings 50% more customers. Collector Binder (one-time): the album shows the rarity of missing cards, holographic card backs and 40,000 coins. Shop Owner (one-time): the Golden Shelf, double income from all sales forever, the tournament hall and 60,000 coins. Coin Chest (consumable): 100,000 coins. Coins are spent at the wholesaler (boxes of packs) and on shop upgrades. Card packs are only bought with in-game coins, never with real money, and the odds are shown before opening (Rare 70%, Shiny 22%, Legendary 8% for the last card). Everything can also be earned by playing. No ads, no loot boxes for money. Restore purchases is at the bottom of the shop and in Settings (gear, top right).";
+const REVIEW = "Open the shop with the Shop button (teal bag icon, top right) or by tapping the coin counter at the top left. The shop lists: The Whole Road (one-time): Double Till, Night Shift, 3,000 gems, neon signs and vintage cars as customers. Road Trip Pack (one-time starter pack): 50 gems, a golden petrol pump that fuels twice as fast and 2 hours of double income; it is also offered once after the first star from the third session, for 72 hours. Double Till (one-time): all income doubled forever. Night Shift (one-time): the station manager earns for 24 hours while the player is away instead of 8. Handful/Bag/Chest of Gems (consumable): 80, 250 and 1,300 gems. Gems are spent in the shop on double income for 30 minutes, a bag of coins or a camper caravan, and can replace missing coins when building. Everything can also be earned by playing (daily gift, goals, events). No ads, no random rewards for money. Restore purchases is at the bottom of the shop and in Settings (gear, top right).";
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -48,16 +48,16 @@ async function call1(method, p, body) {
 async function alla(p) { const out = []; let next = p; while (next) { const j = await call('GET', next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
 
-// ---------- köpen (1.0, 2026-12-19; innehållet som i js/data.js KOP). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
-const PFX = 'io.eightbitcat.carwashtycoonpixelgarage.';
+// ---------- köpen (1.0, 2026-12-21; innehållet som i js/data.js KOP). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
+const PFX = 'io.eightbitcat.idlegasstationroaddiner.';
 const PRODUKTER = [
-  { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Starter Pack', '5,000 coins, a washer and a pressure arch'], sv: ['Startpaket', '5 000 mynt, en tvättare och en båge'] } },
-  { sku: PFX + 'myntficka', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Coin Bucket', '10 min of factory income, at least 3,000'], sv: ['Myntspann', '10 min av fabrikens intäkt, minst 3 000'] } },
-  { sku: PFX + 'lyxbox', typ: 'NON_CONSUMABLE', usd: 2.99, loc: { 'en-US': ['Deluxe Bay', 'Neon signs, checkered floor, rally music'], sv: ['Lyxboxen', 'Neonskyltar, rutigt golv och rallymusik'] } },
-  { sku: PFX + 'extragata', typ: 'NON_CONSUMABLE', usd: 3.99, loc: { 'en-US': ['Extra Wash Lane', 'Lane 2 through every hall: twice the cars'], sv: ['Extra tvättgata', 'Bana 2 i alla hallar: dubbelt så många bilar'] } },
-  { sku: PFX + 'gyllene', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['Golden Foam', 'Double coins from every car'], sv: ['Gyllene skum', 'Dubbla mynt från alla bilar'] } },
-  { sku: PFX + 'personalpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Star Staff', '3 star employees who work 50% faster'], sv: ['Stjärnpersonal', '3 stjärnanställda som jobbar 50 % snabbare'] } },
-  { sku: PFX + 'allt', typ: 'NON_CONSUMABLE', usd: 24.99, loc: { 'en-US': ['Car Wash King', 'Golden Foam, Lane 2, Deluxe Bay, 100,000'], sv: ['Biltvättskung', 'Gyllene skum, Bana 2, Lyxboxen, 100 000'] } },
+  { sku: PFX + 'roadtrip', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Road Trip Pack', '50 gems, golden pump, 2h double income'], sv: ['Roadtrip-paketet', '50 ädelstenar, guldpump, 2 h dubbel intäkt'] } },
+  { sku: PFX + 'dubbel', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['Double Till', 'All income doubled, forever'], sv: ['Dubbel kassa', 'All intäkt dubblas, för alltid'] } },
+  { sku: PFX + 'natt', typ: 'NON_CONSUMABLE', usd: 2.99, loc: { 'en-US': ['Night Shift', 'Your manager earns for 24 hours'], sv: ['Nattskiftet', 'Föreståndaren tjänar i 24 timmar'] } },
+  { sku: PFX + 'gems80', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Handful of Gems', '80 gems'], sv: ['Näve ädelstenar', '80 ädelstenar'] } },
+  { sku: PFX + 'gems250', typ: 'CONSUMABLE', usd: 2.99, loc: { 'en-US': ['Bag of Gems', '250 gems'], sv: ['Påse ädelstenar', '250 ädelstenar'] } },
+  { sku: PFX + 'gems1300', typ: 'CONSUMABLE', usd: 9.99, loc: { 'en-US': ['Chest of Gems', '1,300 gems'], sv: ['Kista ädelstenar', '1 300 ädelstenar'] } },
+  { sku: PFX + 'allt', typ: 'NON_CONSUMABLE', usd: 19.99, loc: { 'en-US': ['The Whole Road', 'Double Till, Night Shift, 3,000 gems'], sv: ['Hela vägen', 'Dubbel kassa, Nattskiftet, 3 000 ädelstenar'] } },
 ];
 // 1.2: köpens namn och text på de övriga 13 språken ur tools/i18n/butik-<id>.json
 {
@@ -65,7 +65,7 @@ const PRODUKTER = [
   for (const [id, loc] of Object.entries(LOKAL)) {
     const f = new URL(`../../tools/i18n/butik-${id}.json`, import.meta.url);
     if (!fs.existsSync(f)) continue;
-    const B = JSON.parse(fs.readFileSync(f, 'utf8')).iap;
+    const B = JSON.parse(fs.readFileSync(f, 'utf8')).iap || {};
     for (const P of PRODUKTER) { const k = P.sku.slice(PFX.length); if (B[k]) P.loc[loc] = B[k]; }
   }
 }

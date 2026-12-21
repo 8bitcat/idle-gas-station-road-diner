@@ -25,5 +25,5 @@ export function startServer(port = PORT) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  startServer().then(() => console.log(`Car Wash Tycoon: http://127.0.0.1:${PORT}/`));
+  startServer().then(() => console.log(`Road Diner: http://127.0.0.1:${PORT}/`));
 }

@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Road Diner – ikonen</title>
+<style>body{background:#2a1c1e;margin:0;padding:12px;display:flex;gap:12px;flex-wrap:wrap}canvas{image-rendering:pixelated}</style></head>
+<body>
+<script src="../js/kit.js"></script>
+<script>
+// Appikonen: 64×64 bildpunkter i Drömgården-stilen, förstorad ×16 till 1024 (heltal, ingen utjämning, ingen alfa).
+// En stor röd bensinpump framför en neonskylt «DINER» i solnedgången vid ökenvägen.
+const A = window.ARK;
+const ROD = [0xff9a84, 0xe8604c, 0xc8403a, 0x962a30, 0x64202a], KROM = [0xf4eee4, 0xcfc6ba, 0xa39a90, 0x776e68, 0x4c4442];
+const ROST = [0xf0a878, 0xd07a4a, 0xa8582e, 0x7a3c22, 0x4e2616], SAND = [0xf6e2b8, 0xe8c890, 0xd0a46a, 0xa87a4a, 0x7a5434];
+const KRAM = 0xfff8ec, KONT = 0x2a1c1e, ROSA = [0xffd0ec, 0xff8ad0, 0xe050a8];
+// bokstäver 3×5
+const BOK = { D: ['110', '101', '101', '101', '110'], I: ['111', '010', '010', '010', '111'], N: ['1001', '1101', '1011', '1001', '1001'], E: ['111', '100', '110', '100', '111'], R: ['110', '101', '110', '101', '101'] };
+function rita() {
+  const P = A.Pix(64, 64);
+  // himlen i solnedgång
+  const band = [[0, 0xffe0a8], [9, 0xfcc98a], [17, 0xf6ad74], [23, 0xee9466]];
+  for (const [y0, c] of band) P.rect(0, y0, 64, 32 - y0, c);
+  P.ellips(47, 21, 8, 8, 0xfff0a0); P.ellips(46, 20, 5, 5, 0xfff8d0);
+  // mesorna
+  for (const [x0, w, h] of [[-2, 22, 9], [28, 14, 6], [50, 18, 8]]) { P.rect(x0, 32 - h, w, h, ROST[2]); P.rect(x0 + 3, 30 - h, w - 6, 2, ROST[2]); P.rect(x0 + 3, 30 - h, w - 6, 1, ROST[1]); P.rect(x0, 29, w, 3, ROST[3]); }
+  // marken och vägen
+  P.rect(0, 32, 64, 20, SAND[1]); P.dither(0, 32, 64, 20, SAND[1], SAND[2], 0.1);
+  for (let i = 0; i < 14; i++) P.px((i * 23 + 5) % 64, 34 + (i * 7) % 16, SAND[3]);
+  P.rect(0, 52, 64, 1, KROM[1]); P.rect(0, 53, 64, 11, 0x5c5450); P.rect(0, 53, 64, 1, 0x3e3836);
+  for (let x = 2; x < 64; x += 12) P.rect(x, 58, 6, 1, 0xf6d050);
+  const B = P; const Q = A.Pix(64, 64);
+  { const P = Q;
+  // neonskylten DINER på en stolpe till höger
+  const sx = 36, sy = 24;
+  P.rect(sx + 11, sy + 10, 2, 20, KROM[3]); P.rect(sx + 11, sy + 10, 1, 20, KROM[2]);
+  P.rect(sx, sy, 25, 11, 0x3e3660); P.rect(sx, sy, 25, 1, 0x5e5080);
+  for (let i = 0; i < 25; i += 2) { P.px(sx + i, sy + 1, 0xfff0a0); P.px(sx + i, sy + 9, 0xfff0a0); }
+  let bx = sx + 2;
+  for (const ch of 'DINER') { BOK[ch].forEach((rad, y) => [...rad].forEach((b, x) => { if (b === '1') P.px(bx + x, sy + 3 + y, x === 0 && y === 0 ? ROSA[0] : ROSA[1]); })); bx += BOK[ch][0].length + 1; }
+  // den stora pumpen
+  const px = 9, py = 14, pw = 20, ph = 36;
+  B.skugga(px + pw / 2 + 2, py + ph + 1, 14, 3, 0.3); B.skugga(sx + 12, sy + 30, 5, 1, 0.3);
+  P.rect(px - 2, py + ph - 3, pw + 4, 4, KROM[2]); P.rect(px - 2, py + ph - 3, pw + 4, 1, KROM[1]);
+  P.rect(px, py + 6, pw, ph - 8, ROD[2]); P.rect(px, py + 6, 3, ph - 8, ROD[1]); P.rect(px + pw - 3, py + 6, 3, ph - 8, ROD[3]);
+  P.rect(px + 1, py + 6, pw - 2, 1, ROD[0]);
+  // lampan överst
+  P.rect(px + 1, py, pw - 2, 7, KRAM); P.rect(px + 1, py, pw - 2, 1, 0xffffff); P.rect(px + 1, py + 6, pw - 2, 1, 0xecd6ae);
+  P.rect(px + 8, py + 1, 4, 4, ROD[2]); P.rect(px + 9, py + 0, 2, 1, ROD[2]); P.px(px + 8, py + 1, ROD[1]);
+  // mätarfönstret
+  P.rect(px + 4, py + 10, pw - 8, 9, KRAM); P.rect(px + 4, py + 10, pw - 8, 1, 0xffffff);
+  P.rect(px + 6, py + 12, 8, 2, 0x3a2420); P.rect(px + 6, py + 15, 5, 2, 0x6e4e42);
+  // munstyckets hållare och slangen
+  P.rect(px + pw - 1, py + 12, 3, 6, KROM[3]); P.rect(px + pw + 2, py + 13, 2, 3, 0x3a2420);
+  P.rect(px + pw + 2, py + 16, 2, 14, 0x3a2420); P.rect(px + pw - 1, py + 29, 4, 2, 0x3a2420);
+  // nummerskylt och glans
+  P.rect(px + 5, py + 22, pw - 10, 6, ROD[1]); P.rect(px + 7, py + 23, 2, 4, KRAM); P.rect(px + 11, py + 23, 2, 4, KRAM);
+  P.px(px + 2, py + 8, ROD[0]); P.px(px + 2, py + 9, ROD[0]);
+  P.kontur(0, 0, 64, 64);
+  }
+  const c = B.canvas(); c.getContext('2d').drawImage(Q.canvas(), 0, 0);
+  return c;
+}
+function stor(src, s, bak) {
+  const c = document.createElement('canvas'); c.width = src.width * s; c.height = src.height * s;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+const art = rita(), ikon = stor(art, 16);
+const splash = document.createElement('canvas'); splash.width = splash.height = 2732;
+{ const g = splash.getContext('2d'); g.fillStyle = '#2a1c1e'; g.fillRect(0, 0, 2732, 2732); g.imageSmoothingEnabled = false; g.drawImage(art, (2732 - 1024) / 2, (2732 - 1024) / 2, 1024, 1024); }
+document.body.append(stor(art, 6), stor(art, 2));
+window.__ut = { ikon: () => ikon.toDataURL('image/png'), splash: () => splash.toDataURL('image/png') };
+</script>
+</body></html>
