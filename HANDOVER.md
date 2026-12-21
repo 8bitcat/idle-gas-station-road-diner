@@ -17,36 +17,27 @@
 - Bygg gärna i dev under tiden, och committa. Själva `slapp.mjs` väntar.
 - Avvisar Apple 1.0: rätta, gör ett nytt bygge via byggkön och skicka in igen med `asc-app.mjs skicka`.
 
-## Byggordningen ur rapporten
-Carls kryss i rapporten («Börja med detta» → Starta) går före den här listan. Utan kryss gäller ordningen nedan, med störst effekt per arbetsdag först.
+## Rapportens 37 förslag (Carl: «allt ska göras»)
+**35 av 37 är byggda och committade i dev (2026-12-21), men inget av det är släppt.** Ett BESLUT.md-rad per del; framsteg i tornet: 35/37.
+- Klara: u1–u6, m1–m6, m8, m9, a1–a10, s1–s7, p1–p4. Senaste commit: `git log --oneline | head`.
+- **p5 startpaketet:** koden är klar men dold tills App Store har produkten. Kvar: skapa
+  `io.eightbitcat.idlegasstationroaddiner.start` ($0.99, alla språk) med `app/tools/asc-iap.mjs` och skicka det i samma
+  reviewSubmission som nästa appversion.
+- **p6 produktsidans bilder (PPO):** görs i App Store Connect när appen är ute.
 
-**Redan klart:** m8/p1, borta-intäkten vid kallstart (1.0.1).
+## Släppet när 1.0 är READY_FOR_SALE (i den här ordningen)
+1. `node app/tools/asc-app.mjs koll` ska visa READY_FOR_SALE.
+2. **Servern först** (s5 besök och dricks behöver den): `bash tools/server-deploy.sh`. Kolla `POST /besok` och
+   `/dricks/ta` (provskriptet `besok-test.mjs` i scratchpad kan pekas om till servern).
+3. Självuppdateringen: `node tools/slapp.mjs 1.0.2 "<rubrik>"`, sedan `bash tools/push.sh` och `bash tools/push.sh origin v1.0.2`.
+4. klart.mjs per del som är ute, och en release-rad i minnet (project_release_1.0.2.md).
+5. p5: köpet i ASC och en ny version via byggkön (BYGGKO), inte Codemagic.
 
-**Första självuppdateringen efter READY_FOR_SALE:**
-
-| Ordning | Id | Vad | Arbete |
-|---|---|---|---|
-| 1 | p2 | Mät köpen ordentligt: stats8 v2, var butiken öppnas, köp startat/avbrutet/misslyckat, uppgraderingar, guidesteg | ½–1 dag |
-| 2 | u2 | Tryck på en station öppnar uppgraderingen även med bil där, plus en synlig knapp «Uppgradera» när det finns råd | 1 dag |
-| 3 | u1 | Huvudskärmen: «Nästa mål»-rad mot Bergspasset i den tomma sanden, butik och meny med text | 1 dag |
-| 4 | m1 + u3 + m3 | Guiden: första bilen syns (Rosies bubbla flyttas), och guiden slutar med «Hämta» i Mål | 1 dag |
-| 5 | p3 | Road Trip vid rätt tillfälle (efter en framgång, inte direkt vid tredje starten) | ½ dag |
-| 6 | m4 + m5 | Lite händer utan tryck, och kön/missade kunder syns | 1 dag |
-| 7 | a1 + a6 | Kön ritas inte över taken. Mekaniker och tvättare syns | 2 dagar |
-
-**Sedan:**
-- u6: tryckytor på minst 44 pt, och ett riktigt reglage för musik och ljud.
-- u4, u5, m2, m6, m9.
-- a4, a9, a10 (mynt och stjärnor som flyger, och firande).
-- s1: milstolpar på stationerna (största utbyggnaden).
-- p4: erbjudande vid Bergspasset.
-- Övriga animationer: a2, a3, a5, a7, a8.
-- Utbyggnaderna s2–s7.
-
-**Kräver App Store Connect och väntar till efter 1.0:**
-- p5: startpaket för nya spelare. Det är ett nytt köp och kräver ett nytt bygge.
-- p6: produktsidans bilder (PPO-test).
-- Priset på köp som redan är ute ändras aldrig. Inga Apple Ads.
+## Testverktyg (scratchpad, kan ha rensats)
+- `globalThis.__natt = true` tvingar natt, `globalThis.__handelse = 'skolbuss'|'festival'|'mcklubb'|…` tvingar en helghändelse.
+- `globalThis.__roaddinerServer = 'http://127.0.0.1:8788'` pekar kompisklienten mot en lokal server
+  (`npx wrangler dev --port 8788 --ip 127.0.0.1 --local < /dev/null` i server/, och Playwright med `bypassCSP: true`).
+- `?testkop=1` låtsas köpa (alla köp, även startpaketet, syns då).
 
 ## Fallgropar från det första bygget
 - **Byggkön från Git Bash:** sätt `MSYS_NO_PATHCONV=1` före `jobb.mjs kor`. Annars blir `/mnt/d/...` en Git-sökväg och jobbet avslutas med exit 127.
