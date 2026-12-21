@@ -46,7 +46,7 @@ async function anrop(metod, vag, body) {
   let ac = null, to = null;
   try {
     ac = typeof AbortController === 'function' ? new AbortController() : null;
-    const hamta = fetch(SERVER + vag, {
+    const hamta = fetch((globalThis.__roaddinerServer || SERVER) + vag, {
       method: metod, signal: ac?.signal, cache: 'no-store',
       ...(body ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}),
     }).then((r) => r.json());
@@ -178,6 +178,12 @@ export const vanner = {
   async byten() { const j = await anrop('POST', '/byten', { id: this.id() }); return j && j.ok ? { in: j.in || [], ut: j.ut || [] } : null; },
   async bytSvar(bid, ja) { const j = await anrop('POST', '/byte/svar', { id: this.id(), bid, ja: !!ja }); return !!(j && j.ok); },
   async bytKlar(bid) { const j = await anrop('POST', '/byte/klar', { id: this.id(), bid }); return !!(j && j.ok); },
+
+  // besök en väns mack (rapporten s5): min mack rapporteras, en väns mack hämtas, ett tips per vän och dag
+  async mack(m) { const j = await anrop('POST', '/mack', { id: this.id(), mack: m }); return !!(j && j.ok); },
+  async besok(kod) { const j = await anrop('POST', '/besok', { id: this.id(), kod: siffror(kod) }); return j || { ok: false, fel: 'nat' }; },
+  async dricks(kod) { const j = await anrop('POST', '/dricks', { id: this.id(), kod: siffror(kod) }); return j || { ok: false, fel: 'nat' }; },
+  async dricksTa() { const j = await anrop('POST', '/dricks/ta', { id: this.id() }); return j && j.ok && Array.isArray(j.dricks) ? j.dricks : []; },
 
   delaLank() { const k = this.kod(); return k ? `${SERVER}/v/${k}` : null; },
   kodUrLank(text) {

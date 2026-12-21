@@ -5,7 +5,7 @@ import { S, M, mult, niva, antal, har, anstalld, takt, aktivaMal, dagsmal, gavaK
   stjarnorKvar, nastaMackOk } from './state.js';
 import { MACKAR, BYGG, BYGGORDNING, DEKOR, DEKORORDNING, PERSONAL, PERSONALORDNING, KOP, KOPORDNING, GAVOR, nivaPris,
   byggPris, tankTid, betalTid, lagaTid, laddTid, luftTid, tvattTid, prisF, MILSTOLPAR, borden, dricksF, BOOST_GEMS, BOOST_MIN,
-  SACK_GEMS, SACK_MIN, KARAVAN_GEMS, HANDELSE_GEMS, MAL_GEMS, STJARNOR_KRAV, MAXNIVA, ALBUM, ALBUM_GEMS, FORDON } from './data.js';
+  SACK_GEMS, SACK_MIN, KARAVAN_GEMS, HANDELSE_GEMS, MAL_GEMS, STJARNOR_KRAV, MAXNIVA, ALBUM, ALBUM_GEMS, FORDON, KOLS, RADER } from './data.js';
 import { T, tal, tid, SPRAKLISTA, SPRAK, sprakNamn } from './sprak.js';
 import * as G from './sprites.js';
 import { g, U, F, fyll, rita, kakel, kort, skylt, knapp, matare, stycke, hojdFor, skriv, textW, yta, klipp, ytorNu,
@@ -83,6 +83,7 @@ const RUTOR = {
   brist: { titel: () => T(['Not enough coins', 'Mynten räcker inte']), rita: bristRuta },
   kod: { titel: () => T(['Friend code', 'Kompiskod']), rita: kodRuta },
   album: { titel: () => T(['Car Album', 'Bilalbumet']), rita: albumRuta },
+  besok: { titel: () => T(['Visiting', 'På besök']), rita: besokRuta },
 };
 
 export function ritaArk(t) {
@@ -528,8 +529,60 @@ function vanRuta(x, y, w) {
     skriv(String(f.namn || '?').slice(0, 22), x + 21, y + 4, { color: F.blak });
     const mk = MACKAR[Math.max(0, Math.min(MACKAR.length - 1, (f.rang | 0) - 1))];
     skriv(`${T(mk.namn)}${f.streak ? `  ${f.streak}d` : ''}`, x + 21, y + 15, { color: F.blak3 });
-    if (f.streak) rita(ik('eld'), x + w - 16, y + 8);
+    if (f.streak) rita(ik('eld'), x + w - 74, y + 8);
+    if (f.kod) knapp(`besok:${f.kod}`, x + w - 58, y + 4, 54, 20, T(['Visit', 'Hälsa på']), () => api.besok(f), { farg: 'tur' });
     y += 32;
+  }
+  return y - y0;
+}
+// en väns mack (rapporten s5): tomten ovanifrån med husen, nivåerna och stjärnorna, och dagens dricks
+const BESOK_FARG = { pump: ['#f6d050', '#b87a26'], hall: ['#6cc4bc', '#367a7a'], hus: ['#e8604c', '#962a30'], plan: ['#cfc6ba', '#776e68'] };
+function besokRuta(x, y, w, d) {
+  const y0 = y;
+  if (d.laddar) return brodtext(T(['Driving over...', 'Kör dit...']), x, y, w, F.blak3) + 4;
+  const m = d.mack;
+  if (!m) {
+    y += brodtext(d.fel === 'van' || d.fel === 'kod' ? T(['You can only visit friends.', 'Du kan bara hälsa på kompisar.']) : d.fel ? T(['No connection right now.', 'Ingen uppkoppling just nu.']) : T(['{0} has not opened the station since the update. Try again later!', '{0} har inte öppnat macken sedan uppdateringen. Försök igen senare!'], String(d.namn || '?')), x, y, w, F.blak2) + 6;
+    knapp('besok:stang', x, y, w, 20, T(['Close', 'Stäng']), stang, { farg: 'krom', ljud: 'close' });
+    return y + 24 - y0;
+  }
+  const mk = MACKAR[Math.max(0, Math.min(MACKAR.length - 1, m.st | 0))];
+  rad(x, y, w, 24, F.gul0);
+  skriv(String(d.namn || '?').slice(0, 22), x + 6, y + 3, { color: F.blak });
+  skriv(T(mk.namn), x + 6, y + 13, { color: F.blak3 });
+  rita(ik('stjarna'), x + w - 16, y + 6);
+  skriv(String(m.stj | 0), x + w - 20, y + 8, { align: 'r', color: F.rod3 });
+  y += 28;
+  // tomten: 13×13 rutor, vägen under
+  const ts = Math.floor(w / KOLS), tw = ts * KOLS, tx = x + ((w - tw) >> 1);
+  fyll(tx - 1, y - 1, tw + 2, ts * RADER + 2, F.sand3);
+  fyll(tx, y, tw, ts * RADER, F.sand1);
+  for (let r = 0; r < RADER; r++) for (let c = (r & 1); c < KOLS; c += 2) fyll(tx + c * ts, y + r * ts, ts, ts, F.sand0);
+  const vy = y + ts * RADER;
+  fyll(tx - 1, vy, tw + 2, 12, F.krom3); fyll(tx - 1, vy + 5, tw + 2, 1, F.gul1);
+  for (const [k, c, r, extra] of m.obj || []) {
+    const ox = tx + c * ts, oy = y + r * ts;
+    if (k === 'infart' || k === 'utfart') { fyll(ox, oy, ts, ts, F.krom2); fyll(ox + (ts >> 1), oy, 1, ts, F.vit); continue; }
+    if (k === 'dekor') { const b = dekorBild(extra || 'kaktus'); g.drawImage(b, 0, 0, b.width, b.height, ox + 1, oy + 1, ts - 2, ts - 2); continue; }
+    const b = BYGG[k]; if (!b) continue;
+    const bw = b.w * ts, bh = b.h * ts, [ljus, mork] = BESOK_FARG[b.typ] || BESOK_FARG.plan;
+    fyll(ox + 1, oy + bh - 1, bw - 1, 2, F.skugga);
+    fyll(ox, oy, bw - 1, bh - 1, F.kontur); fyll(ox + 1, oy + 1, bw - 3, bh - 3, mork); fyll(ox + 1, oy + 1, bw - 3, bh - 5, ljus);
+    rita(ik(b.ikon), ox + ((bw - 13) >> 1), oy + ((bh - 14) >> 1));
+    const n = m.niva?.[k] | 0;
+    if (n > 1 && b.w > 1) skriv(String(n), ox + bw - 3, oy + bh - 9, { align: 'r', color: F.vit });
+  }
+  y = vy + 18;
+  // dricksen: en gång per vän och dag, båda får mynt
+  const n = api.dricksMynt();
+  if (d.gav) {
+    rad(x, y, w, 24, F.gron0);
+    bock(x + 6, y + 6, T(['Tip given today. Come back tomorrow!', 'Dricks given i dag. Kom tillbaka i morgon!']));
+    y += 28;
+  } else {
+    y += brodtext(T(['Leave a tip: you both get {0} coins.', 'Lämna dricks: ni får båda {0} mynt.'], tal(n)), x, y, w, F.blak2) + 4;
+    knapp('besok:dricks', x, y, w, 22, d.skickar ? '...' : T(['Leave a tip', 'Lämna dricks']), () => api.dricks(), { farg: 'gron', ikon: ik('mynt') });
+    y += 26;
   }
   return y - y0;
 }

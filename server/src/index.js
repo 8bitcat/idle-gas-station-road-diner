@@ -310,6 +310,19 @@ export default {
       return svar(await hub.byte(id, kod, ge, vill, nu));
     }
     if (sok === '/byten') return svar(await hub.byten(id, nu));
+    // besök hos kompisar och dricks (rapporten s5). Macken kläms till kända fält och högst 60 saker.
+    if (sok === '/mack') {
+      const m = d.mack && typeof d.mack === 'object' ? d.mack : {}, ord = (v) => String(v ?? '').replace(/[^a-z0-9]/g, '').slice(0, 12);
+      const niva = {}; for (const [k, v] of Object.entries(m.niva || {}).slice(0, 20)) niva[ord(k)] = heltal(v, 0, 999);
+      const obj = (Array.isArray(m.obj) ? m.obj : []).slice(0, 60).filter(Array.isArray).map(([k, c, r, x]) => [ord(k), heltal(c, 0, 40), heltal(r, 0, 40), ord(x)]);
+      return svar(await hub.mack(id, { st: heltal(m.st, 0, 20), stj: heltal(m.stj, 0, 999), niva, obj, t: nu }, nu));
+    }
+    if (sok === '/besok' || sok === '/dricks') {
+      const kod = String(d.kod ?? '').replace(/\D/g, '');
+      if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'kod' });
+      return svar(sok === '/besok' ? await hub.besok(id, kod, nu) : await hub.dricks(id, kod, nu));
+    }
+    if (sok === '/dricks/ta') return svar(await hub.dricksTa(id, nu));
     if (sok === '/byte/svar' || sok === '/byte/klar') {
       const bid = Number.isInteger(d.bid) ? d.bid : -1;
       return svar(sok === '/byte/svar' ? await hub.byteSvar(id, bid, !!d.ja, nu) : await hub.byteKlar(id, bid, nu));
@@ -344,6 +357,11 @@ export class Hub extends DurableObject {
       CREATE INDEX IF NOT EXISTS byten_till ON byten (till, status);
       CREATE INDEX IF NOT EXISTS byten_fran ON byten (fran);`);
     try { this.sql.exec('ALTER TABLE spelare ADD COLUMN dubb TEXT'); } catch { /* finns redan */ }
+    // besök hos kompisar (rapporten s5): macken som spelaren senast rapporterade, och dricksen mellan kompisar
+    try { this.sql.exec('ALTER TABLE spelare ADD COLUMN mack TEXT'); } catch { /* finns redan */ }
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS dricks (fran TEXT NOT NULL, till TEXT NOT NULL, dag TEXT NOT NULL, t INTEGER NOT NULL,
+      tagen INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (fran, till, dag));
+      CREATE INDEX IF NOT EXISTS dricks_till ON dricks (till, tagen);`);
   }
   async asn(n, nu) {
     this.sql.exec('INSERT OR IGNORE INTO kop (uuid, t, typ, sub, miljo, produkt, trans, orig, pris, valuta, land) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
@@ -513,8 +531,42 @@ export class Hub extends DurableObject {
     this.sql.exec("DELETE FROM byten WHERE bid = ? AND fran = ? AND status <> 'ny'", bid, jag.kod);
     return { ok: true };
   }
+  // ---------- besök och dricks (s5) ----------
+  mack(id, m, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    this.sql.exec('UPDATE spelare SET mack = ? WHERE id = ?', JSON.stringify(m), id);
+    return { ok: true };
+  }
+  besok(id, kod, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (!this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, kod)) return { ok: false, fel: 'van' };
+    const s = this.rad('SELECT namn, mack FROM spelare WHERE kod = ?', kod);
+    if (!s) return { ok: false, fel: 'kod' };
+    let mack = null; try { mack = JSON.parse(s.mack || 'null'); } catch { /* trasig rad: ingen mack */ }
+    const idag = lokal(nu, jag.tz).dag, gav = !!this.rad('SELECT 1 AS x FROM dricks WHERE fran = ? AND till = ? AND dag = ?', jag.kod, kod, idag);
+    return { ok: true, namn: s.namn, mack, gav };
+  }
+  dricks(id, kod, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (!this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, kod)) return { ok: false, fel: 'van' };
+    const idag = lokal(nu, jag.tz).dag;
+    if (this.rad('SELECT 1 AS x FROM dricks WHERE fran = ? AND till = ? AND dag = ?', jag.kod, kod, idag)) return { ok: false, fel: 'idag' };
+    this.sql.exec('INSERT INTO dricks (fran, till, dag, t) VALUES (?, ?, ?, ?)', jag.kod, kod, idag, nu);
+    return { ok: true };
+  }
+  dricksTa(id, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id', dricks: [] };
+    const l = this.rader(`SELECT d.fran, d.dag, s.namn FROM dricks d LEFT JOIN spelare s ON s.kod = d.fran WHERE d.till = ? AND d.tagen = 0 ORDER BY d.t LIMIT 30`, jag.kod);
+    for (const x of l) this.sql.exec('UPDATE dricks SET tagen = 1 WHERE fran = ? AND till = ? AND dag = ?', x.fran, jag.kod, x.dag);
+    return { ok: true, dricks: l.map((x) => ({ namn: x.namn || 'Driver' })) };
+  }
   bort(id) {
     const r = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
+    if (r) this.sql.exec('DELETE FROM dricks WHERE fran = ? OR till = ?', r.kod, r.kod);
     if (r) { this.sql.exec('DELETE FROM byten WHERE fran = ? OR till = ?', r.kod, r.kod); this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); }
     return { ok: true };
   }
@@ -524,6 +576,7 @@ export class Hub extends DurableObject {
     this.sql.exec('DELETE FROM vanner WHERE a IN (SELECT kod FROM spelare WHERE sedd < ?) OR b IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
     this.sql.exec('DELETE FROM spelare WHERE sedd < ?', nu - GLOM);
     this.sql.exec('DELETE FROM byten WHERE t < ?', nu - 30 * DAG);
+    this.sql.exec('DELETE FROM dricks WHERE t < ?', nu - 14 * DAG);
   }
   // kom tillbaka: steg 1 efter 3 dagar utan besök, steg 2 efter 7, steg 3 efter 14, sedan tyst. Bara 17–20 i mottagarens egen tid.
   plan(nu, bara) {

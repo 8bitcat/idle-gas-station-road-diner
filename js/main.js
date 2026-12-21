@@ -314,6 +314,25 @@ const api = {
       });
     } else if ((d.kod || '').length < 6) d.kod = (d.kod || '') + s;
   },
+  besok(f) {
+    const d = { kod: f.kod, namn: f.namn, laddar: true };
+    ark.visa('besok', d); mat('besok_oppna');
+    kompisar.besok(f.kod).then((r) => { d.laddar = false; if (r.ok) Object.assign(d, { mack: r.mack, gav: r.gav, namn: r.namn || f.namn }); else d.fel = r.fel; });
+  },
+  dricksMynt: () => dricksMynt(),
+  dricks() {
+    const d = ark.arkData(); if (!d || d.gav || d.skickar) return;
+    d.skickar = true;
+    kompisar.dricks(d.kod).then((r) => {
+      d.skickar = false;
+      if (r.ok) {
+        d.gav = true; const n = dricksMynt();
+        tjana(n); st.spara(true); ljud('kassa'); mat('dricks_gav');
+        meddela(T(['Tip sent! You got {0} coins too.', 'Dricksen är skickad! Du fick också {0} mynt.'], tal(n)), F.gul0);
+      } else if (r.fel === 'idag') d.gav = true;
+      else meddela(T(['No connection right now.', 'Ingen uppkoppling just nu.']));
+    });
+  },
   flerSpel: () => spel.flerSpel,
   oppnaSpel(a) { mat('flerspel_klick'); oppnaLank(a.url); },
   bortaTa(dubbla, gems) {
@@ -344,7 +363,22 @@ function laddaVanner() {
   const c = kompisar.cachad(); if (c) spel.vanner = c.vanner;
   kompisar.lista().then((l) => { if (l) spel.vanner = l.vanner; }).finally(() => { spel.vannerLaddar = false; });
 }
+// besök en väns mack (rapporten s5): min mack skickas till servern, tips från kompisar hämtas och ger mynt
+const dricksMynt = () => Math.round(Math.max(40 * mult(), takt() * 90));
+const minMack = () => ({ st: S.mack, stj: M().stjarnor || 0, niva: { ...M().niva }, obj: M().objekt.map((o) => [o.k, o.c, o.r, o.d || '']) });
+function skickaMack() { if (kompisar.kod()) kompisar.mack(minMack()).catch(() => {}); }
+function hamtaDricks() {
+  if (!kompisar.kod()) return;
+  kompisar.dricksTa().then((lista) => {
+    if (!lista.length) return;
+    const n = dricksMynt() * lista.length;
+    tjana(n); st.spara(true); ljud('kassa'); mat('dricks_fick');
+    const namn = String(lista[0].namn || '?').slice(0, 16);
+    meddela(lista.length > 1 ? T(['{0} friends left you tips! +{1} coins', '{0} kompisar har gett dig dricks! +{1} mynt'], lista.length, tal(n)) : T(['{0} left you a tip! +{1} coins', '{0} har gett dig dricks! +{1} mynt'], namn, tal(n)), F.gul0, 4200);
+  }).catch(() => {});
+}
 function rapportera() {
+  skickaMack();
   try { kompisar.rapportera({ dag: st.datum(), stjarnor: allaStjarnor(), tips: S.dag.rakn.tank || 0, ledtradar: S.mack, streak: st.svitNu(), rang: S.mack + 1 }); } catch { /* inget nät */ }
 }
 const INBYGGDA = {
@@ -586,7 +620,7 @@ function kamera() {
 }
 
 // ---------- bildrutan ----------
-let sista = performance.now(), andraKvar = 0, sparT = 0, minutT = 0;
+let sista = performance.now(), andraKvar = 0, sparT = 0, minutT = 0, vanT = 290, vanN = 1;
 function ruta(nu) {
   const dt = Math.min(0.1, (nu - sista) / 1000), t = nu / 1000;
   sista = nu;
@@ -595,6 +629,7 @@ function ruta(nu) {
   if (andraKvar >= 1) { const n = Math.floor(andraKvar); andraKvar -= n; S.mynt += n; S.totalt += n; }
   st.mataTakt();
   if ((sparT += dt) > 5) { sparT = 0; st.spara(); }
+  if ((vanT += dt) > 300) { vanT = 0; hamtaDricks(); if ((vanN = (vanN + 1) % 2) === 0) skickaMack(); }
   if ((minutT += dt) > 30) { minutT = 0; if (st.nyDag()) meddela(T(['A new day on the road! New daily goals.', 'En ny dag på vägen! Nya dagsmål.']), F.tur0); }
   // nya klara mål: en remsa en gång
   // första gången en uppgradering går att köpa: säg en gång att stationen ska tryckas på

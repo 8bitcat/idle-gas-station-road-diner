@@ -612,6 +612,18 @@
   "sv": "Ingen spelare har den koden."
  },
  {
+  "en": "Tip sent! You got {0} coins too.",
+  "sv": "Dricksen är skickad! Du fick också {0} mynt."
+ },
+ {
+  "en": "{0} friends left you tips! +{1} coins",
+  "sv": "{0} kompisar har gett dig dricks! +{1} mynt"
+ },
+ {
+  "en": "{0} left you a tip! +{1} coins",
+  "sv": "{0} har gett dig dricks! +{1} mynt"
+ },
+ {
   "en": "Good luck out on the road!",
   "sv": "Lycka till ute på vägen!"
  },
@@ -798,6 +810,10 @@
  {
   "en": "Car Album",
   "sv": "Bilalbumet"
+ },
+ {
+  "en": "Visiting",
+  "sv": "På besök"
  },
  {
   "en": "Move things around",
@@ -1110,6 +1126,38 @@
  {
   "en": "No friends yet.",
   "sv": "Inga kompisar än."
+ },
+ {
+  "en": "Visit",
+  "sv": "Hälsa på"
+ },
+ {
+  "en": "Driving over...",
+  "sv": "Kör dit..."
+ },
+ {
+  "en": "You can only visit friends.",
+  "sv": "Du kan bara hälsa på kompisar."
+ },
+ {
+  "en": "{0} has not opened the station since the update. Try again later!",
+  "sv": "{0} har inte öppnat macken sedan uppdateringen. Försök igen senare!"
+ },
+ {
+  "en": "Close",
+  "sv": "Stäng"
+ },
+ {
+  "en": "Tip given today. Come back tomorrow!",
+  "sv": "Dricks given i dag. Kom tillbaka i morgon!"
+ },
+ {
+  "en": "Leave a tip: you both get {0} coins.",
+  "sv": "Lämna dricks: ni får båda {0} mynt."
+ },
+ {
+  "en": "Leave a tip",
+  "sv": "Lämna dricks"
  },
  {
   "en": "More games from 8bitcat.",
