@@ -540,7 +540,14 @@ export function steg(dt) {
   for (const f of fx) f.t += dt;
   fx = fx.filter((f) => f.t < (f.liv || 0.5));
 }
-export function lagg(f) { fx.push(Object.assign({ t: 0 }, f)); }
+export function lagg(f) {
+  // myntlappar på samma ställe staplas uppåt och lite isär i stället för ovanpå varandra (rapporten a4)
+  if (f.typ === 'mynt') {
+    const nara = fx.filter((o) => o.typ === 'mynt' && o.t < 0.6 && Math.abs(o.x0 - f.x) < 24 && Math.abs(o.y0 - f.y) < 24).length;
+    f.x0 = f.x; f.y0 = f.y; f.x += ((nara % 3) - 1) * 12; f.y -= nara * 9;
+  }
+  fx.push(Object.assign({ t: 0 }, f));
+}
 export function kundNu(typ = 'bil') { const b = nyBil(typ, 'ovre', true); const inf = infartO(); b.x = Math.max(-30, cx(inf.c) - 40); return b; }
 export function karavan(n = 5) { for (let i = 0; i < n; i++) { const b = nyBil('husbil', 'ovre', true); b.x = -40 - i * 44; } }
 // stationen som en ruta hör till (för trycken)

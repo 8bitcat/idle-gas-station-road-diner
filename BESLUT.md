@@ -42,3 +42,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - a1 Bilarna i kö stannar två rutor isär (en bil är längre än en ruta) och aldrig på rutan rakt ovanför ett hus. En station tar bara så många i kö som får plats på vägen från infarten.
 - a2 Svängarna skärs av (6 bp före och efter hörnet) och bilen visar en sned bild mitt i svängen. Den sneda karossen är gemensam för alla bilar i deras egna färger (lastbil och mc svänger som förut), eftersom en egen snedbild per fordon vore många dagars ritande. Vid utfarten väntar bilen på en lucka i filen, högst 4 s.
 - a3 Spökrutan vid placering är tätare (50 %) och har en blinkande kant med mörka hörn, grön där det går att ställa och röd där det inte går.
+- a4 Två–tre mynt flyger i en båge till myntmätaren vid varje betalning och ikonen studsar när de kommer fram. Myntlappar på samma ställe sprids isär och staplas uppåt.

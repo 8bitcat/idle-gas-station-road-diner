@@ -52,7 +52,7 @@ mack.planera(U.W);
 mack.nollstall();
 
 // det som bara lever medan appen är öppen
-const spel = { meddelanden: [], visMynt: S.mynt, vanner: [], vannerLaddar: false, flerSpel: [], sett: new Set(), versionsrad: '', notadeMal: new Set(), missT: 0, gickT: 0, kopT: {}, tipsKo: [], tipsT: -1e9 };
+const spel = { meddelanden: [], visMynt: S.mynt, vanner: [], vannerLaddar: false, flerSpel: [], sett: new Set(), versionsrad: '', notadeMal: new Set(), missT: 0, gickT: 0, kopT: {}, tipsKo: [], tipsT: -1e9, flyg: [], myntPuls: 0 };
 // tips som förklarar något visas ett i taget och lite längre, så att en ny spelare hinner läsa
 function tipsa(s, farg) { if (!spel.tipsKo.some(([x]) => x === s)) spel.tipsKo.push([s, farg]); }
 const kam = { x: 0, y: 0, dx: 0, dy: 0 };
@@ -73,6 +73,8 @@ const allaStjarnor = () => S.mackar.reduce((a, m) => a + m.stjarnor, 0);
 mack.lyssna((typ, d) => {
   if (typ === 'betalt' || typ === 'tjanst' || typ === 'maltid') {
     mack.lagg({ typ: 'mynt', x: d.x, y: d.y, text: tal(d.n), liv: 1.1 });
+    // några mynt flyger upp till räknaren (rapporten a4)
+    if (spel.flyg.length < 10) for (let i = 0, n = typ === 'betalt' ? 3 : 2; i < n; i++) spel.flyg.push({ x: d.x + (i - 1) * 5, y: d.y, t: -i * 0.07 });
     ljud(typ === 'betalt' ? 'kassa' : 'mynt');
     if (!S.erbj.forstaVinst) { S.erbj.forstaVinst = true; mat('forsta_vinst'); }
   } else if (typ === 'missad') {
@@ -402,6 +404,23 @@ function hudKnapp(id, x, y, w, h, ikn, s, farg, gor) {
   skriv(sw > w - 3 ? s.slice(0, Math.max(3, Math.floor(s.length * (w - 5) / sw))) : s, x + w / 2, ty + 15, { align: 'c', color: tf });
   yta(id, x, y, w, h, gor, { marg: 2 });
 }
+// mynt som flyger från macken till räknaren i en båge; räknaren studsar när de kommer fram
+function ritaFlyg(dt) {
+  const mal = ui.ytaMed('hud:mynt');
+  if (!mal) { spel.flyg.length = 0; return; }
+  const tx = mal.x + 9, ty = mal.y + 10;
+  spel.flyg = spel.flyg.filter((f) => {
+    f.t += dt;
+    if (f.t < 0) return true;
+    const k = Math.min(1, f.t / 0.6), e = k * k * (3 - 2 * k);
+    const sx = kam.x + f.x, sy = kam.y + f.y;
+    const x = sx + (tx - sx) * e, y = sy + (ty - sy) * e - Math.sin(k * Math.PI) * 24;
+    rita(G.ikon('mynt', 12), Math.round(x - 6), Math.round(y - 6));
+    if (k >= 1) { spel.myntPuls = 0.25; return false; }
+    return true;
+  });
+  spel.myntPuls = Math.max(0, spel.myntPuls - dt);
+}
 function ritaHud() {
   const y = U.uppe, x0 = U.bx + 3, py = y + 8;
   fyll(0, 0, U.W, y + HUD_H, F.natt3);
@@ -410,7 +429,8 @@ function ritaHud() {
   spel.visMynt += (S.mynt - spel.visMynt) * 0.2; if (Math.abs(S.mynt - spel.visMynt) < 1) spel.visMynt = S.mynt;
   const piller = (px, w, ikn, s, id, gor) => {
     kakel(px, py, w, 16, 3, F.kontur); kakel(px + 1, py + 1, w - 2, 14, 2, F.natt4);
-    rita(G.ikon(ikn, 12), px + 3, py + 2);
+    const puls = ikn === 'mynt' && spel.myntPuls > 0 ? 1 : 0;
+    rita(G.ikon(ikn, 12), px + 3, py + 2 - puls);
     skriv(s, px + 17, py + 4, { color: F.kram0 });
     if (id) yta(id, px, py - 4, w, 24, gor, { marg: 2 });
   };
@@ -585,6 +605,7 @@ function ruta(nu) {
   if (!bygg) ritaBrickor();
   ritaNasta();
   ritaHud();
+  ritaFlyg(dt);
   ritaBar();
   ritaPlaceringsText();
   ritaMeddelanden();
