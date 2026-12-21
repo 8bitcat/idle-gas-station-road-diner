@@ -631,10 +631,14 @@ export function ritaObjekt(obj, ox, oy, t, add, spoke = false) {
   switch (obj.k) {
     case 'kiosk': add(bot, alfa(() => { rita(G.kiosk(niva('kiosk')), x, bot - G.KIOSK.h + 2); kioskLiv(obj, x, bot); })); break;
     case 'diner': add(bot, alfa(() => { rita(G.diner(niva('diner')), x, bot - G.DINER.h + 4); dinerGaster(x, bot - G.DINER.h + 4, t); })); break;
-    case 'verkstad': add(bot - 2, alfa(() => rita(G.verkstad(!!b && b.lage !== 'kor'), x, bot - G.VERKSTAD.h + 2))); break;
+    case 'verkstad':
+      add(bot - 2, alfa(() => rita(G.verkstad(!!b && b.lage !== 'kor'), x, bot - G.VERKSTAD.h + 2)));
+      if (anstalld('mekaniker') && !spoke) add(bot + 2, () => personalVid('mekaniker', x + 43, bot, jobbar, t));
+      break;
     case 'tvatt':
       add(bot - 30, alfa(() => rita(G.tvattBak(), x + 7, bot - G.TVATT.h + 2)));
       add(bot + 1, alfa(() => rita(G.tvattFram(Math.floor(t * 12) % 4, jobbar), x + 7, bot - G.TVATT.h + 2)));
+      if (anstalld('tvattare') && !spoke) add(bot + 2, () => personalVid('dieselkille', x + 44, bot, jobbar, t));
       break;
     case 'lastbil': rita(G.lastbilsplan(), x, y); break;
     case 'bensin': case 'diesel':
@@ -679,6 +683,20 @@ function dinerGaster(dx, dy, t) {
   rita(G.figur('servitris', 0, 'n', Math.floor(t * 2) % 2 ? 0 : 2), dx + hem, dy + 42);
 }
 let servering = null;
+// mekanikern och tvättaren vid sin station (rapporten a6). När en bil är inne jobbar de i tre bilder: mekanikern
+// vänd mot porten med skiftnyckeln som blänker, tvättaren med en svamp som går upp och ner.
+function personalVid(roll, x, bot, jobbar, t) {
+  markskugga(x, bot - 1, 4, 1);
+  if (!jobbar) { rita(G.figur(roll, 0, 'n', Math.floor(t * 1.5) % 2 ? 0 : 2), x - 5, bot - 16); return; }
+  const k = Math.floor(t * 6) % 3, gupp = k === 1 ? 1 : 0;
+  rita(G.figur(roll, 0, 'h', 0), x - 5, bot - 16 + gupp, true);   // vänd åt vänster, mot porten
+  if (roll === 'mekaniker') {
+    fyll(x - 7, bot - 9 - k * 2, 2, 2, F.krom1); if (k === 2) fyll(x - 8, bot - 14, 1, 1, F.vit);
+  } else {
+    fyll(x - 8, bot - 8 - k * 3, 3, 2, F.gul0); fyll(x - 8, bot - 7 - k * 3, 3, 1, F.gul1);
+    if (k === 0) fyll(x - 9, bot - 4, 1, 1, F.tur0);
+  }
+}
 function ritaFx(f, ox, oy) {
   const x = ox + f.x, y = oy + f.y;
   if (f.typ === 'gnista') { rita(G.gnista(), x - 2, y - 2 - f.t * 10); return; }

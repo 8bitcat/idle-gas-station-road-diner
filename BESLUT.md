@@ -44,3 +44,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - a3 Spökrutan vid placering är tätare (50 %) och har en blinkande kant med mörka hörn, grön där det går att ställa och röd där det inte går.
 - a4 Två–tre mynt flyger i en båge till myntmätaren vid varje betalning och ikonen studsar när de kommer fram. Myntlappar på samma ställe sprids isär och staplas uppåt.
 - a5 Servitrisen går till bordet med tallriken (0,35 s), står kvar en stund och går tillbaka. Rätten syns på bordet först när hon kommit fram.
+- a6 Mekanikern och tvättaren står vid sin station när de är anställda och jobbar i tre bilder när en bil är inne (skiftnyckel som blänker, svamp upp och ner).
