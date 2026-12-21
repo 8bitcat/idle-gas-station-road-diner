@@ -536,10 +536,6 @@
   "sv": "Inget att återställa."
  },
  {
-  "en": "Level {0}",
-  "sv": "Nivå {0}"
- },
- {
   "en": "{0} has started working!",
   "sv": "{0} har börjat jobba!"
  },
@@ -658,6 +654,14 @@
  {
   "en": "A green tag means you can upgrade. Tap the station to make it faster!",
   "sv": "En grön lapp betyder att du kan uppgradera. Tryck på stationen för att göra den snabbare!"
+ },
+ {
+  "en": "Level {0}",
+  "sv": "Nivå {0}"
+ },
+ {
+  "en": "Milestone! {0} now pays double!",
+  "sv": "Milstolpe! {0} betalar nu dubbelt!"
  },
  {
   "en": "On the way to {0}: +{1} gems!",
@@ -810,6 +814,10 @@
  {
   "en": "Pays",
   "sv": "Betalar"
+ },
+ {
+  "en": "Level {0}: pays double ({1} levels left)",
+  "sv": "Nivå {0}: betalar dubbelt ({1} nivåer kvar)"
  },
  {
   "en": "Upgrade to level {0}",

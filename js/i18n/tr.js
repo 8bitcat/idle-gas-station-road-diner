@@ -290,4 +290,6 @@ export default {
   "A guest has ordered! Tap the bubble to serve the food.": "Bir misafir sipariş verdi! Yemeği servis etmek için balona dokun.",
   "Got it": "Anladım",
   "On the way to {0}: +{1} gems!": "{0} yolunda: +{1} mücevher!",
+  "Level {0}: pays double ({1} levels left)": "Seviye {0}: iki kat öder ({1} seviye kaldı)",
+  "Milestone! {0} now pays double!": "Dönüm noktası! {0} artık iki kat ödüyor!",
 };

@@ -4,7 +4,7 @@
 import { S, M, mult, niva, antal, har, anstalld, takt, aktivaMal, dagsmal, gavaKlar, svitNu, handelseNu, nastaHandelse,
   stjarnorKvar, nastaMackOk } from './state.js';
 import { MACKAR, BYGG, BYGGORDNING, DEKOR, DEKORORDNING, PERSONAL, PERSONALORDNING, KOP, KOPORDNING, GAVOR, nivaPris,
-  byggPris, tankTid, betalTid, lagaTid, laddTid, luftTid, tvattTid, prisF, borden, dricksF, BOOST_GEMS, BOOST_MIN,
+  byggPris, tankTid, betalTid, lagaTid, laddTid, luftTid, tvattTid, prisF, MILSTOLPAR, borden, dricksF, BOOST_GEMS, BOOST_MIN,
   SACK_GEMS, SACK_MIN, KARAVAN_GEMS, HANDELSE_GEMS, MAL_GEMS, STJARNOR_KRAV, MAXNIVA } from './data.js';
 import { T, tal, tid, SPRAKLISTA, SPRAK, sprakNamn } from './sprak.js';
 import * as G from './sprites.js';
@@ -179,7 +179,16 @@ function stationRuta(x, y, w, d) {
   skriv(T(['Level {0}', 'Nivå {0}'], n), x + 21, y + 5 - studs, { color: fd < 0.6 ? F.gron3 : F.blak });
   if (fd < 0.6) for (let i = 0; i < 4; i++) { const a = i * 1.57 + fd * 4, r = 6 + fd * 16; fyll(Math.round(x + 13 + Math.cos(a) * r), Math.round(y + 12 + Math.sin(a) * r * 0.6), 2, 2, i % 2 ? F.gul1 : F.gul0); }
   matare(x + 21, y + 18, w - 30, 6, n / MAXNIVA, F.gul1, F.kram2);
+  // milstolparna som streck på mätaren: gröna när de är nådda
+  for (const ms of MILSTOLPAR) fyll(x + 21 + Math.round((w - 30) * ms / MAXNIVA) - 1, y + 16, 2, 10, n >= ms ? F.gron1 : F.rod1);
   y += 38;
+  const nastaMs = MILSTOLPAR.find((ms) => ms > n);
+  if (nastaMs) {
+    rad(x, y, w, 22, F.kram1);
+    rita(ik('stjarna'), x + 4, y + 5);
+    skriv(T(['Level {0}: pays double ({1} levels left)', 'Nivå {0}: betalar dubbelt ({1} nivåer kvar)'], nastaMs, nastaMs - n), x + 19, y + 7, { color: F.blak2 });
+    y += 26;
+  }
   y += brodtext(T(b.text), x, y, w) + 4;
   if (n < MAXNIVA) {
     for (const [namn, nu, sen] of nivaRader(k, n)) {

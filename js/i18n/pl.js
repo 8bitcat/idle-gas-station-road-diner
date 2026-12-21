@@ -290,4 +290,6 @@ export default {
   "A guest has ordered! Tap the bubble to serve the food.": "Gość zamówił! Dotknij dymka, aby podać jedzenie.",
   "Got it": "Jasne",
   "On the way to {0}: +{1} gems!": "W drodze do {0}: +{1} klejnotów!",
+  "Level {0}: pays double ({1} levels left)": "Poziom {0}: płaci podwójnie (zostało {1})",
+  "Milestone! {0} now pays double!": "Kamień milowy! {0} płaci teraz podwójnie!",
 };

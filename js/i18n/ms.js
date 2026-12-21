@@ -290,4 +290,6 @@ export default {
   "A guest has ordered! Tap the bubble to serve the food.": "Tetamu sudah memesan! Ketik gelembung untuk hidangkan makanan.",
   "Got it": "Faham",
   "On the way to {0}: +{1} gems!": "Menuju {0}: +{1} permata!",
+  "Level {0}: pays double ({1} levels left)": "Tahap {0}: bayar dua kali ganda ({1} tahap lagi)",
+  "Milestone! {0} now pays double!": "Pencapaian! {0} kini bayar dua kali ganda!",
 };

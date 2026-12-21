@@ -214,6 +214,10 @@ const api = {
     const p = nivaPris(k, niva(k), mult());
     if (niva(k) >= ark.MAXNIVA || !betala(p)) return;
     M().niva[k]++; raknaUpp('uppgr'); ljud('upp'); st.spara(true);
+    mat(`uppgr_${k}_${niva(k)}`);
+    if (D.MILSTOLPAR.includes(niva(k))) {   // milstolpe: dubbel betalning och en egen firning (rapporten s1)
+      spel.milstolpe = k; mat(`milstolpe_${k}_${niva(k)}`);
+    }
     // rutan ligger över macken: firningen i världen väntar tills den stängs (rapporten a9); i rutan studsar nivån
     spel.fira.add(k); ark.firaNiva();
   },
@@ -589,6 +593,12 @@ function ruta(nu) {
       if (!i) mack.lagg({ typ: 'text', x: mack.cx(o.c), y: mack.cy(o.r) - 16, text: T(['Level {0}', 'Nivå {0}'], niva(k)), farg: F.gul0, liv: 1.2 });
     });
     spel.fira.clear(); ljud('stjarna');
+    if (spel.milstolpe) {
+      const k = spel.milstolpe; spel.milstolpe = null;
+      for (const o of M().objekt) if (o.k === k) setTimeout(() => mack.fira(o), 350);
+      setTimeout(() => ljud('gava'), 350);
+      meddela(T(['Milestone! {0} now pays double!', 'Milstolpe! {0} betalar nu dubbelt!'], T(BYGG[k].namn)), F.gul0, 4200);
+    }
   }
   // delbelöningar på vägen mot nästa mack (rapporten m9)
   { const i = nastaMack();

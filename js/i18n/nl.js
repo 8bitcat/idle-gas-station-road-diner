@@ -290,4 +290,6 @@ export default {
   "A guest has ordered! Tap the bubble to serve the food.": "Een gast heeft besteld! Tik op de ballon om het eten te serveren.",
   "Got it": "Begrepen",
   "On the way to {0}: +{1} gems!": "Op weg naar {0}: +{1} edelstenen!",
+  "Level {0}: pays double ({1} levels left)": "Niveau {0}: betaalt dubbel (nog {1} niveaus)",
+  "Milestone! {0} now pays double!": "Mijlpaal! {0} betaalt nu dubbel!",
 };

@@ -290,4 +290,6 @@ export default {
   "A guest has ordered! Tap the bubble to serve the food.": "Asiakas tilasi! Napauta kuplaa tarjoillaksesi ruoan.",
   "Got it": "Selvä",
   "On the way to {0}: +{1} gems!": "Matkalla kohteeseen {0}: +{1} jalokiveä!",
+  "Level {0}: pays double ({1} levels left)": "Taso {0}: maksaa tuplasti ({1} tasoa jäljellä)",
+  "Milestone! {0} now pays double!": "Virstanpylväs! {0} maksaa nyt tuplasti!",
 };

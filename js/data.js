@@ -61,7 +61,10 @@ export const lagaTid = (n) => Math.max(1.2, 4.5 * Math.pow(0.93, n - 1));
 export const laddTid = (n) => Math.max(3, 10 * Math.pow(0.94, n - 1));
 export const luftTid = (n) => Math.max(0.8, 2.6 * Math.pow(0.93, n - 1));
 export const tvattTid = (n) => Math.max(1.5, 5 * Math.pow(0.93, n - 1));
-export const prisF = (n) => 1 + 0.22 * (n - 1);                                      // allt betalar mer per nivå
+// milstolpar (rapporten s1): vid nivå 10, 25 och 40 dubblas stationens betalning
+export const MILSTOLPAR = [10, 25, 40];
+export const milstolpF = (n) => 2 ** MILSTOLPAR.filter((m) => n >= m).length;
+export const prisF = (n) => (1 + 0.22 * (n - 1)) * milstolpF(n);                     // allt betalar mer per nivå
 export const borden = (n) => Math.min(6, 2 + Math.floor((n + 1) / 3));               // bord i dinern
 export const kioskChans = (n) => Math.min(0.85, 0.3 + 0.03 * n);
 export const dricksF = (n) => 1 + 0.05 * (n - 1);

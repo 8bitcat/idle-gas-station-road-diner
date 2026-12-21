@@ -290,4 +290,6 @@ export default {
   "A guest has ordered! Tap the bubble to serve the food.": "En gæst har bestilt! Tryk på boblen for at servere maden.",
   "Got it": "Forstået",
   "On the way to {0}: +{1} gems!": "På vej mod {0}: +{1} ædelsten!",
+  "Level {0}: pays double ({1} levels left)": "Niveau {0}: betaler dobbelt ({1} niveauer tilbage)",
+  "Milestone! {0} now pays double!": "Milepæl! {0} betaler nu dobbelt!",
 };
