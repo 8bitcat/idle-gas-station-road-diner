@@ -1,260 +1,428 @@
-// Road Diner – macken i rörelse: vägen, kön, pumparna, förarna som går till kassan och dinern, verkstaden,
-// laddstolparna och långtradarna. Allt räknas i världens bildpunkter (0,0 = övre vänstra hörnet av marken).
-import { S, M, mult, niva, har, anstalld, intaktF, tjana, raknaUpp, handelseNu } from './state.js';
-import { FORDON, BILFARGER, MACKAR, PRIS, tankTid, betalTid, lagaTid, laddTid, prisF, borden, kioskChans, dricksF,
-  LADDPLATSER, LASTBILSPLATSER } from './data.js';
+// Road Diner – macken i rörelse. Tomten är ett rutnät (16 bildpunkter per ruta) där spelaren ställer ut stationer och
+// hus själv. Bilarna svänger in vid infarten, hittar vägen till en ledig station av rätt slag (bredden-först över fria
+// rutor), ställer sig i kö om den är upptagen, och kör ut genom utfarten. Förarna går till kassan och dinern.
+import { S, M, mult, niva, har, antal, anstalld, intaktF, tjana, raknaUpp, handelseNu } from './state.js';
+import { FORDON, BILFARGER, MACKAR, PRIS, BYGG, DEKOR, RUTA, KOLS, RADER, tankTid, betalTid, lagaTid, laddTid, luftTid,
+  tvattTid, prisF, borden, kioskChans, dricksF } from './data.js';
 import * as G from './sprites.js';
 import { g, fyll, rita, markskugga, matare, yta, F, skriv, textW, kakel } from './ui.js';
 
-// ---------- platserna ----------
+// ================= PLATSERNA =================
 export const L = {};
 export function planera(bredd) {
-  const ox = Math.max(0, Math.round((bredd - 216) / 2));
-  Object.assign(L, {
-    W: 216 + ox * 2, H: 340, ox, himmel: 22, gang: 92 + 0, topp: 106, bay0: ox + 34, bayDx: 27, bayY: 152, ut: 200, utX: ox + 205, ko: ox + 14,
-    vag: 226, vagH: 36, over: ox + 24, lastX: ox + 96, laddX: ox + 178,
-    diner: [ox + 2, 22], kiosk: [ox + 104, 34], verkstad: [ox + 170, 34], dack: [ox + 8, 270], last: [ox + 96, 266],
-  });
-  L.nara = L.vag + 27; L.fjarr = L.vag + 9;
-  L.koY = [124, 150, 176, 202];
-  L.laddY = [172, 142];
-  L.lastY = [L.last[1] + 13, L.last[1] + 33, L.last[1] + 53];
-  L.kassaX = L.kiosk[0] + 19; L.kioskDorr = L.kiosk[0] + 42; L.dinerDorr = L.diner[0] + 46;
-  L.verkX = L.verkstad[0] + 20;
+  const lx = Math.max(4, Math.round((bredd - KOLS * RUTA) / 2));
+  const ly = 26, vag = ly + RADER * RUTA + 6;
+  Object.assign(L, { W: Math.max(bredd, KOLS * RUTA + 8), lx, ly, kols: KOLS, rader: RADER, himmel: ly - 2, vag, vagH: 36 });
+  L.ovre = vag + 9; L.nedre = vag + 27; L.H = vag + L.vagH + 12;
 }
-export const bayX = (i) => L.bay0 + i * L.bayDx;
+export const cx = (c) => L.lx + c * RUTA + 8;
+export const cy = (r) => L.ly + r * RUTA + 8;
+export const fot = (o) => (o.k === 'dekor' || o.k === 'infart' || o.k === 'utfart' ? [1, 1] : [BYGG[o.k].w, BYGG[o.k].h]);
+const typAv = (o) => (o.k === 'dekor' ? 'dekor' : o.k === 'infart' || o.k === 'utfart' ? 'vag' : BYGG[o.k].typ);
 
-// ---------- det som rör sig ----------
-let fordon = [], folk = [], fx = [], nextId = 1;
-const bays = [], laddar = [null, null], lastplatser = [null, null, null], bord = [null, null, null, null, null, null];
-let kassaKo = [], kassaT = 0, spawnT = 2, trafikT = 1, lastT = 8, arbetare = [], pumpis = null;
-export const varld = { fordon: () => fordon, folk: () => folk, bays, laddar, bord, lastplatser, kassaKo: () => kassaKo, missade: 0 };
+// ================= RUTNÄTET =================
+// karta[r][c]: null = fri, annars { o, sp } (sp: 'blockerad' | 'mal' bara som slutmål | 'plan' går att köra över)
+let karta = [];
+const inne = (c, r) => c >= 0 && r >= 0 && c < KOLS && r < RADER;
+function byggKarta(objekt) {
+  const k = Array.from({ length: RADER }, () => Array(KOLS).fill(null));
+  for (const o of objekt) {
+    const [w, h] = fot(o), t = typAv(o);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      if (!inne(o.c + i, o.r + j)) continue;
+      let sp = 'blockerad';
+      if (t === 'vag') sp = 'vag';
+      if (t === 'plan') sp = 'plan';
+      if (t === 'hall' && i === (w >> 1) && j === h - 1) sp = 'mal';
+      k[o.r + j][o.c + i] = { o, sp };
+    }
+  }
+  return k;
+}
+const fri = (k, c, r) => inne(c, r) && (!k[r][c] || k[r][c].sp === 'vag' || k[r][c].sp === 'plan');
+const GRANNAR = [[-1, 0], [1, 0], [0, 1], [0, -1]];
+// bredden först från (c0,r0); → avstånd och föregångare
+function bfs(k, c0, r0, mal) {
+  const fore = new Map(), key = (c, r) => r * 100 + c;
+  const ko = [[c0, r0]]; fore.set(key(c0, r0), null);
+  while (ko.length) {
+    const [c, r] = ko.shift();
+    if (mal && c === mal[0] && r === mal[1]) break;
+    for (const [dc, dr] of GRANNAR) {
+      const nc = c + dc, nr = r + dr, nk = key(nc, nr);
+      if (!inne(nc, nr) || fore.has(nk)) continue;
+      const arMal = mal && nc === mal[0] && nr === mal[1];
+      if (!fri(k, nc, nr) && !arMal) continue;
+      fore.set(nk, key(c, r)); ko.push([nc, nr]);
+    }
+  }
+  return fore;
+}
+function vagFran(fore, mal) {
+  const ut = []; let k = mal[1] * 100 + mal[0];
+  if (!fore.has(k)) return null;
+  while (k != null) { ut.unshift([k % 100, Math.floor(k / 100)]); k = fore.get(k); }
+  return ut;
+}
+const infartO = (m = M()) => m.objekt.find((o) => o.k === 'infart');
+const utfartO = (m = M()) => m.objekt.find((o) => o.k === 'utfart');
+// var bilen ställer sig vid en station (pump: en fri granne som går att nå, hall: rutan inne i huset, plan: mitt på)
+function platsFor(o, k, nar) {
+  const t = typAv(o), [w, h] = fot(o);
+  if (t === 'hall') return [o.c + (w >> 1), o.r + h - 1];
+  if (t === 'plan') return [o.c + 1, o.r + 1];
+  if (t === 'hus') return [o.c + BYGG[o.k].dorr, o.r + h];
+  if (t === 'pump') {
+    for (const [dc, dr] of [[-1, 0], [1, 0], [0, 1], [0, -1]]) {
+      const c = o.c + dc, r = o.r + dr;
+      if (fri(k, c, r) && (!nar || nar.has(r * 100 + c)) && !(k[r]?.[c]?.sp === 'vag')) return [c, r];
+    }
+  }
+  return null;
+}
+// kontrollera en hel uppställning: allt ska gå att nå från infarten, och utfarten ska gå att nå
+function provaUppstallning(objekt) {
+  const k = byggKarta(objekt);
+  const inf = objekt.find((o) => o.k === 'infart'), utf = objekt.find((o) => o.k === 'utfart');
+  if (!inf || !utf) return { ok: false };
+  const nar = bfs(k, inf.c, inf.r);
+  if (!nar.has(utf.r * 100 + utf.c)) return { ok: false, varfor: 'utfart' };
+  const platser = new Map();
+  for (const o of objekt) {
+    const t = typAv(o);
+    if (t === 'dekor' || t === 'vag') continue;
+    const p = platsFor(o, k, nar);
+    if (!p) return { ok: false, varfor: o.k };
+    if (t === 'hall') { if (!GRANNAR.some(([dc, dr]) => nar.has((p[1] + dr) * 100 + p[0] + dc) && fri(k, p[0] + dc, p[1] + dr))) return { ok: false, varfor: o.k }; }
+    else if (t === 'hus') { if (!inne(p[0], p[1]) || !nar.has(p[1] * 100 + p[0])) return { ok: false, varfor: o.k }; }
+    else if (!nar.has(p[1] * 100 + p[0])) return { ok: false, varfor: o.k };
+    platser.set(o, p);
+  }
+  return { ok: true, karta: k, platser };
+}
+// får objektet stå där? (inom tomten, krockar inte, infarten och utfarten på nedersta raden)
+export function kanStalla(o, c, r) {
+  const m = M(), [w, h] = fot(o);
+  if (c < 0 || r < 0 || c + w > KOLS || r + h > RADER) return false;
+  if ((o.k === 'infart' || o.k === 'utfart') && r !== RADER - 1) return false;
+  const andra = m.objekt.filter((x) => x !== o);
+  const k = byggKarta(andra);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (k[r + j][c + i]) return false;
+  if (typAv(o) === 'hus') { const dc = c + BYGG[o.k].dorr, dr = r + h; if (!inne(dc, dr) || k[dr][dc]?.sp === 'blockerad') return false; }
+  return provaUppstallning([...andra, { ...o, c, r }]).ok;
+}
+// ett förslag på var något nytt kan stå (närmast mitten först)
+export function forslag(o) {
+  const lista = [];
+  for (let r = 0; r < RADER; r++) for (let c = 0; c < KOLS; c++) lista.push([c, r, Math.abs(c - 6) + Math.abs(r - 6) * 0.9]);
+  lista.sort((a, b) => a[2] - b[2]);
+  for (const [c, r] of lista) if (kanStalla(o, c, r)) return [c, r];
+  return null;
+}
+
+// ================= DET SOM RÖR SIG =================
+let fordon = [], folk = [], fx = [], arbetare = [], nextId = 1, pumpis = null;
+let kassaKo = [], kassaT = 0, spawnT = 2, trafikT = 1, lastT = 9;
+const bord = [null, null, null, null, null, null];
+const stationer = new Map();   // objekt → { o, plats:[c,r], ko:[bilar] }
+export const varld = { fordon: () => fordon, folk: () => folk, bord, kassaKo: () => kassaKo, stationer, missade: 0 };
 export let lyssnare = () => {};
 export function lyssna(f) { lyssnare = f; }
+const rnd = Math.random, val = (l) => l[(rnd() * l.length) | 0];
+function viktat(l) { const sum = l.reduce((a, [, w]) => a + w, 0); let r = rnd() * sum; for (const [k, w] of l) { r -= w; if (r <= 0) return k; } return l[0][0]; }
+
+// räkna om kartan och stationerna (vid start och varje gång något flyttas)
+export function ordna() {
+  const m = M(), prov = provaUppstallning(m.objekt);
+  karta = prov.karta || byggKarta(m.objekt);
+  const gamla = new Map(stationer);
+  stationer.clear();
+  for (const o of m.objekt) {
+    const t = typAv(o);
+    if (t === 'dekor' || t === 'vag') continue;
+    const st = gamla.get(o) || { o, ko: [] };
+    st.plats = prov.platser?.get(o) || platsFor(o, karta) || [o.c, o.r];
+    stationer.set(o, st);
+  }
+  // bilar och folk som är på väg någonstans får en ny väg
+  for (const b of fordon) if (b.station && b.lage !== 'vag') { if (!stationer.has(b.station.o)) b.station = null; vagTillStation(b); }
+  for (const p of [...folk, ...arbetare]) if (p.malRuta) p.vag = gangVag(p, p.malRuta);
+  if (pumpis) pumpis.mal = null;
+}
 export function nollstall() {
-  fordon = []; folk = []; fx = []; kassaKo = []; arbetare = []; pumpis = null;
-  bays.length = 0; for (let i = 0; i < 5; i++) bays.push({ bil: null });
-  laddar.fill(null); lastplatser.fill(null); bord.fill(null);
-  spawnT = 1.5; trafikT = 0.5; lastT = 6;
+  fordon = []; folk = []; fx = []; arbetare = []; kassaKo = []; pumpis = null; bord.fill(null); stationer.clear();
+  spawnT = 1.5; trafikT = 0.5; lastT = 9;
+  ordna();
 }
 
-const rnd = Math.random;
-const val = (lista) => lista[(rnd() * lista.length) | 0];
-function viktat(lista) {
-  const sum = lista.reduce((a, [, w]) => a + w, 0); let r = rnd() * sum;
-  for (const [k, w] of lista) { r -= w; if (r <= 0) return k; }
-  return lista[0][0];
-}
-// ---------- förflyttning längs en väg av punkter ----------
+// ---------- förflyttning ----------
 function ga(e, dt) {
   if (!e.vag?.length) return true;
   let kvar = e.fart * dt;
   while (kvar > 0 && e.vag.length) {
     const [tx, ty] = e.vag[0], dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy);
-    if (d > 0.01) { if (Math.abs(dx) > Math.abs(dy)) { e.vy = 'h'; e.rikt = dx > 0 ? 1 : -1; } else e.vy = dy > 0 ? 'n' : 'u'; }
+    if (d > 0.01) { if (Math.abs(dx) >= Math.abs(dy)) { e.vy = 'h'; e.rikt = dx > 0 ? 1 : -1; } else e.vy = dy > 0 ? 'n' : 'u'; }
     if (d <= kvar) { e.x = tx; e.y = ty; kvar -= d; e.vag.shift(); } else { e.x += dx / d * kvar; e.y += dy / d * kvar; kvar = 0; }
   }
   e.gang = (e.gang || 0) + dt;
   return !e.vag.length;
 }
-// en bil får inte köra in i bilen framför (bara på vägen och i kön)
-function framfri(b) {
-  for (const o of fordon) {
-    if (o === b || o.lage !== b.lage) continue;
-    if (b.lage === 'vag' && o.fil === b.fil && Math.sign(o.x - b.x) === b.rikt && Math.abs(o.x - b.x) < (FORDON[o.typ].langd + FORDON[b.typ].langd) / 2 + 6) return false;
-  }
-  return true;
+const rutaAv = (x, y) => [Math.max(0, Math.min(KOLS - 1, Math.floor((x - L.lx) / RUTA))), Math.max(0, Math.min(RADER - 1, Math.floor((y - L.ly) / RUTA)))];
+// bilens väg till sin station (stannar så många rutor före platsen som den står i kön)
+function vagTillStation(b) {
+  const st = b.station; if (!st) return;
+  const [c0, r0] = b.ruta || rutaAv(b.x, b.y);
+  const fore = bfs(karta, c0, r0, st.plats);
+  let rutor = vagFran(fore, st.plats);
+  if (!rutor) { rutor = [st.plats]; }
+  const plats = Math.max(0, st.ko.indexOf(b));
+  const stopp = Math.max(1, rutor.length - plats);
+  b.rutor = rutor;
+  b.vag = rutor.slice(1, stopp).map(([c, r]) => punktFor(b, st, c, r, rutor));
+  if (stopp <= 1 && plats === 0) b.vag = [punktFor(b, st, ...st.plats, rutor)];
+  b.koPlats = plats;
+}
+function punktFor(b, st, c, r) {
+  if (st && st.o.k === 'lastbil' && c === st.plats[0] && r === st.plats[1]) return [cx(c) + 8, cy(r) - 8];
+  return [cx(c), cy(r)];
+}
+function vagTillUtfart(b) {
+  const u = utfartO(), [c0, r0] = rutaAv(b.x, b.y);
+  const rutor = vagFran(bfs(karta, c0, r0, [u.c, u.r]), [u.c, u.r]) || [[u.c, u.r]];
+  b.vag = [...rutor.slice(1).map(([c, r]) => [cx(c), cy(r)]), [cx(u.c), L.ovre], [cx(u.c) + 26, L.ovre]];
+}
+function gangVag(p, mal) {
+  const [c0, r0] = rutaAv(p.x, p.y);
+  const rutor = vagFran(bfs(karta, c0, r0, mal), mal) || [mal];
+  return rutor.slice(1).map(([c, r]) => [cx(c) + (p.dx || 0), cy(r) + 4]);
 }
 
-// ---------- nya bilar ----------
+// ---------- vilka bilar kommer ----------
+// bara fordon vars bränsle finns på macken svänger in; de andra kör förbi
 function vilkenTyp() {
   const mack = MACKAR[S.mack], h = handelseNu();
-  const lista = mack.typer.map((t) => [t, FORDON[t].vikt * (h?.typ === t ? 4 : 1)]);
-  if (har('ladd')) lista.push(['elbil', 4]);
-  if (h?.typ === 'veteran' || S.kop.own.allt) lista.push(['veteran', h?.typ === 'veteran' ? 6 : 1]);
-  return viktat(lista);
+  const l = mack.typer.map((t) => [t, FORDON[t].vikt * (h?.typ === t ? 4 : 1)]);
+  if (har('ladd')) l.push(['elbil', 4]);
+  if (h?.typ === 'veteran' || S.kop.own.allt) l.push(['veteran', h?.typ === 'veteran' ? 6 : 1]);
+  return viktat(l);
+}
+function behov(typ) {
+  const ut = [FORDON[typ].bransle];
+  if (typ === 'lastbil') { ut.push('lastbil'); return ut; }
+  if (typ !== 'mc' && har('luft') && rnd() < 0.3) ut.push('luft');
+  if (typ !== 'mc' && har('tvatt') && rnd() < (typ === 'veteran' ? 0.8 : 0.3)) ut.push('tvatt');
+  if (typ !== 'mc' && typ !== 'elbil' && har('verkstad') && rnd() < 0.16) ut.push('verkstad');
+  return ut;
+}
+// den station av rätt slag som har kortast kö (högst två väntar per station)
+function ledigStation(slag) {
+  let bast = null;
+  for (const st of stationer.values()) if (st.o.k === slag && st.ko.length < 3 && (!bast || st.ko.length < bast.ko.length)) bast = st;
+  return bast;
 }
 function nyBil(typ, fil, kund) {
-  const rikt = fil === 'nara' ? 1 : -1;
-  const b = { id: nextId++, typ, farg: val(BILFARGER), x: rikt > 0 ? -40 : L.W + 40, y: fil === 'nara' ? L.nara : L.fjarr, vy: 'h', rikt, fil,
-    lage: 'vag', fart: 46, kund, behov: null, tank: 0, gang: 0 };
+  const rikt = fil === 'ovre' ? 1 : -1;
+  const b = { id: nextId++, typ, farg: val(BILFARGER), x: rikt > 0 ? -40 : L.W + 40, y: fil === 'ovre' ? L.ovre : L.nedre, vy: 'h', rikt, fil, lage: 'vag', fart: 46, kund, behov: kund ? behov(typ) : [], tank: 0, gang: 0 };
   if (typ === 'veteran') b.farg = (rnd() * 4) | 0;
   fordon.push(b);
   return b;
 }
-function koPlatser() { return fordon.filter((b) => b.lage === 'ko' || b.lage === 'tillKo').length; }
+const vagKo = () => fordon.filter((b) => b.lage === 'vag' && b.kund && b.fil === 'ovre');
 function spawna(dt) {
-  const m = M();
   spawnT -= dt;
   if (spawnT <= 0) {
-    const takt = 3.6 / (0.55 + 0.45 * m.pumpar) + 0.8;
-    spawnT = takt * (0.75 + rnd() * 0.5);
-    const typ = vilkenTyp();
-    const b = nyBil(typ, 'nara', true);
-    if (typ === 'elbil' && !laddar.some((x) => !x)) b.kund = false;
+    const n = antal('bensin') + antal('diesel') + antal('ladd');
+    spawnT = (3.4 / (0.5 + 0.5 * n) + 0.8) * (0.75 + rnd() * 0.5);
+    const typ = vilkenTyp(), bransle = FORDON[typ].bransle;
+    const kund = har(bransle) && vagKo().length < 3;
+    if (!kund && har(bransle)) { varld.missade++; lyssnare('missad', typ); }
+    nyBil(typ, kund ? 'ovre' : 'nedre', kund);
   }
   trafikT -= dt;
-  if (trafikT <= 0) { trafikT = 3 + rnd() * 4; nyBil(val(MACKAR[S.mack].typer), 'fjarr', false); }
-  if (har('lastbil')) {
+  if (trafikT <= 0) { trafikT = 3 + rnd() * 4; nyBil(val(MACKAR[S.mack].typer), 'nedre', false); }
+  if (har('lastbil') && har('diesel')) {
     lastT -= dt;
-    if (lastT <= 0) { lastT = (handelseNu()?.typ === 'lastbil' ? 9 : 18) * (0.7 + rnd() * 0.6); if (lastplatser.some((x) => !x)) nyBil('lastbil', 'nara', true); }
+    if (lastT <= 0) { lastT = (handelseNu()?.typ === 'lastbil' ? 10 : 20) * (0.7 + rnd() * 0.6); if (vagKo().length < 3) nyBil('lastbil', 'ovre', true); }
   }
 }
 
 // ---------- bilarnas liv ----------
-function svangIn(b) {
-  if (b.typ === 'lastbil') {
-    const i = lastplatser.indexOf(null); if (i < 0) return false;
-    lastplatser[i] = b; b.plats = i; b.lage = 'tillLast'; b.fart = 30;
-    b.vag = [[L.lastX, L.nara], [L.lastX, L.lastY[i]], [L.last[0] + 70, L.lastY[i]]];
-    return true;
+// vägen: köra fram, stanna bakom bilen framför, svänga in vid infarten när en station är ledig
+function stegVag(b, dt) {
+  const inf = infartO();
+  if (b.kund && inf) {
+    const x0 = cx(inf.c), ko = vagKo().filter((o) => o !== b && o.x > b.x).length;
+    const stopp = x0 - ko * 30;
+    if (b.x >= x0 - 0.5 && ko === 0) {
+      const st = ledigStation(b.behov[0]);
+      if (st) { b.x = x0; gaTill(b, st, [inf.c, inf.r]); b.vag.unshift([x0, cy(inf.r)]); return; }
+      b.vantInf = (b.vantInf || 0) + dt;   // väntar vid infarten; tröttnar efter en stund och kör vidare
+      if (b.vantInf > 5) { b.kund = false; varld.missade++; lyssnare('missad', b.typ); }
+      return;
+    }
+    const framfor = fordon.some((o) => o !== b && o.lage === 'vag' && o.fil === b.fil && o.x > b.x && o.x - b.x < (FORDON[o.typ].langd + FORDON[b.typ].langd) / 2 + 5);
+    if (!framfor && b.x < stopp) b.x = Math.min(stopp, b.x + b.fart * dt);
+    b.gang += dt;
+    return;
   }
-  if (b.typ === 'elbil') {
-    const i = laddar.indexOf(null); if (i < 0) return false;
-    laddar[i] = b; b.plats = i; b.lage = 'tillLadd'; b.fart = 32;
-    b.vag = [[L.ko, L.nara], [L.ko, L.topp], [L.laddX, L.topp], [L.laddX, L.laddY[i]]];
-    return true;
-  }
-  if (koPlatser() >= L.koY.length) return false;
-  b.lage = 'tillKo'; b.fart = 32;
-  b.vag = [[L.ko, L.nara], [L.ko, L.koY[L.koY.length - 1] + 26]];
-  return true;
+  const framfor = fordon.some((o) => o !== b && o.lage === 'vag' && o.fil === b.fil && Math.sign(o.x - b.x) === b.rikt && Math.abs(o.x - b.x) < (FORDON[o.typ].langd + FORDON[b.typ].langd) / 2 + 5);
+  if (!framfor) b.x += b.rikt * b.fart * dt;
+  b.gang += dt;
+  if (b.x < -60 || b.x > L.W + 60) b.bort = true;
 }
-function behovFor(b) {
-  if (b.typ === 'mc' || b.typ === 'elbil') return null;
-  const r = rnd();
-  if (har('verkstad') && r < 0.2) return 'verkstad';
-  if (har('dack') && r > 0.84) return 'dack';
-  return null;
+function gaTill(b, st, fran) {
+  st.ko.push(b); b.station = st; b.lage = 'kor'; b.fart = 30;
+  b.ruta = fran; vagTillStation(b); b.ruta = null;
+}
+function nastaBehov(b) {
+  b.behov.shift();
+  if (b.station) { b.station.ko = b.station.ko.filter((x) => x !== b); for (const o of b.station.ko) vagTillStation(o); }
+  b.station = null; b.tank = 0; b.serv = 0;
+  while (b.behov.length) {
+    const st = ledigStation(b.behov[0]);
+    if (st) { gaTill(b, st); return; }
+    b.behov.shift();   // ingen ledig: hoppa över (bilen kör hellre vidare)
+  }
+  b.lage = 'lamnar'; b.fart = 32; vagTillUtfart(b);
+  lyssnare('lamnar', b);
 }
 function stegBil(b, dt) {
-  const m = M();
-  if (b.lage === 'vag') {
-    if (b.kund && b.rikt > 0 && b.x >= (b.typ === 'lastbil' ? L.lastX : L.ko) - 1 && b.x < (b.typ === 'lastbil' ? L.lastX : L.ko) + 6) {
-      if (!svangIn(b)) { b.kund = false; if (b.typ !== 'lastbil') { varld.missade++; lyssnare('missad', b); } }
-      else return;
+  if (b.lage === 'vag') return stegVag(b, dt);
+  if (b.lage === 'kor') {
+    if (b.station && b.station.ko.indexOf(b) !== b.koPlats) vagTillStation(b);
+    if (ga(b, dt) && b.station && b.station.ko[0] === b) framme(b);
+    return;
+  }
+  if (b.lage === 'lamnar') { if (ga(b, dt)) { b.lage = 'vag'; b.kund = false; b.rikt = 1; b.vy = 'h'; b.fil = 'ovre'; b.fart = 46; b.y = L.ovre; } return; }
+  const slag = b.behov[0], st = b.station;
+  if (b.lage === 'vantar') { b.vantT = (b.vantT || 0) + dt; if (pumpisGor(slag) && b.vantT > 9) starta(b, true); return; }
+  if (b.lage === 'jobbar') {
+    const tid = tidFor(b, slag);
+    b.tank += dt / tid;
+    if (slag === 'tvatt' && rnd() < dt * 6) fx.push({ typ: 'bubbla', x: b.x - 8 + rnd() * 16, y: b.y - 8 + rnd() * 10, t: 0, liv: 0.8 });
+    if (slag === 'verkstad' && rnd() < dt * 5) fx.push({ typ: 'gnista', x: b.x - 6 + rnd() * 12, y: b.y - 4 + rnd() * 8, t: 0 });
+    if (b.tank >= 1) { b.tank = 1; klarMed(b, slag); }
+    return;
+  }
+  if (b.lage === 'tankad') { if (!b.forare || b.forare.klar) { if (b.forare) { b.forare.bort = true; b.forare = null; } nastaBehov(b); } return; }
+  void st;
+}
+const pumpisGor = (slag) => anstalld('pumpis') && (slag === 'bensin' || slag === 'diesel' || slag === 'luft');
+function framme(b) {
+  const slag = b.behov[0];
+  b.lage = 'vantar'; b.vantT = 0; b.tank = 0;
+  // utan personal väntar bilen på ett tryck; laddning och lastbilsparkering går av sig själv
+  if (slag === 'ladd' || slag === 'lastbil' || slag === 'tvatt' || (slag === 'verkstad' && anstalld('mekaniker'))) starta(b, true);
+  lyssnare('framme', b);
+}
+function tidFor(b, slag) {
+  const f = FORDON[b.typ].tank ** 0.5;
+  if (slag === 'bensin') return tankTid(niva('bensin')) * f / (S.guldpump ? 2 : 1);
+  if (slag === 'diesel') return tankTid(niva('diesel')) * f;
+  if (slag === 'ladd') return laddTid(niva('ladd'));
+  if (slag === 'luft') return luftTid(niva('luft'));
+  if (slag === 'tvatt') return tvattTid(niva('tvatt')) / (anstalld('tvattare') ? 2 : 1);
+  if (slag === 'verkstad') return lagaTid(niva('verkstad'));
+  if (slag === 'lastbil') return 1.5;
+  return 3;
+}
+// ett tryck: starta arbetet, eller skynda på det som pågår
+export function starta(b, auto = false) {
+  if (!b) return false;
+  if (b.lage === 'vantar') { b.lage = 'jobbar'; b.tank = 0; if (!auto) raknaUpp('tryck'); lyssnare('start', { b, auto }); return true; }
+  if (b.lage === 'jobbar' && !auto && b.behov[0] !== 'lastbil') { b.tank = Math.min(0.999, b.tank + 0.16); raknaUpp('tryck'); lyssnare('puff', b); return true; }
+  return false;
+}
+function klarMed(b, slag) {
+  const m = mult(), f = intaktF();
+  if (slag === 'bensin' || slag === 'diesel' || slag === 'ladd') {
+    raknaUpp('tank'); raknaUpp(`tank:${b.typ}`);
+    b.lage = 'tankad';
+    if (b.typ === 'lastbil') {   // chauffören betalar dieseln vid pumpen
+      const n = tjana(PRIS.diesel * FORDON.lastbil.tank * prisF(niva('diesel')) * m * f);
+      lyssnare('betalt', { b, n, x: b.x, y: b.y - 16 });
+      b.forare = { klar: true };
+      return;
     }
-    if (framfri(b)) b.x += b.rikt * b.fart * dt, b.gang += dt;
-    if (b.x < -60 || b.x > L.W + 60) b.bort = true;
+    stigUr(b);
+    lyssnare('tankad', b);
     return;
   }
-  if (b.lage === 'tillKo') {
-    // stanna bakom bilen framför i kön
-    const fore = fordon.filter((o) => o !== b && (o.lage === 'ko' || o.lage === 'tillKo') && o.y < b.y + 0.1 && o.id < b.id);
-    const plats = fore.length, maly = L.koY[Math.min(plats, L.koY.length - 1)];
-    b.vag = b.vag.length > 1 ? b.vag : [[L.ko, maly]];
-    if (b.vag.length === 1) b.vag[0] = [L.ko, maly];
-    if (ga(b, dt)) b.lage = 'ko';
+  let sum = 0;
+  if (slag === 'luft') { sum = PRIS.luft * prisF(niva('luft')); raknaUpp('luft'); }
+  if (slag === 'tvatt') { sum = PRIS.tvatt * prisF(niva('tvatt')) * (b.typ === 'husbil' || b.typ === 'surf' ? 1.6 : 1); raknaUpp('tvatt'); b.ren = true; }
+  if (slag === 'verkstad') { sum = PRIS.laga * prisF(niva('verkstad')); raknaUpp('laga'); }
+  if (slag === 'lastbil') {   // parkerad: chauffören går och äter
+    b.lage = 'tankad';
+    const n = tjana(PRIS.parkering * prisF(niva('lastbil')) * m * f);
+    lyssnare('betalt', { b, n, x: b.x, y: b.y - 16 });
+    stigUr(b, true);
     return;
   }
-  if (b.lage === 'ko') {
-    const plats = fordon.filter((o) => o !== b && (o.lage === 'ko' || o.lage === 'tillKo') && o.id < b.id).length;
-    const maly = L.koY[Math.min(plats, L.koY.length - 1)];
-    if (b.y > maly + 0.5) { b.vag = [[L.ko, maly]]; ga(b, dt); return; }
-    if (plats === 0) {
-      const i = bays.findIndex((x, k) => k < m.pumpar && !x.bil);
-      if (i >= 0) {
-        bays[i].bil = b; b.bay = i; b.lage = 'tillBay'; b.behov = behovFor(b);
-        b.vag = [[L.ko, L.topp], [bayX(i), L.topp], [bayX(i), L.bayY]];
+  const n = tjana(sum * m * f * pyntF());
+  lyssnare('tjanst', { b, slag, n, x: b.x, y: b.y - 14 });
+  b.lage = 'tankad';
+}
+export const pyntF = () => 1 + Math.min(0.2, 0.01 * M().objekt.filter((o) => o.dekor).length);
+
+// ---------- förarna ----------
+function stigUr(b, barMat = false) {
+  const hungrig = har('diner') && (barMat || rnd() < FORDON[b.typ].hunger * (0.9 + 0.01 * niva('diner')));
+  const p = { id: nextId++, roll: b.typ === 'lastbil' ? 'chauffor' : 'forare', v: (rnd() * 255) | 0, x: b.x - (b.vy === 'h' ? 0 : 6), y: b.y + 4, vy: 'u', rikt: 1, fart: 34, bil: b,
+    hungrig, lage: 'gar', mal: barMat ? 'diner' : 'kassa', gang: 0, dx: ((rnd() * 7) | 0) - 3 };
+  b.forare = p;
+  if (p.mal === 'diner' && !hungrig) { p.klar = true; return; }
+  p.malRuta = dorr(p.mal);
+  if (!p.malRuta) { p.klar = true; return; }
+  p.vag = gangVag(p, p.malRuta);
+  folk.push(p);
+}
+function dorr(k) {
+  const o = M().objekt.find((x) => x.k === (k === 'kassa' ? 'kiosk' : k));
+  if (!o) return null;
+  return [o.c + BYGG[o.k].dorr, o.r + BYGG[o.k].h];
+}
+export const husO = (k) => M().objekt.find((x) => x.k === k);
+function betalaKassa(p) {
+  const b = p.bil;
+  let sum = b.typ === 'elbil' ? PRIS.ladd * prisF(niva('ladd')) : (FORDON[b.typ].bransle === 'diesel' ? PRIS.diesel * prisF(niva('diesel')) : PRIS.tank * prisF(niva('bensin'))) * FORDON[b.typ].tank;
+  if (b.typ === 'veteran') sum *= 3;
+  const h = handelseNu();
+  sum *= mult() * dricksF(niva('kiosk')) * intaktF() * pyntF() * (h?.typ === 'husbil' && b.typ === 'husbil' ? 2 : 1);
+  let godis = 0;
+  if (rnd() < kioskChans(niva('kiosk'))) godis = PRIS.godis * prisF(niva('kiosk')) * mult() * intaktF();
+  const n = tjana(sum + godis), o = husO('kiosk');
+  lyssnare('betalt', { b, n, x: cx(o.c) + 22, y: cy(o.r) - 6, godis: godis > 0 });
+}
+function stegPerson(p, dt) {
+  if (p.lage === 'gar') {
+    if (ga(p, dt)) {
+      if (p.mal === 'kassa') { p.lage = 'kassako'; kassaKo.push(p); p.syns = kassaKo.length === 1; p.vy = 'u'; }
+      else if (p.mal === 'diner') {
+        const i = bord.findIndex((x, k) => k < borden(niva('diner')) && !x);
+        if (i < 0) { hem(p); return; }
+        bord[i] = p; p.bord = i; p.lage = 'bestall'; p.t = 0; p.syns = false;
+        p.ratt = p.roll === 'chauffor' || rnd() < 0.55 ? 'pannkaka' : 'kaffe';
+        lyssnare('bestallning', p);
       }
     }
     return;
   }
-  if (b.lage === 'tillBay') { if (ga(b, dt)) { b.lage = 'vantar'; b.vantT = 0; lyssnare('framme', b); } return; }
-  if (b.lage === 'vantar') { b.vantT += dt; return; }
-  if (b.lage === 'tankar') {
-    const tid = tankTid(niva('pump')) * FORDON[b.typ].tank ** 0.5 / (S.guldpump ? 2 : 1);
-    b.tank += dt / tid;
-    if (b.tank >= 1) { b.tank = 1; b.lage = 'tankad'; stigUr(b); lyssnare('tankad', b); }
-    return;
-  }
-  if (b.lage === 'tankad') { if (b.forare?.klar && !b.behov) kor(b); return; }
-  if (b.lage === 'tillLadd') { if (ga(b, dt)) { b.lage = 'laddar'; b.tank = 0; stigUr(b); } return; }
-  if (b.lage === 'laddar') {
-    if (b.tank < 1) b.tank = Math.min(1, b.tank + dt / laddTid(niva('ladd')));
-    if (b.tank >= 1 && b.forare?.klar && (b.plats === 0 || !laddar[0] || laddar[0].lage === 'tillLadd')) kor(b);
-    return;
-  }
-  if (b.lage === 'tillLast') { if (ga(b, dt)) { b.lage = 'vantar'; b.vantT = 0; } return; }
-  if (b.lage === 'lamnar') { if (ga(b, dt)) { b.lage = 'vag'; b.kund = false; b.rikt = 1; b.vy = 'h'; b.fil = 'nara'; b.fart = 46; } return; }
-}
-function kor(b) {
-  b.lage = 'lamnar'; b.fart = 34;
-  if (b.typ === 'lastbil') { lastplatser[b.plats] = null; b.vag = [[L.utX + 4, L.lastY[b.plats]], [L.utX + 4, L.nara], [L.utX + 30, L.nara]]; return; }
-  if (b.typ === 'elbil') { laddar[b.plats] = null; b.vag = [[L.laddX, L.ut], [L.utX, L.ut], [L.utX, L.nara], [L.utX + 30, L.nara]]; return; }
-  bays[b.bay].bil = null;
-  b.vag = [[bayX(b.bay), L.ut], [L.utX, L.ut], [L.utX, L.nara], [L.utX + 30, L.nara]];
-  lyssnare('lamnar', b);
-}
-
-// ---------- förarna ----------
-function stigUr(b) {
-  const hungrig = har('diner') && rnd() < FORDON[b.typ].hunger * (b.typ === 'lastbil' ? 1 : 0.9 + 0.01 * niva('diner'));
-  let x0 = b.x - 11, y0 = b.y + 6;
-  if (b.typ === 'lastbil') { x0 = b.x - 18; y0 = b.y + 8; }
-  const p = { id: nextId++, roll: b.typ === 'lastbil' ? 'chauffor' : 'forare', v: (rnd() * 255) | 0, x: x0, y: y0, vy: 'u', rikt: 1, fart: 34, bil: b,
-    hungrig, lage: 'gar', mal: b.typ === 'lastbil' ? 'diner' : 'kassa', gang: 0, betalt: false, hem: [x0, y0] };
-  b.forare = p;
-  p.vag = vagTill(p, p.mal);
-  folk.push(p);
-}
-// vägen från var personen står till kassan, dinern eller bilen (upp till gången, längs gången, fram)
-function vagTill(p, mal) {
-  const [hx, hy] = p.hem;
-  const viaOver = hy > L.vag;    // från lastbilsparkeringen: över övergångsstället
-  const upp = viaOver ? [[L.over, hy], [L.over, L.gang]] : [[p.x, L.gang]];
-  if (mal === 'kassa') return [...upp, [L.kassaX + 8 + kassaKo.length * 9, L.gang]];
-  if (mal === 'diner') return [...upp, [L.dinerDorr, L.gang], [L.dinerDorr, L.gang - 5]];
-  // tillbaka till bilen
-  const ner = viaOver ? [[L.over, L.gang], [L.over, hy], [hx, hy]] : [[hx, L.gang], [hx, hy]];
-  return [[p.x, L.gang], ...ner];
-}
-function betalaKassa(p) {
-  const b = p.bil, m = M();
-  let sum;
-  if (b.typ === 'elbil') sum = PRIS.ladd * prisF(niva('ladd')) * mult();
-  else sum = PRIS.tank * FORDON[b.typ].tank * prisF(niva('pump')) * mult();
-  const h = handelseNu();
-  if (b.typ === 'veteran') sum *= 3;
-  if (h?.typ === b.typ && b.typ === 'husbil') sum *= 2;
-  sum *= dricksF(niva('kassa')) * intaktF();
-  let godis = 0;
-  if (har('kiosk') && rnd() < kioskChans(niva('kiosk'))) godis = PRIS.godis * prisF(niva('kiosk')) * mult() * intaktF();
-  const n = tjana(sum + godis);
-  lyssnare('betalt', { b, n, x: L.kassaX + 4, y: L.kiosk[1] + 20, godis: godis > 0 });
-  raknaUpp('tank'); raknaUpp(`tank:${b.typ}`);
-  m.betalda = (m.betalda | 0) + 1;
-}
-function stegPerson(p, dt) {
-  if (p.lage === 'gar') {
-    if (p.mal === 'kassa' && p.vag?.length === 1) p.vag[0] = [L.kassaX + 8 + Math.max(0, kassaKo.indexOf(p) < 0 ? kassaKo.length : kassaKo.indexOf(p)) * 9, L.gang];
-    if (ga(p, dt)) {
-      if (p.mal === 'kassa') { p.lage = 'kassako'; kassaKo.push(p); p.vy = 'u'; }
-      else if (p.mal === 'diner') {
-        const max = borden(niva('diner'));
-        const i = bord.findIndex((x, k) => k < max && !x);
-        if (i < 0) { p.mal = 'bil'; p.vag = vagTill(p, 'bil'); return; }
-        bord[i] = p; p.bord = i; p.lage = 'bestall'; p.t = 0; p.ratt = p.roll === 'chauffor' || rnd() < 0.55 ? 'pannkaka' : 'kaffe'; p.syns = false;
-        lyssnare('bestallning', p);
-      } else { p.lage = 'klar'; p.klar = true; p.syns = false; }
-    }
-    return;
-  }
-  if (p.lage === 'kassako') {
-    const plats = kassaKo.indexOf(p), mx = L.kassaX + plats * 9;
-    if (Math.abs(p.x - mx) > 0.5) { p.vag = [[mx, L.gang]]; ga(p, dt); p.vy = 'u'; }
-    return;
-  }
+  if (p.lage === 'kassako') { p.syns = kassaKo[0] === p; return; }
   if (p.lage === 'bestall') {
     p.t += dt;
     if (anstalld('servitris') && p.t > 1.4) serveraBord(p.bord, true);
-    else if (p.t > 40) { lamnaBord(p, false); }
+    else if (p.t > 40) lamnaBord(p, false);
     return;
   }
   if (p.lage === 'ater') { p.t += dt; if (p.t > 3.2) lamnaBord(p, true); return; }
-  if (p.lage === 'hem') {
-    if (ga(p, dt)) { p.klar = true; p.syns = false; p.bort = true; }
-  }
+  if (p.lage === 'hem' && ga(p, dt)) { p.klar = true; p.syns = false; }
+}
+function hem(p) {
+  const b = p.bil;
+  p.lage = 'hem'; p.syns = true;
+  p.malRuta = rutaAv(b.x, b.y);
+  p.vag = [...gangVag(p, p.malRuta), [b.x - 6, b.y + 4]];
 }
 export function serveraBord(i, auto = false) {
   const p = bord[i];
@@ -267,177 +435,98 @@ export function serveraBord(i, auto = false) {
 }
 function lamnaBord(p, nojd) {
   bord[p.bord] = null;
-  if (nojd) {
-    const bas = p.ratt === 'pannkaka' ? PRIS.maltid : PRIS.kaffe;
-    let sum = bas * prisF(niva('diner')) * mult() * intaktF() * (p.roll === 'chauffor' ? 2 : 1);
+  const o = husO('diner');
+  if (nojd && o) {
+    let sum = (p.ratt === 'pannkaka' ? PRIS.maltid : PRIS.kaffe) * prisF(niva('diner')) * mult() * intaktF() * pyntF() * (p.roll === 'chauffor' ? 2 : 1);
     if (handelseNu()?.typ === 'lastbil' && p.roll === 'chauffor') sum *= 2;
-    const n = tjana(sum);
-    const [fx0] = G.DINER.fonster[p.bord];
-    lyssnare('maltid', { n, x: L.diner[0] + fx0, y: L.diner[1] + 36 });
+    const n = tjana(sum), [fx0, fy0] = G.DINER.fonster[p.bord];
+    lyssnare('maltid', { n, x: L.lx + o.c * RUTA + fx0, y: L.ly + o.r * RUTA - 18 + fy0 });
   } else lyssnare('gick', p);
-  p.x = L.dinerDorr; p.y = L.gang - 3;
-  if (p.roll === 'chauffor') { p.lage = 'hem'; p.vag = vagTill(p, 'bil'); }
-  else { p.lage = 'hem'; p.vag = vagTill(p, 'bil'); }
+  if (o) { p.x = cx(o.c + BYGG.diner.dorr); p.y = cy(o.r + 3) - 4; }
+  hem(p);
 }
 function stegKassa(dt) {
   if (!kassaKo.length) { kassaT = 0; return; }
-  const p = kassaKo[0];
-  if (Math.abs(p.x - L.kassaX) > 1) return;
   kassaT += dt;
-  if (kassaT >= betalTid(niva('kassa'))) {
-    kassaT = 0; kassaKo.shift();
+  if (kassaT >= betalTid(niva('kiosk'))) {
+    kassaT = 0;
+    const p = kassaKo.shift();
     betalaKassa(p);
-    if (p.hungrig) { p.mal = 'diner'; p.lage = 'gar'; p.vag = [[L.dinerDorr, L.gang], [L.dinerDorr, L.gang - 5]]; }
-    else { p.lage = 'hem'; p.vag = vagTill(p, 'bil'); }
+    if (p.hungrig && har('diner')) { p.mal = 'diner'; p.lage = 'gar'; p.syns = true; p.malRuta = dorr('diner'); p.vag = gangVag(p, p.malRuta); }
+    else hem(p);
   }
 }
 export function hjalpKassa() { if (kassaKo.length) { kassaT += 0.7; raknaUpp('tryck'); return true; } return false; }
 
-// ---------- tankning, service och diesel ----------
-export function starta(i, auto = false) {
-  const b = bays[i]?.bil;
-  if (!b) return false;
-  if (b.lage === 'vantar') { b.lage = 'tankar'; b.tank = 0; if (!auto) raknaUpp('tryck'); lyssnare('tankStart', { b, auto }); return true; }
-  if (b.lage === 'tankar') { b.tank = Math.min(0.999, b.tank + 0.18); raknaUpp('tryck'); lyssnare('puff', b); return true; }
-  return false;
-}
-export function serva(b, auto = false) {
-  if (!b?.behov || b.serv) return false;
-  if (!['vantar', 'tankar', 'tankad'].includes(b.lage)) return false;
-  b.serv = { t: 0, tid: lagaTid(niva(b.behov)) + 1.8 };
-  const arb = { roll: 'mekaniker', v: 3, x: L.verkX, y: L.gang, vy: 'n', rikt: 1, fart: 40, bil: b, vag: [[L.verkX, L.gang], [bayX(b.bay) + 10, L.gang], [bayX(b.bay) + 10, L.bayY + 12]], lage: 'dit' };
-  if (b.behov === 'dack') { arb.x = L.over; arb.y = L.dack[1]; arb.vag = [[L.over, L.vag + 40], [L.over, L.gang], [bayX(b.bay) + 10, L.gang], [bayX(b.bay) + 10, L.bayY + 12]]; arb.roll = 'dieselkille'; }
-  arbetare.push(arb);
-  if (!auto) raknaUpp('tryck');
-  return true;
-}
-function stegArbetare(a, dt) {
-  if (a.lage === 'dit') { if (ga(a, dt)) a.lage = 'jobbar'; return; }
-  if (a.lage === 'jobbar') {
-    const b = a.bil; b.serv.t += dt;
-    if (rnd() < dt * 4) fx.push({ typ: 'gnista', x: b.x - 4 + rnd() * 8, y: b.y - 4 + rnd() * 8, t: 0 });
-    if (b.serv.t >= b.serv.tid - 1.8) {
-      const k = b.behov;
-      const sum = (k === 'verkstad' ? PRIS.laga : PRIS.dack) * prisF(niva(k)) * mult() * intaktF();
-      const n = tjana(sum); raknaUpp('laga');
-      lyssnare('lagad', { b, n, x: b.x, y: b.y - 14 });
-      b.behov = null; b.serv = null;
-      a.lage = 'hem'; a.vag = a.roll === 'dieselkille' ? [[a.x, L.gang], [L.over, L.gang], [L.over, L.dack[1] + 30]] : [[a.x, L.gang], [L.verkX, L.gang], [L.verkX, L.gang - 6]];
-    }
-    return;
-  }
-  if (a.lage === 'hem' && ga(a, dt)) a.bort = true;
-}
-export function diesel(i, auto = false) {
-  const b = lastplatser[i];
-  if (!b) return false;
-  if (b.lage === 'vantar') { b.lage = 'diesel'; b.tank = 0; if (!auto) raknaUpp('tryck'); return true; }
-  if (b.lage === 'diesel') { b.tank = Math.min(0.999, b.tank + 0.15); raknaUpp('tryck'); return true; }
-  return false;
-}
-function stegLastbil(b, dt) {
-  if (b.lage === 'vantar' && anstalld('dieselkille') && (b.vantT += dt) > 1) diesel(b.plats, true);
-  else if (b.lage === 'vantar') b.vantT += dt;
-  if (b.lage === 'diesel') {
-    b.tank += dt / (tankTid(niva('lastbil')) * 1.6);
-    if (b.tank >= 1) {
-      b.lage = 'tankad';
-      const sum = (PRIS.diesel * FORDON.lastbil.tank + PRIS.parkering) * prisF(niva('lastbil')) * mult() * intaktF();
-      const n = tjana(sum); raknaUpp('tank'); raknaUpp('tank:lastbil');
-      lyssnare('diesel', { b, n, x: b.x, y: b.y - 16 });
-      stigUr(b);
-    }
-  }
-  if (b.lage === 'tankad' && b.forare?.klar) kor(b);
-}
-
-// pumpskötaren går mellan pumparna och startar tankningen
+// pumpskötaren går mellan pumparna och luftstationerna och startar det som väntar
 function stegPumpis(dt) {
   if (!anstalld('pumpis')) { pumpis = null; return; }
-  if (!pumpis) pumpis = { roll: 'pumpis', v: 1, x: bayX(0) + 10, y: L.bayY + 16, vy: 'n', rikt: 1, fart: 44, mal: null };
-  if (pumpis.mal == null) {
-    const i = bays.findIndex((x) => x.bil?.lage === 'vantar');
-    if (i >= 0) { pumpis.mal = i; pumpis.vag = [[bayX(i) + 10, L.bayY + 16]]; }
+  const k = husO('kiosk');
+  if (!pumpis) pumpis = { roll: 'pumpis', v: 1, x: cx(k.c + 1), y: cy(k.r + 2) + 4, vy: 'n', rikt: 1, fart: 46, mal: null };
+  if (!pumpis.mal) {
+    for (const st of stationer.values()) { const b = st.ko[0]; if (b?.lage === 'vantar' && pumpisGor(b.behov[0]) && !b.pumpisPa) { pumpis.mal = b; b.pumpisPa = true; break; } }
+    if (pumpis.mal) { pumpis.malRuta = rutaAv(pumpis.mal.x, pumpis.mal.y); pumpis.vag = gangVag(pumpis, pumpis.malRuta); }
   } else if (ga(pumpis, dt)) {
-    starta(pumpis.mal, true); pumpis.mal = null; pumpis.vy = 'n';
+    const b = pumpis.mal; b.pumpisPa = false; pumpis.mal = null; pumpis.malRuta = null;
+    if (b.lage === 'vantar') starta(b, true);
   }
 }
 
 export function steg(dt) {
   spawna(dt);
-  for (const b of fordon) { if (b.typ === 'lastbil' && (b.lage === 'vantar' || b.lage === 'diesel' || b.lage === 'tankad')) stegLastbil(b, dt); else stegBil(b, dt); }
+  for (const b of fordon) stegBil(b, dt);
   for (const p of folk) stegPerson(p, dt);
   stegKassa(dt);
   stegPumpis(dt);
-  for (const a of arbetare) stegArbetare(a, dt);
-  if (anstalld('mekaniker')) for (const b of fordon) if (b.behov && !b.serv && ['tankar', 'tankad'].includes(b.lage)) serva(b, true);
   fordon = fordon.filter((b) => !b.bort);
-  folk = folk.filter((p) => !p.bort);
-  arbetare = arbetare.filter((a) => !a.bort);
+  folk = folk.filter((p) => !p.klar && !p.bort);
   for (const f of fx) f.t += dt;
   fx = fx.filter((f) => f.t < (f.liv || 0.5));
 }
 export function lagg(f) { fx.push(Object.assign({ t: 0 }, f)); }
-// guiden och proven: tvinga fram en kund nu
-export function kundNu(typ = 'bil') { const b = nyBil(typ, 'nara', true); b.x = L.ko - 30; return b; }
-export function karavan(n = 5) { for (let i = 0; i < n; i++) { const b = nyBil('husbil', 'nara', true); b.x = -40 - i * 44; } }
+export function kundNu(typ = 'bil') { const b = nyBil(typ, 'ovre', true); const inf = infartO(); b.x = Math.max(-30, cx(inf.c) - 40); return b; }
+export function karavan(n = 5) { for (let i = 0; i < n; i++) { const b = nyBil('husbil', 'ovre', true); b.x = -40 - i * 44; } }
+// stationen som en ruta hör till (för trycken)
+export function stationVid(c, r) {
+  for (const st of stationer.values()) {
+    const [w, h] = fot(st.o);
+    if (c >= st.o.c && r >= st.o.r && c < st.o.c + w && r < st.o.r + h) return st;
+    if (st.plats && c === st.plats[0] && r === st.plats[1] && typAv(st.o) !== 'hus') return st;
+  }
+  return null;
+}
+export const rutaVid = (x, y) => [Math.floor((x - L.lx) / RUTA), Math.floor((y - L.ly) / RUTA)];
 
 // ================= RITA =================
-// cam: { x, y } = var världens (0,0) hamnar på ritytan
+const NYCKEL = (st) => st.o.k;
 export function ritaVarld(cam, t, o = {}) {
-  const m = M(), mack = S.mack, ox = cam.x, oy = cam.y;
-  rita(G.mark(mack, L), ox, oy);
-  const sorterat = [];
-  const add = (y, f) => sorterat.push([y, f]);
-  // byggnaderna i bakre raden (ritas först, gången ligger framför)
-  ritaHus('diner', ox, oy, t);
-  ritaHus('kiosk', ox, oy, t);
-  ritaHus('verkstad', ox, oy, t);
-  // kassören i fönstret och kön framför
-  const kx = ox + L.kiosk[0], ky = oy + L.kiosk[1];
-  rita(G.figur('majken', 0, 'n', 0), kx + 15, ky + 26);
-  if (kassaKo.length && Math.abs(kassaKo[0].x - L.kassaX) < 1) matare(kx + 9, ky + 21, 20, 3, kassaT / betalTid(niva('kassa')), F.gron1);
-  // dinergästerna i fönstren
-  const max = har('diner') ? borden(niva('diner')) : 0;
-  G.DINER.fonster.forEach(([fx0, fy0], i) => {
-    const dx = ox + L.diner[0], dy = oy + L.diner[1];
-    if (i >= max) return;
-    const p = bord[i];
-    if (!p) return;
-    rita(G.figur(p.roll, p.v, 'n', 0), dx + fx0 - 5, dy + fy0 + 1 - (p.lage === 'ater' ? (Math.floor(t * 4) % 2) : 0));
-    if (p.lage === 'ater') rita(G.ikon(p.ratt, 12), dx + fx0 - 6, dy + fy0 + 6);
-  });
-  // lastbilsplanen och däckboden nedanför vägen
-  if (har('lastbil')) rita(G.lastbilsplan(), ox + L.last[0], oy + L.last[1]);
-  if (har('dack')) add(oy + L.dack[1] + G.DACK.h, () => rita(G.dackbod(), ox + L.dack[0], oy + L.dack[1]));
-  // pumparna
-  for (let i = 0; i < 5; i++) {
-    const x = ox + bayX(i), y = oy + L.bayY;
-    if (i < m.pumpar) {
-      rita(G.ofarligOn(14), x + 6, y - 4);
-      const b = bays[i].bil;
-      add(y + 8, () => {
-        rita(G.pump(niva('pump'), S.guldpump, b?.lage === 'tankar' ? 1 : 0), x + 8, y - 18);
-        if (b?.lage === 'tankar') { g.fillStyle = F.kontur; g.fillRect(x + 7, y - 8, Math.max(1, 3), 1); }
-      });
-    }
+  const m = M(), ox = cam.x, oy = cam.y;
+  rita(G.mark(S.mack, L), ox, oy);
+  if (o.rutnat) ritaRutnat(ox, oy, o.rutnat);
+  const lista = [];
+  const add = (y, f) => lista.push([y, f]);
+  // infart och utfart ligger i marken
+  for (const obj of m.objekt) if (obj.k === 'infart' || obj.k === 'utfart') rita(G.infart(obj.k === 'utfart'), ox + L.lx + obj.c * RUTA, oy + L.ly + obj.r * RUTA + 2);
+  for (const obj of m.objekt) {
+    if (obj === o.flyttar) continue;
+    ritaObjekt(obj, ox, oy, t, add);
   }
-  if (har('ladd')) for (let i = 0; i < LADDPLATSER; i++) { const y = oy + L.laddY[i]; add(y + 8, () => rita(G.laddstolpe(!!laddar[i] && laddar[i].lage === 'laddar'), ox + L.laddX - 16, y - 12)); }
-  // dekor
-  dekor(mack, ox, oy, add);
   // bilarna
   for (const b of fordon) {
     const vy = b.vy, [w, h] = G.fordonMatt(b.typ, vy);
     const ram = (b.lage === 'vag' || b.vag?.length) ? (Math.floor((b.gang || 0) * 8) % 2) : 0;
-    add(oy + b.y + h / 2, () => {
+    const iHall = b.station?.o.k === 'tvatt' && b.lage !== 'kor';
+    add(oy + b.y + h / 2 - (iHall ? 30 : 0), () => {
       markskugga(ox + b.x, oy + b.y + h / 2 - 1, Math.round(w / 2), 2);
       rita(G.fordon(b.typ, b.farg, vy, ram), ox + Math.round(b.x - w / 2), oy + Math.round(b.y - h / 2), vy === 'h' && b.rikt < 0);
+      if (b.ren && b.lage === 'lamnar' && Math.floor(t * 6) % 3 === 0) rita(G.gnista(), ox + b.x - 3, oy + b.y - h / 2 - 2);
     });
   }
   // folk
-  const allaFolk = [...folk.filter((p) => p.syns !== false && !['bestall', 'ater', 'klar'].includes(p.lage)), ...arbetare, ...(pumpis ? [pumpis] : [])];
-  if (anstalld('forestandare')) allaFolk.push({ roll: 'forestandare', v: 2, x: L.kioskDorr + 12, y: L.gang + 2, vy: 'n', rikt: 1, stilla: true });
-  if (anstalld('dieselkille') && har('lastbil')) allaFolk.push({ roll: 'dieselkille', v: 4, x: L.last[0] + 96, y: L.last[1] + 40, vy: 'n', rikt: 1, stilla: true });
+  const allaFolk = folk.filter((p) => p.syns !== false && !['bestall', 'ater', 'kassako'].includes(p.lage));
+  if (pumpis) allaFolk.push(pumpis);
+  const k = husO('kiosk');
+  if (anstalld('forestandare') && k) allaFolk.push({ roll: 'forestandare', v: 2, x: cx(k.c + 3) + 6, y: cy(k.r + 2) + 2, vy: 'n', rikt: 1, stilla: true });
   for (const p of allaFolk) {
     const st = p.stilla || !p.vag?.length ? 0 : Math.floor((p.gang || 0) * 9) % 4;
     add(oy + p.y, () => {
@@ -445,94 +534,105 @@ export function ritaVarld(cam, t, o = {}) {
       rita(G.figur(p.roll, p.v, p.vy, st), ox + Math.round(p.x - 5), oy + Math.round(p.y - 15), p.vy === 'h' && p.rikt < 0);
     });
   }
-  sorterat.sort((a, b) => a[0] - b[0]).forEach(([, f]) => f());
-  // taket över pumparna (ovanpå allt)
-  const tw = L.bayDx * Math.max(2, m.pumpar) + 4;
-  rita(G.tak(tw, niva('pump')), ox + L.bay0 - 14, oy + L.topp + 10);
-  // bubblor, mätare och tryckytor
+  lista.sort((a, b) => a[0] - b[0]).forEach(([, f]) => f());
   ritaOvanpa(ox, oy, t, o);
   for (const f of fx) ritaFx(f, ox, oy);
 }
-function ritaHus(k, ox, oy, t) {
-  const [hx, hy] = L[k];
-  const x = ox + hx, y = oy + hy;
-  if (k === 'diner') { if (har('diner')) rita(G.diner(niva('diner')), x, y); else tomt(k, x + 10, y + 30, 76, 34); }
-  if (k === 'kiosk') rita(G.kiosk(niva('kiosk')), x, y);
-  if (k === 'verkstad') { if (har('verkstad')) rita(G.verkstad(), x, y); else tomt(k, x + 2, y + 20, 40, 32); }
-}
-// en tom tomt med pinnar och snöre (priset ritas i ritaOvanpa)
-function tomt(k, x, y, w, h) {
-  for (let i = 0; i < w; i += 3) { fyll(x + i, y, 2, 1, F.sand3); fyll(x + i, y + h - 1, 2, 1, F.sand3); }
-  for (let j = 0; j < h; j += 3) { fyll(x, y + j, 1, 2, F.sand3); fyll(x + w - 1, y + j, 1, 2, F.sand3); }
-  for (const [px0, py0] of [[x, y], [x + w - 1, y], [x, y + h - 1], [x + w - 1, y + h - 1]]) { fyll(px0, py0 - 3, 1, 4, F.rost3); }
-}
-const DEKOR = {
-  0: [['kaktus', 4, 112, 0], ['kaktus', 196, 296, 1], ['skylt', 196, 112, 0], ['sten', 60, 330, 0], ['kaktus', 88, 318, 2], ['tumla', 150, 214, 0]],
-  1: [['gran', 2, 104, 0], ['gran', 198, 290, 0], ['sten', 70, 328, 1], ['gran', 84, 312, 0], ['lykta', 196, 100, 0]],
-  2: [['palm', 0, 96, 0], ['palm', 194, 282, 0], ['sten', 70, 328, 0], ['palm', 80, 302, 0], ['lykta', 198, 100, 0]],
-  3: [['lykta', 4, 104, 0], ['lykta', 198, 100, 0], ['lykta', 80, 300, 0], ['sten', 66, 330, 1]],
-};
-function dekor(mack, ox, oy, add) {
-  for (const [typ, x, y, v] of DEKOR[mack] || []) {
-    const c = typ === 'kaktus' ? G.kaktus(v) : typ === 'skylt' ? G.skylt66() : typ === 'sten' ? G.sten(v) : typ === 'tumla' ? G.tumla() : typ === 'palm' ? G.palm() : typ === 'gran' ? G.gran() : G.lykta();
-    const xx = ox + L.ox + x, yy = oy + y;
-    if (typ === 'kaktus' && x > 150 && har('lastbil') && y > 260) continue;
-    add(yy + c.height, () => rita(c, xx, yy));
+function ritaRutnat(ox, oy, lage) {
+  g.globalAlpha = 0.22;
+  for (let c = 0; c <= KOLS; c++) fyll(ox + L.lx + c * RUTA, oy + L.ly, 1, RADER * RUTA, F.blak);
+  for (let r = 0; r <= RADER; r++) fyll(ox + L.lx, oy + L.ly + r * RUTA, KOLS * RUTA, 1, F.blak);
+  g.globalAlpha = 1;
+  if (lage.ghost) {
+    const { obj, c, r, ok } = lage.ghost, [w, h] = fot(obj);
+    g.globalAlpha = 0.35; fyll(ox + L.lx + c * RUTA, oy + L.ly + r * RUTA, w * RUTA, h * RUTA, ok ? F.gron1 : F.rod1); g.globalAlpha = 1;
   }
+}
+export function ritaObjekt(obj, ox, oy, t, add, spoke = false) {
+  const [w, h] = fot(obj), x = ox + L.lx + obj.c * RUTA, y = oy + L.ly + obj.r * RUTA, bot = y + h * RUTA;
+  const st = stationer.get(obj), b = st?.ko[0], jobbar = b && b.lage === 'jobbar' && b.station === st;
+  const alfa = (f) => () => { if (spoke) g.globalAlpha = 0.75; f(); g.globalAlpha = 1; };
+  switch (obj.k) {
+    case 'kiosk': add(bot, alfa(() => { rita(G.kiosk(niva('kiosk')), x, bot - G.KIOSK.h + 2); kioskLiv(obj, x, bot); })); break;
+    case 'diner': add(bot, alfa(() => { rita(G.diner(niva('diner')), x, bot - G.DINER.h + 4); dinerGaster(x, bot - G.DINER.h + 4, t); })); break;
+    case 'verkstad': add(bot - 2, alfa(() => rita(G.verkstad(!!b && b.lage !== 'kor'), x, bot - G.VERKSTAD.h + 2))); break;
+    case 'tvatt':
+      add(bot - 30, alfa(() => rita(G.tvattBak(), x + 7, bot - G.TVATT.h + 2)));
+      add(bot + 1, alfa(() => rita(G.tvattFram(Math.floor(t * 12) % 4, jobbar), x + 7, bot - G.TVATT.h + 2)));
+      break;
+    case 'lastbil': rita(G.lastbilsplan(), x, y); break;
+    case 'bensin': case 'diesel':
+      add(bot - 4, alfa(() => { rita(G.ofarligOn(14), x + 1, bot - 8); rita(G.pump(obj.k, niva(obj.k), S.guldpump, jobbar ? 1 : 0), x + 3, bot - 26); })); break;
+    case 'ladd': add(bot - 4, alfa(() => rita(G.laddstolpe(jobbar), x + 4, bot - 22))); break;
+    case 'luft': add(bot - 4, alfa(() => rita(G.luftstation(jobbar), x + 3, bot - 22))); break;
+    case 'dekor': add(bot - 2, alfa(() => { const c = dekorBild(obj.d); rita(c, x + ((RUTA - c.width) >> 1), bot - c.height - 1); })); break;
+    default: break;
+  }
+}
+export function dekorBild(d) {
+  return d === 'kaktus' ? G.kaktus(1) : d === 'blommor' ? G.blommor() : d === 'bank' ? G.bank() : d === 'lykta' ? G.lykta() : d === 'skylt' ? G.skylt66() : G.palm();
+}
+function kioskLiv(o, x, bot) {
+  const top = bot - G.KIOSK.h + 2;
+  rita(G.figur('majken', 0, 'n', 0), x + 15, top + 26);
+  const p = kassaKo[0];
+  if (p) {
+    rita(G.figur(p.roll, p.v, 'u', 0), x + 32, bot - 4);
+    matare(x + 9, top + 21, 20, 3, kassaT / betalTid(niva('kiosk')), F.gron1);
+    if (kassaKo.length > 1) skriv(`+${kassaKo.length - 1}`, x + 46, bot - 12, { color: F.vit, outline: F.kontur });
+  }
+}
+function dinerGaster(dx, dy, t) {
+  const max = borden(niva('diner'));
+  G.DINER.fonster.forEach(([fx0, fy0], i) => {
+    const p = bord[i]; if (!p || i >= max) return;
+    rita(G.figur(p.roll, p.v, 'n', 0), dx + fx0 - 5, dy + fy0 + 1 - (p.lage === 'ater' ? (Math.floor(t * 4) % 2) : 0));
+    if (p.lage === 'ater') rita(G.ikon(p.ratt, 12), dx + fx0 - 6, dy + fy0 + 6);
+  });
+  if (anstalld('servitris')) rita(G.figur('servitris', 0, 'n', Math.floor(t * 2) % 2 ? 0 : 2), dx + 41, dy + 42);
 }
 function ritaFx(f, ox, oy) {
   const x = ox + f.x, y = oy + f.y;
   if (f.typ === 'gnista') { rita(G.gnista(), x - 2, y - 2 - f.t * 10); return; }
-  if (f.typ === 'rok') { rita(G.rokpuff(Math.min(2, (f.t * 4) | 0)), x - 4, y - 4 - f.t * 12); return; }
+  if (f.typ === 'bubbla') { rita(G.rokpuff(Math.min(2, (f.t * 3) | 0)), x - 4, y - 4 - f.t * 6); return; }
   if (f.typ === 'mynt') {
-    const yy = y - f.t * 16, s = `+${f.text}`;
-    rita(G.ikon('mynt', 12), x - (textW(s) + 14) / 2, yy - 1);
-    skriv(s, x - (textW(s) + 14) / 2 + 14, yy + 1, { color: F.gul0, outline: F.kontur });
+    const yy = y - f.t * 16, s = `+${f.text}`, w = textW(s) + 14;
+    rita(G.ikon('mynt', 12), x - w / 2, yy - 1);
+    skriv(s, x - w / 2 + 14, yy + 1, { color: F.gul0, outline: F.kontur });
   }
   if (f.typ === 'text') skriv(f.text, x, y - f.t * 10, { align: 'c', color: f.farg || F.vit, outline: F.kontur });
 }
-// beställningsbubblor, behov, mätare och tryckytor ovanpå världen
+// bubblor, mätare och tryckytor för stationerna
+const BUBBLA = { bensin: 'droppe', diesel: 'diesel', luft: 'luft', verkstad: 'verkstad', tvatt: 'tvatt', ladd: 'ladd', lastbil: 'lastbil' };
 function ritaOvanpa(ox, oy, t, o) {
-  const m = M(), gupp = Math.floor(t * 3) % 2;
-  // pumparna
-  for (let i = 0; i < 5; i++) {
-    const x = ox + bayX(i), y = oy + L.bayY;
-    if (i >= m.pumpar) {
-      if (i === m.pumpar && o.nyPump) o.nyPump(i, x, y);
+  const gupp = Math.floor(t * 3) % 2;
+  for (const st of stationer.values()) {
+    const obj = st.o, [w, h] = fot(obj), x = ox + L.lx + obj.c * RUTA, y = oy + L.ly + obj.r * RUTA;
+    const b = st.ko[0], framme = b && b.lage !== 'kor' && b.station === st;
+    if (framme && b.lage === 'vantar' && !(pumpisGor(b.behov[0]))) rita(G.bubbla(BUBBLA[b.behov[0]] || 'droppe'), ox + b.x - 9, oy + b.y - 30 - gupp);
+    if (framme && b.lage === 'jobbar') matare(ox + b.x - 9, oy + b.y - 18, 18, 4, b.tank, b.behov[0] === 'tvatt' ? F.tur1 : b.behov[0] === 'ladd' ? F.gron1 : F.gul1);
+    if (framme && b.lage === 'tankad' && b.forare && !b.forare.klar && b.behov[0] !== 'lastbil') rita(G.ikon('klocka', 12), ox + b.x - 6, oy + b.y - 26);
+    if (st.ko.length > 1) skriv(`${st.ko.length - 1}`, x + w * RUTA - 4, y - 2, { color: F.gul0, outline: F.kontur });
+    if (o.bygglage) continue;
+    const zx = Math.min(x, ox + cx(st.plats[0]) - 8), zy = Math.min(y, oy + cy(st.plats[1]) - 8);
+    const zw = Math.max(x + w * RUTA, ox + cx(st.plats[0]) + 8) - zx, zh = Math.max(y + h * RUTA, oy + cy(st.plats[1]) + 8) - zy;
+    if (obj.k === 'kiosk' || obj.k === 'diner') {
+      yta(`hus:${obj.k}`, x, y - 20, w * RUTA, h * RUTA + 20, () => { if (obj.k === 'kiosk' && hjalpKassa()) o.ljud?.('kassa'); else o.oppna?.(obj.k, obj); }, { ljud: 'tap' });
       continue;
     }
-    const b = bays[i].bil;
-    if (b?.lage === 'vantar' && !anstalld('pumpis')) rita(G.bubbla('droppe'), x - 9, y - 32 - gupp);
-    if (b?.lage === 'tankar') matare(x - 8, y - 18, 16, 4, b.tank, F.gul1);
-    if (b?.behov && !b.serv && ['vantar', 'tankar', 'tankad'].includes(b.lage)) rita(G.bubbla(b.behov), x + 2, y - 8 - gupp);
-    if (b?.serv) matare(x - 8, y + 14, 16, 3, b.serv.t / (b.serv.tid - 1.8), F.tur1);
-    yta(`pump:${i}`, x - 13, y - 34, 27, 50, () => {
-      const bb = bays[i].bil;
-      if (bb?.behov && !bb.serv && ['vantar', 'tankar', 'tankad'].includes(bb.lage) && (bb.lage !== 'vantar' || anstalld('pumpis'))) { serva(bb); o.ljud?.('verktyg'); return; }
-      if (starta(i)) o.ljud?.(bb?.lage === 'tankar' ? 'pump' : 'pump');
-      else if (bb?.behov && !bb.serv) { serva(bb); o.ljud?.('verktyg'); }
-      else o.bygg?.('pump');
+    yta(`st:${obj.k}:${obj.c}:${obj.r}`, zx, zy - 12, zw, zh + 12, () => {
+      if (framme && (b.lage === 'vantar' || b.lage === 'jobbar') && starta(b)) o.ljud?.(b.behov[0] === 'tvatt' ? 'tvatt' : b.behov[0] === 'luft' ? 'luft' : b.behov[0] === 'verkstad' ? 'verktyg' : 'pump');
+      else o.oppna?.(obj.k, obj);
     }, { ljud: null });
   }
   // dinerns beställningar
-  if (har('diner')) {
-    G.DINER.fonster.forEach(([fx0, fy0], i) => {
-      const p = bord[i]; if (!p || p.lage !== 'bestall') return;
-      const x = ox + L.diner[0] + fx0, y = oy + L.diner[1] + fy0;
-      rita(G.bubbla(p.ratt), x - 9, y - 18 - gupp);
-      if (p.t > 25) matare(x - 6, y - 21, 12, 2, 1 - (p.t - 25) / 15, F.rod1);
-      yta(`bord:${i}`, x - 10, y - 20, 20, 32, () => { if (serveraBord(i)) o.ljud?.('klocka'); }, { ljud: null });
-    });
-  }
-  // laddstolpar och lastbilar
-  if (har('ladd')) laddar.forEach((b, i) => { if (b?.lage === 'laddar' && b.tank < 1) matare(ox + L.laddX - 8, oy + L.laddY[i] - 16, 16, 3, b.tank, F.gron1); });
-  if (har('lastbil')) lastplatser.forEach((b, i) => {
-    if (!b) return;
-    const x = ox + b.x, y = oy + b.y;
-    if (b.lage === 'vantar' && !anstalld('dieselkille')) rita(G.bubbla('diesel'), x + 6, y - 26 - gupp);
-    if (b.lage === 'diesel') matare(x - 8, y - 18, 22, 4, b.tank, F.gron1);
-    if (b.lage === 'vantar' || b.lage === 'diesel') yta(`diesel:${i}`, x - 24, y - 28, 50, 36, () => { if (diesel(i)) o.ljud?.('pump'); }, { ljud: null });
+  const d = husO('diner');
+  if (d) G.DINER.fonster.forEach(([fx0, fy0], i) => {
+    const p = bord[i]; if (!p || p.lage !== 'bestall') return;
+    const x = ox + L.lx + d.c * RUTA + fx0, y = oy + L.ly + d.r * RUTA - 22 + 4 + fy0;
+    rita(G.bubbla(p.ratt), x - 9, y - 18 - gupp);
+    if (p.t > 25) matare(x - 6, y - 21, 12, 2, 1 - (p.t - 25) / 15, F.rod1);
+    if (!o.bygglage) yta(`bord:${i}`, x - 10, y - 20, 20, 34, () => { if (serveraBord(i)) o.ljud?.('klocka'); }, { ljud: null });
   });
-  // byggnaderna går att trycka på (öppnar rutan), tomma tomter visar priset
-  o.husYta?.(ox, oy);
 }
+void NYCKEL; void kakel; void DEKOR;

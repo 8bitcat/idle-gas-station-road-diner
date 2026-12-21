@@ -342,50 +342,76 @@ export function kiosk(nivaKiosk) {
     P.rect(27, 7, 6, 4, R.tra[3]); P.rect(33, 8, 1, 2, R.tra[3]); P.rect(37, 6, 8, 5, 0xf6d050); P.px(38, 7, VIT); P.rect(39, 8, 4, 1, R.rod[2]);
   });
 }
-export const VERKSTAD = { w: 44, h: 56 };
-export function verkstad() {
-  return bild('b/verkstad', VERKSTAD.w, VERKSTAD.h, (P) => {
+export const VERKSTAD = { w: 48, h: 58 };
+export function verkstad(oppen) {
+  return bild(`b/verkstad/${oppen ? 1 : 0}`, 48, 58, (P) => {
     const kr = R.krom, r = R.rost;
-    P.skugga(22, 52, 21, 4, 0.26);
-    P.rect(2, 20, 40, 32, kr[2]); for (let x = 3; x < 42; x += 3) P.rect(x, 20, 1, 32, kr[1]);   // korrugerad plåt
-    P.rect(2, 20, 40, 1, kr[0]); P.rect(41, 20, 1, 32, kr[3]);
-    // rulldörren
-    P.rect(7, 27, 26, 25, kr[3]); for (let y = 28; y < 52; y += 3) { P.rect(8, y, 24, 2, kr[1]); P.rect(8, y + 2, 24, 1, kr[2]); }
-    P.rect(7, 27, 26, 1, R.gul[2]); for (let x = 7; x < 33; x += 4) P.rect(x, 27, 2, 1, KONT);
-    // däckstapel och oljefat
-    for (let j = 0; j < 3; j++) { P.rect(35, 46 - j * 3, 6, 3, R.dack[1]); P.rect(36, 46 - j * 3, 4, 1, R.dack[0]); }
-    P.rect(1, 44, 5, 8, r[2]); P.rect(1, 44, 5, 1, r[1]); P.rect(1, 47, 5, 1, r[3]);
-    // taket och skylten med skiftnyckeln
-    P.rect(0, 14, 44, 7, r[2]); P.rect(0, 14, 44, 1, r[1]); P.rect(0, 20, 44, 1, r[3]);
-    P.rect(10, 2, 24, 12, R.tur[3]); P.rect(10, 2, 24, 1, R.tur[2]); P.rect(12, 4, 20, 8, R.kram[0]);
-    P.rect(15, 7, 12, 2, kr[2]); P.rect(14, 6, 3, 4, kr[2]); P.px(14, 7, R.kram[0]); P.px(14, 8, R.kram[0]); P.rect(26, 6, 3, 4, kr[2]); P.px(28, 7, R.kram[0]); P.px(28, 8, R.kram[0]);
+    P.rect(2, 22, 44, 34, kr[2]); for (let x = 3; x < 46; x += 3) P.rect(x, 22, 1, 34, kr[1]);   // korrugerad plåt
+    P.rect(2, 22, 44, 1, kr[0]); P.rect(45, 22, 1, 34, kr[3]);
+    // portöppningen mitt på (bilen kör in här)
+    P.rect(14, 28, 20, 28, 0x4a403c); P.rect(14, 28, 20, 2, kr[3]);
+    if (!oppen) { for (let y = 30; y < 56; y += 3) { P.rect(15, y, 18, 2, kr[1]); P.rect(15, y + 2, 18, 1, kr[2]); } }
+    else { P.rect(15, 30, 18, 4, kr[1]); P.rect(15, 33, 18, 1, kr[3]); P.rect(16, 40, 3, 10, 0x6a5e58); P.rect(29, 44, 3, 6, R.rod[3]); }
+    P.rect(14, 28, 20, 1, R.gul[2]); for (let x = 14; x < 34; x += 4) P.rect(x, 28, 2, 1, KONT);
+    for (let j = 0; j < 3; j++) { P.rect(38, 50 - j * 3, 6, 3, R.dack[1]); P.rect(39, 50 - j * 3, 4, 1, R.dack[0]); }
+    P.rect(4, 48, 6, 8, r[2]); P.rect(4, 48, 6, 1, r[1]); P.rect(4, 51, 6, 1, r[3]);
+    P.rect(0, 16, 48, 7, r[2]); P.rect(0, 16, 48, 1, r[1]); P.rect(0, 22, 48, 1, r[3]);
+    P.rect(12, 3, 24, 13, R.tur[3]); P.rect(12, 3, 24, 1, R.tur[2]); P.rect(14, 5, 20, 9, R.kram[0]);
+    P.rect(17, 8, 14, 2, kr[2]); P.rect(16, 7, 3, 4, kr[2]); P.px(16, 8, R.kram[0]); P.px(16, 9, R.kram[0]); P.rect(29, 7, 3, 4, kr[2]); P.px(31, 8, R.kram[0]); P.px(31, 9, R.kram[0]);
   });
 }
-export const DACK = { w: 54, h: 46 };
-export function dackbod() {
-  return bild('b/dack', DACK.w, DACK.h, (P) => {
-    const t = R.tra;
-    P.skugga(27, 42, 26, 4, 0.26);
-    P.rect(4, 16, 46, 26, t[1]); for (let y = 18; y < 42; y += 4) P.rect(4, y, 46, 1, t[2]); P.rect(4, 16, 46, 1, t[0]); P.rect(49, 16, 1, 26, t[3]);
-    P.rect(10, 24, 16, 18, t[4]); P.rect(11, 25, 14, 17, 0x3a2e2a);
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 2; i++) { P.rect(30 + i * 9, 36 - j * 4, 8, 4, R.dack[1]); P.rect(31 + i * 9, 36 - j * 4, 6, 1, R.dack[0]); P.rect(32 + i * 9, 37 - j * 4, 4, 2, R.dack[2]); }
-    P.rect(2, 10, 50, 7, R.rod[2]); P.rect(2, 10, 50, 1, R.rod[1]); P.rect(2, 16, 50, 1, R.rod[3]);
-    P.rect(16, 0, 22, 11, R.kram[0]); P.rect(16, 0, 22, 1, R.kram[1]); P.rect(16, 10, 22, 1, R.kram[3]);
-    P.rect(22, 2, 9, 7, R.dack[1]); P.rect(24, 4, 5, 3, R.krom[2]); P.px(25, 5, R.krom[0]);
+// biltvätten: bakvägg och tak (ritas bakom bilen) och fronten med borstarna (ritas framför)
+export const TVATT = { w: 34, h: 48 };
+export function tvattBak() {
+  return bild('b/tvatt/bak', 34, 48, (P) => {
+    const t = R.tur, kr = R.krom;
+    P.rect(2, 14, 30, 32, R.bet[1]); P.rect(2, 14, 30, 1, R.bet[0]);
+    for (let y = 18; y < 46; y += 5) P.rect(6, y, 22, 1, R.bet[2]);
+    P.rect(1, 6, 32, 9, t[2]); P.rect(1, 6, 32, 1, t[1]); P.rect(1, 14, 32, 1, t[3]);
+    for (let i = 0; i < 4; i++) P.ellips(8 + i * 6, 10, 2, 2, i % 2 ? 0xa8e4f0 : VIT);   // skumbubblor på skylten
+    P.rect(12, 0, 10, 6, kr[1]); P.rect(13, 1, 8, 4, 0x6cc4e4); P.px(14, 2, VIT);
   });
 }
-export const LAST = { w: 120, h: 66 };
-export function lastbilsplan() {
-  return bild('b/lastbil', LAST.w, LAST.h, (P) => {
-    const a = R.asf;
-    P.rect(0, 0, 120, 66, a[2]); P.dither(0, 0, 120, 66, a[2], a[3], 0.08);
-    for (let j = 0; j < 4; j++) for (let x = 6; x < 96; x += 6) P.rect(x, 2 + j * 20, 3, 1, R.gul[1]);
-    // dieselpumpen
-    P.rect(100, 18, 14, 30, R.bet[1]); P.rect(100, 18, 14, 1, R.bet[0]);
-    P.rect(103, 8, 8, 22, R.gron[2]); P.rect(103, 8, 8, 1, R.gron[1]); P.rect(110, 9, 1, 21, R.gron[3]); P.rect(104, 11, 6, 4, R.kram[0]); P.px(105, 12, KONT);
-    P.rect(104, 30, 6, 2, R.gron[3]);
-    P.rect(100, 2, 18, 6, R.kram[0]); P.rect(100, 2, 18, 1, VIT); P.rect(102, 4, 3, 2, R.gron[2]); P.rect(106, 4, 10, 2, R.rod[2]);
+export function tvattFram(steg, igang) {
+  return bild(`b/tvatt/fram/${steg}/${igang ? 1 : 0}`, 34, 48, (P) => {
+    const kr = R.krom;
+    for (const x of [1, 29]) { P.rect(x, 12, 4, 34, kr[2]); P.rect(x, 12, 1, 34, kr[0]); P.rect(x + 3, 12, 1, 34, kr[3]); }
+    // borstarna: blå rullar som snurrar
+    for (const x of [5, 25]) for (let y = 18; y < 42; y++) { const b = ((y + steg * (igang ? 1 : 0)) >> 1) % 2; P.rect(x, y, 4, 1, b ? 0x5a90dc : 0x7ab0ec); }
+    P.rect(0, 44, 34, 2, R.gul[2]); for (let x = 0; x < 34; x += 4) P.rect(x, 44, 2, 2, KONT);
   }, false);
+}
+export const LAST = { w: 64, h: 32 };
+export function lastbilsplan() {
+  return bild('b/lastbil', 64, 32, (P) => {
+    const a = R.asf;
+    P.rect(0, 0, 64, 32, a[2]); P.dither(0, 0, 64, 32, a[2], a[3], 0.08);
+    P.rect(0, 0, 64, 1, R.gul[1]); P.rect(0, 31, 64, 1, R.gul[1]);
+    for (let x = 4; x < 60; x += 8) P.rect(x, 15, 4, 1, R.kram[2]);
+    P.rect(58, 3, 4, 8, R.kram[0]); P.rect(58, 3, 4, 1, VIT); P.rect(59, 5, 2, 2, R.bla[2]); P.rect(59, 11, 1, 3, R.krom[3]);
+  }, false);
+}
+export function luftstation(igang) {
+  return bild(`b/luft/${igang ? 1 : 0}`, 11, 20, (P) => {
+    P.skugga(5, 18, 5, 2, 0.3);
+    P.rect(2, 4, 7, 13, R.bla[2]); P.rect(2, 4, 7, 1, R.bla[1]); P.rect(2, 4, 1, 13, R.bla[1]); P.rect(8, 5, 1, 12, R.bla[3]);
+    P.ellips(5, 8, 2, 2, VIT); P.px(5, 8, KONT); P.px(igang ? 6 : 4, 7, R.rod[2]);
+    P.rect(1, 1, 9, 3, R.kram[0]); P.rect(3, 2, 5, 1, R.bla[2]);
+    P.rect(9, 9, 1, 6, KONT); P.rect(9, 15, 2, 2, R.krom[2]);
+    P.rect(2, 16, 7, 2, R.bla[4]);
+  });
+}
+export function blommor() {
+  return bild('d/blommor', 14, 12, (P) => {
+    P.skugga(7, 10, 6, 2, 0.28); P.rect(1, 5, 12, 5, R.tra[2]); P.rect(1, 5, 12, 1, R.tra[1]); P.rect(1, 9, 12, 1, R.tra[3]);
+    for (let i = 0; i < 5; i++) { P.rect(2 + i * 2, 2, 2, 3, R.gras[2]); P.px(2 + i * 2, 1 + (i % 2), [0xff9ac8, 0xf6d050, 0xe8604c][i % 3]); }
+  });
+}
+export function bank() {
+  return bild('d/bank', 16, 12, (P) => {
+    P.skugga(8, 10, 7, 2, 0.28); P.rect(1, 3, 14, 2, R.tra[1]); P.rect(1, 6, 14, 2, R.tra[1]); P.rect(1, 6, 14, 1, R.tra[0]); P.rect(1, 8, 14, 1, R.tra[3]);
+    P.rect(2, 8, 1, 3, R.krom[3]); P.rect(13, 8, 1, 3, R.krom[3]); P.rect(2, 3, 1, 3, R.krom[3]); P.rect(13, 3, 1, 3, R.krom[3]);
+  });
 }
 export const LADD = { w: 8, h: 20 };
 export function laddstolpe(aktiv) {
@@ -399,10 +425,10 @@ export function laddstolpe(aktiv) {
 }
 // pumpen: rostig på låg nivå, blank röd från nivå 5, krom från nivå 15, guld med Roadtrip-paketet
 export const PUMP = { w: 11, h: 22 };
-export function pump(niva, guld, pagar = 0) {
-  const lv = guld ? 3 : niva >= 15 ? 2 : niva >= 5 ? 1 : 0;
-  return bild(`b/pump/${lv}/${pagar}`, 11, 22, (P) => {
-    const c = guld ? ramp(0xf6c840) : ramp(0xe0503a), kr = R.krom;
+export function pump(slag, niva, guld, pagar = 0) {
+  const lv = guld && slag === 'bensin' ? 3 : niva >= 15 ? 2 : niva >= 5 ? 1 : 0;
+  return bild(`b/pump/${slag}/${lv}/${pagar}`, 11, 22, (P) => {
+    const c = lv === 3 ? ramp(0xf6c840) : ramp(slag === 'diesel' ? 0x5ea444 : 0xe0503a), kr = R.krom;
     P.skugga(5, 20, 5, 2, 0.3);
     P.rect(1, 3, 8, 16, c[2]); P.rect(1, 3, 8, 1, c[1]); P.rect(1, 3, 1, 16, c[1]); P.rect(8, 4, 1, 15, c[3]);
     P.rect(1, 0, 8, 3, lv >= 2 ? kr[1] : c[3]); P.rect(1, 0, 8, 1, lv >= 2 ? kr[0] : c[2]); P.rect(2, 1, 6, 1, pagar ? 0xfff0a0 : 0xf2e0b8);
@@ -481,44 +507,37 @@ export function lykta() {
 }
 
 // ================= MARKEN (hela macken, en gång per mack) =================
-// lagret: varje mack har sin mark, och nya platser ritas in där en byggnad står
 export function mark(mack, L) {
-  return bild(`m/${mack}/${L.H}`, L.W, L.H, (P) => {
+  return bild(`m/${mack}/${L.W}/${L.H}`, L.W, L.H, (P) => {
     const a = A(), s = mack === 0 ? R.sand : mack === 1 ? [0xd8d0b0, 0xc0b896, 0xa49a7a, 0x7e7660, 0x5a5444] : mack === 2 ? [0xf6e8c0, 0xecd8a4, 0xd8c088, 0xb09a68, 0x80704c] : [0xd0c8c0, 0xb8b0a8, 0xa09890, 0x7e7670, 0x5c5652];
-    // grundmarken
-    for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) {
-      const h = a.hash(x, y, mack + 7);
-      P.px(x, y, h < 0.05 ? s[2] : h > 0.985 ? s[0] : s[1]);
+    for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) { const h = a.hash(x, y, mack + 7); P.px(x, y, h < 0.05 ? s[2] : h > 0.985 ? s[0] : s[1]); }
+    for (let i = 0; i < 90; i++) { const x = (a.hash(i, 3, mack) * L.W) | 0, y = (a.hash(i, 9, mack) * L.H) | 0; P.rect(x, y, 2, 1, s[3]); P.px(x + 1, y + 1, s[2]); }
+    if (mack === 1 || mack === 2) for (let i = 0; i < 70; i++) { const x = (a.hash(i, 5, 2) * L.W) | 0, y = (a.hash(i, 6, 2) * L.H) | 0; P.rect(x, y, 2, 1, R.gras[2]); P.px(x, y - 1, R.gras[1]); }
+    // tomten: packat grus i rutor med mjuka fogar (inga konturer, rutorna sitter ihop)
+    const x0 = L.lx, y0 = L.ly, w = L.kols * 16, h = L.rader * 16;
+    for (let r = 0; r < L.rader; r++) for (let c = 0; c < L.kols; c++) {
+      const v = a.hash(c, r, mack + 3);
+      const bas = v < 0.33 ? s[1] : v < 0.66 ? a.mix(s[1], s[2], 0.18) : a.mix(s[1], s[0], 0.16);
+      P.rect(x0 + c * 16, y0 + r * 16, 16, 16, bas);
+      for (let k = 0; k < 3; k++) P.px(x0 + c * 16 + ((a.hash(c, r, k) * 15) | 0), y0 + r * 16 + ((a.hash(r, c, k) * 15) | 0), s[3]);
     }
-    for (let i = 0; i < 70; i++) { const x = (a.hash(i, 3, mack) * L.W) | 0, y = (a.hash(i, 9, mack) * L.H) | 0; P.rect(x, y, 2, 1, s[3]); P.px(x + 1, y + 1, s[2]); }
-    if (mack === 1) for (let i = 0; i < 90; i++) { const x = (a.hash(i, 5, 2) * L.W) | 0, y = (a.hash(i, 6, 2) * L.H) | 0; P.rect(x, y, 2, 1, R.gras[2]); P.px(x, y - 1, R.gras[1]); }
-    // bakgrundsremsan överst
+    P.rect(x0 - 1, y0 - 1, w + 2, 1, s[3]); P.rect(x0 - 1, y0, 1, h, s[3]); P.rect(x0 + w, y0, 1, h, s[3]);
     horisont(P, mack, L);
-    // gångbanan framför husen
-    P.rect(0, L.gang - 4, L.W, 9, R.bet[1]); P.rect(0, L.gang - 4, L.W, 1, R.bet[0]); for (let x = 0; x < L.W; x += 12) P.rect(x, L.gang - 3, 1, 8, R.bet[2]);
-    P.rect(0, L.gang + 5, L.W, 1, R.bet[3]);
-    // asfalten: körfältet uppe, pumpraden, utfarten, kölinjen och infarten
-    const asf = (x, y, w, h) => { P.rect(x, y, w, h, R.asf[1]); P.dither(x, y, w, h, R.asf[1], R.asf[2], 0.12); };
-    asf(0, L.topp - 8, L.W, 16);
-    asf(L.bay0 - 14, L.topp + 8, L.utX - L.bay0 + 22, L.ut - L.topp);
-    asf(L.ko - 8, L.topp - 8, 16, L.vag - L.topp + 4);
-    asf(L.utX - 8, L.ut - 8, 16, L.vag - L.ut + 4);
-    // betongplattor under pumparna
-    P.rect(L.bay0 - 14, L.topp + 9, L.utX - L.bay0 + 6, L.ut - L.topp - 17, R.bet[1]);
-    for (let x = L.bay0 - 14; x < L.utX - 8; x += 13) P.rect(x, L.topp + 9, 1, L.ut - L.topp - 17, R.bet[2]);
-    for (let y = L.topp + 22; y < L.ut - 8; y += 13) P.rect(L.bay0 - 14, y, L.utX - L.bay0 + 6, 1, R.bet[2]);
-    // pilar på asfalten
-    pil(P, L.ko, L.vag - 20, 'u'); pil(P, L.utX, L.ut + 14, 'n'); pil(P, 40, L.topp, 'h'); pil(P, 120, L.ut, 'h');
-    // vägen
-    P.rect(0, L.vag - 2, L.W, 2, R.bet[2]);
-    asf(0, L.vag, L.W, L.vagH);
+    // trottoaren och vägen
+    P.rect(0, L.vag - 4, L.W, 4, R.bet[1]); P.rect(0, L.vag - 4, L.W, 1, R.bet[0]); for (let x = 0; x < L.W; x += 10) P.px(x, L.vag - 3, R.bet[2]);
+    P.rect(0, L.vag, L.W, L.vagH, R.asf[1]); P.dither(0, L.vag, L.W, L.vagH, R.asf[1], R.asf[2], 0.12);
     P.rect(0, L.vag, L.W, 1, R.asf[3]);
     for (let x = 0; x < L.W; x += 14) P.rect(x, L.vag + (L.vagH >> 1), 8, 1, R.gul[1]);
-    P.rect(0, L.vag + L.vagH, L.W, 2, R.bet[2]);
-    // övergångsstället
-    for (let y = L.vag + 2; y < L.vag + L.vagH - 1; y += 3) P.rect(L.over - 5, y, 10, 2, R.kram[1]);
-    // marken under vägen till lastbilarna
-    asf(L.lastX - 10, L.vag + L.vagH, 12, 10);
+    P.rect(0, L.vag + L.vagH, L.W, 3, R.bet[2]); P.rect(0, L.vag + L.vagH + 3, L.W, L.H - L.vag - L.vagH - 3, s[2]);
+  }, false);
+}
+// infarten och utfarten: asfalt i trottoaren med en pil
+export function infart(ut) {
+  return bild(`b/infart/${ut ? 1 : 0}`, 16, 20, (P) => {
+    P.rect(0, 0, 16, 20, R.asf[1]); P.dither(0, 0, 16, 20, R.asf[1], R.asf[2], 0.12);
+    P.rect(0, 0, 1, 20, R.bet[2]); P.rect(15, 0, 1, 20, R.bet[2]);
+    pil(P, 8, 9, ut ? 'n' : 'u');
+    P.rect(2, 1, 2, 2, ut ? R.rod[2] : R.gron[2]);
   }, false);
 }
 function pil(P, x, y, r) {
@@ -589,6 +608,8 @@ const IKONER = {
   eld: (P) => { P.rect(3, 4, 6, 7, R.rod[1]); P.rect(4, 2, 3, 2, R.rod[1]); P.rect(7, 1, 1, 3, R.rod[1]); P.rect(4, 6, 4, 5, R.gul[1]); P.rect(5, 8, 2, 3, R.gul[0]); },
   husbil: (P) => { P.rect(1, 3, 10, 6, 0x6cc4bc); P.rect(1, 3, 10, 1, 0xa6e4dc); P.rect(2, 4, 3, 2, R.glas[1]); P.rect(8, 4, 2, 2, R.glas[1]); P.rect(1, 6, 10, 1, VIT); P.rect(2, 9, 2, 2, R.dack[1]); P.rect(8, 9, 2, 2, R.dack[1]); },
   veteran: (P) => { P.rect(2, 4, 7, 4, R.rod[3]); P.rect(1, 6, 10, 3, R.rod[3]); P.rect(3, 5, 4, 2, R.glas[1]); P.rect(2, 9, 2, 2, R.dack[1]); P.rect(8, 9, 2, 2, R.dack[1]); P.px(10, 7, R.gul[0]); },
+  luft: (P) => { P.ellips(6, 7, 5, 4, R.dack[1]); P.ellips(6, 7, 2, 1, R.krom[2]); P.rect(9, 1, 1, 4, R.bla[2]); P.rect(8, 1, 3, 1, R.bla[1]); P.px(3, 4, R.dack[0]); },
+  tvatt: (P) => { P.ellips(4, 5, 3, 3, VIT); P.ellips(8, 4, 3, 3, 0xa8e4f0); P.ellips(6, 8, 3, 2, VIT); P.px(3, 4, 0xfff8ec); P.rect(2, 10, 8, 1, R.bla[2]); },
   dela: (P) => { P.ellips(3, 6, 2, 2, R.tur[2]); P.ellips(9, 3, 2, 2, R.tur[2]); P.ellips(9, 9, 2, 2, R.tur[2]); P.linje(3, 6, 9, 3, R.tur[3]); P.linje(3, 6, 9, 9, R.tur[3]); },
 };
 // en liten pratbubbla med en ikon i (beställningen eller vad bilen vill)

@@ -1,11 +1,11 @@
-// Statisk server för Car Wash Tycoon: node tools/serve.mjs [port]  (standard 8991 – aldrig 8792)
+// Statisk server för Road Diner: node tools/serve.mjs [port]  (standard 8944 – aldrig 8792)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = +(process.argv[2] || process.env.PORT || 8937);
+const PORT = +(process.argv[2] || process.env.PORT || 8944);
 if (PORT === 8792) { console.error('Port 8792 används inte (Pixelcitys verify).'); process.exit(1); }
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.jpg': 'image/jpeg' };
 

@@ -15,8 +15,10 @@ export function vecka(t = Date.now()) {
 
 function nyMack(i) {
   const niva = {}; for (const k of BYGGORDNING) niva[k] = 0;
-  niva.pump = 1; niva.kassa = 1;
-  return { open: i === 0, pumpar: 1, niva, personal: {}, klara: [], stjarnor: 0, rakn: {}, takt: 0.4 * MACKAR[i].mult, tjanat: 0 };
+  niva.bensin = 1; niva.kiosk = 1;
+  // startläget: kiosken uppe i mitten, en bensinpump, infarten till vänster och utfarten till höger
+  const objekt = [{ k: 'kiosk', c: 5, r: 1 }, { k: 'bensin', c: 6, r: 7 }, { k: 'infart', c: 2, r: 12 }, { k: 'utfart', c: 11, r: 12 }];
+  return { open: i === 0, objekt, niva, personal: {}, klara: [], stjarnor: 0, rakn: {}, takt: 0.4 * MACKAR[i].mult, tjanat: 0 };
 }
 function nytt() {
   return {
@@ -54,7 +56,8 @@ export function nollstall() { S = nytt(); spara(true); }
 export const M = () => S.mackar[S.mack];
 export const mult = (i = S.mack) => MACKAR[i].mult;
 export const niva = (k, m = M()) => m.niva[k] | 0;
-export const har = (k, m = M()) => niva(k, m) > 0;
+export const antal = (k, m = M()) => m.objekt.filter((o) => o.k === k).length;
+export const har = (k, m = M()) => antal(k, m) > 0;
 export const anstalld = (p, m = M()) => !!m.personal[p];
 // intäktsfaktorn: Dubbel kassa ×2, boost ×2
 export const boostKvar = () => Math.max(0, S.boost - Date.now());
@@ -93,8 +96,8 @@ export function raknaUpp(typ, n = 1) {
 // målens tal räknas från när målet blev aktivt (startvärdet sparas när det visas)
 function malVarde(mal, m) {
   const t = mal.typ;
-  if (t === 'pumpar') return m.pumpar;
-  if (t.startsWith('bygg:')) return har(t.slice(5), m) ? 1 : 0;
+  if (t.startsWith('antal:')) return antal(t.slice(6), m);
+  if (t === 'pynt') return m.objekt.filter((o) => o.dekor).length;
   if (t.startsWith('anstall:')) return anstalld(t.slice(8), m) ? 1 : 0;
   if (t.startsWith('niva:')) return niva(t.slice(5), m);
   return m.rakn[t] || 0;
@@ -104,7 +107,7 @@ export function aktivaMal(i = S.mack) {
   m.bas = m.bas || {};
   for (const mal of MAL) {
     if (m.klara.includes(mal.id)) continue;
-    const raknat = !/^(pumpar|bygg:|anstall:|niva:)/.test(mal.typ);
+    const raknat = !/^(antal:|pynt|anstall:|niva:)/.test(mal.typ);
     if (raknat && m.bas[mal.id] == null) m.bas[mal.id] = m.rakn[mal.typ] || 0;
     const n = malN(mal, i), v = malVarde(mal, m) - (raknat ? m.bas[mal.id] : 0);
     ut.push({ mal, n, har: Math.min(n, Math.max(0, v)), klar: v >= n });

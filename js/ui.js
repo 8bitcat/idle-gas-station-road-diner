@@ -186,7 +186,7 @@ export function klipp(fran, y0, y1) {
   }
   lista.ny = kvar;
 }
-export const ritadYta = (id) => lista.ny.find((z) => z.id === id) || null;
+export const ritadYta = (id) => (id.endsWith('*') ? lista.ny.find((z) => z.id.startsWith(id.slice(0, -1))) : lista.ny.find((z) => z.id === id)) || null;
 export const ytaFinns = (id) => lista.nu.some((z) => z.id === id);
 export function ytaMed(id) {
   if (!id.endsWith('*')) return lista.nu.find((z) => z.id === id) || null;

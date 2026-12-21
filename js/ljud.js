@@ -1,169 +1,136 @@
-// Car Wash Tycoon – ljudet. Allt går genom en WebAudio-graf: effekter → effektvolym → huvud, musik → musikvolym → huvud.
-// Ljudfiler (audio/sfx/<namn>.m4a, audio/music/<låt>.m4a) används när de finns i paketet; annars spelar en liten
-// syntes: korta toner för effekterna och en egen glad garageslinga (bas, ackord och melodi) för musiken.
-// iOS släpper fram ljudet först efter ett tryck, så grafen byggs i vacka().
-import { S, spara } from './lager.js';
+// Road Diner – ljudet. WebAudio: effekter → effektvolym → huvud, musik → musikvolym → huvud.
+// Ljudfilerna (audio/sfx/<namn>.m4a, audio/music/<låt>.m4a) görs av vår lokala AI (Stable Audio, ACE-Step) och används
+// när de finns. Saknas en fil spelar en liten syntes: korta toner för effekterna och en lugn countryslinga med
+// slidegitarr för musiken. iOS släpper fram ljudet först efter ett tryck, så grafen byggs i vacka().
+import { S } from './state.js';
 
-const EFFEKTER = ['tap', 'open', 'close', 'kassa', 'coins', 'skum', 'borste', 'skolj', 'flakt', 'vax', 'pling', 'shine', 'drive', 'brake',
-  'horn', 'tunnel', 'unlock', 'gift', 'levelup', 'build', 'cheer', 'page'];
-const SAMMA = { buy: 'kassa', kop: 'kassa', warn: 'close', bygg: 'build', gava: 'gift', salt: 'coins' };
-// minsta tid mellan två likadana (tvättljuden följer fingret och får inte smattra)
-const VILA = { coins: 0.15, kassa: 0.2, skum: 0.16, borste: 0.14, skolj: 0.12, flakt: 0.18, vax: 0.2, horn: 0.8 };
-const STYRKA = { tap: 0.55, coins: 0.6, kassa: 0.65, skum: 0.45, borste: 0.5, skolj: 0.4, flakt: 0.4, vax: 0.45, drive: 0.5, brake: 0.45, page: 0.6 };
+const NAMN = ['tap', 'open', 'close', 'mynt', 'kassa', 'pump', 'luft', 'tvatt', 'verktyg', 'klocka', 'tuta', 'bygg', 'upp', 'gava', 'stjarna', 'kop', 'fel', 'motor', 'ladd'];
+const ALIAS = { buy: 'kop', warn: 'fel', coins: 'mynt' };
+const PAUS = { mynt: 0.09, kassa: 0.15, pump: 0.12, tuta: 0.9, motor: 0.5, tvatt: 0.2, luft: 0.2 };
+const VOL = { tap: 0.5, mynt: 0.5, kassa: 0.6, pump: 0.55, tuta: 0.4, motor: 0.35, tvatt: 0.5, luft: 0.5 };
 
-const Ctx = window.AudioContext || window.webkitAudioContext;
-const ljud = { ctx: null, huvud: null, fx: null, mus: null, buffer: {}, spelat: {}, latar: {} };
-
-async function hamta(url) {
-  const svar = await fetch(url);
-  if (!svar.ok && svar.status !== 0) throw new Error('saknas');   // Capacitor svarar 0 på lokala filer
-  const data = await svar.arrayBuffer();
-  if (!data.byteLength) throw new Error('tom');
-  return new Promise((ok, fel) => ljud.ctx.decodeAudioData(data, ok, fel));
+const AC = window.AudioContext || window.webkitAudioContext;
+const A = { ctx: null, huvud: null, fx: null, mus: null, buf: {}, sist: {}, latar: {} };
+async function las(url) {
+  const r = await fetch(url);
+  if (!r.ok && r.status !== 0) throw new Error('saknas');   // Capacitor svarar 0 på lokala filer
+  const d = await r.arrayBuffer();
+  if (!d.byteLength) throw new Error('tom');
+  return new Promise((ok, fel) => A.ctx.decodeAudioData(d, ok, fel));
 }
 export function vacka() {
-  if (!Ctx) return;
-  if (!ljud.ctx) {
-    const c = new Ctx();
-    ljud.ctx = c;
-    ljud.huvud = c.createGain(); ljud.huvud.gain.value = 0.9; ljud.huvud.connect(c.destination);
-    ljud.fx = c.createGain(); ljud.fx.connect(ljud.huvud);
-    ljud.mus = c.createGain(); ljud.mus.gain.value = 0; ljud.mus.connect(ljud.huvud);
-    EFFEKTER.forEach((n) => hamta(`audio/sfx/${n}.m4a`).then((b) => { ljud.buffer[n] = b; }).catch(() => {}));
+  if (!AC) return;
+  if (!A.ctx) {
+    const c = new AC();
+    A.ctx = c;
+    A.huvud = c.createGain(); A.huvud.gain.value = 0.9; A.huvud.connect(c.destination);
+    A.fx = c.createGain(); A.fx.connect(A.huvud);
+    A.mus = c.createGain(); A.mus.gain.value = 0; A.mus.connect(A.huvud);
+    NAMN.forEach((n) => las(`audio/sfx/${n}.m4a`).then((b) => { A.buf[n] = b; }).catch(() => {}));
   }
-  if (ljud.ctx.state === 'suspended') ljud.ctx.resume().catch(() => {});
-  if (mus.onskad && !mus.igang) musik(mus.onskad, true);
+  if (A.ctx.state === 'suspended') A.ctx.resume().catch(() => {});
+  if (musik.vill && !musik.spelar) spelaMusik(musik.vill, true);
 }
-
-export function spela(namn, o = {}) {
-  const c = ljud.ctx;
+export function ljud(namn, o = {}) {
+  const c = A.ctx;
   if (!c || S.ljud.ljud <= 0) return;
-  const n = SAMMA[namn] || namn;
-  if (!EFFEKTER.includes(n)) return;
-  if (c.currentTime - (ljud.spelat[n] || -9) < (VILA[n] || 0.03)) return;
-  ljud.spelat[n] = c.currentTime;
-  const styrka = (o.vol == null ? 1 : o.vol) * (STYRKA[n] || 0.8) * S.ljud.ljud;
-  const buf = ljud.buffer[n];
-  if (!buf) { pip(n, styrka); return; }
-  const kalla = c.createBufferSource(), vol = c.createGain();
-  kalla.buffer = buf;
-  kalla.playbackRate.value = o.ton || 0.94 + Math.random() * 0.12;
-  vol.gain.value = styrka;
-  kalla.connect(vol); vol.connect(ljud.fx); kalla.start();
+  const n = ALIAS[namn] || namn;
+  if (!NAMN.includes(n)) return;
+  if (c.currentTime - (A.sist[n] ?? -9) < (PAUS[n] || 0.03)) return;
+  A.sist[n] = c.currentTime;
+  const v = (o.vol ?? 1) * (VOL[n] || 0.7) * S.ljud.ljud;
+  const b = A.buf[n];
+  if (!b) { synt(n, v); return; }
+  const s = c.createBufferSource(), gn = c.createGain();
+  s.buffer = b; s.playbackRate.value = o.ton || 0.95 + Math.random() * 0.1;
+  gn.gain.value = v; s.connect(gn); gn.connect(A.fx); s.start();
 }
-
-// ---------- syntesen för effekterna: [vågform, från Hz, till Hz, längd s, start s] ----------
-const PIP = {
-  tap: [['triangle', 660, 880, 0.05]], open: [['triangle', 440, 660, 0.09]], close: [['triangle', 600, 380, 0.08]],
-  kassa: [['square', 1046, 1046, 0.05], ['square', 1568, 1568, 0.16, 0.06]],
-  coins: [['triangle', 1200, 1800, 0.05], ['triangle', 1500, 2100, 0.06, 0.06]],
-  skum: [['sine', 900, 1400, 0.05], ['sine', 1200, 1700, 0.04, 0.06]], borste: [['sawtooth', 260, 180, 0.1]],
-  skolj: [['sawtooth', 1800, 1500, 0.1]], flakt: [['sawtooth', 400, 360, 0.14]], vax: [['triangle', 900, 1300, 0.08]],
-  pling: [['triangle', 1318, 1318, 0.12], ['triangle', 1760, 1760, 0.2, 0.08]],
-  shine: [['triangle', 1046, 2093, 0.3], ['sine', 1568, 3136, 0.3, 0.12]],
-  drive: [['sawtooth', 90, 160, 0.5]], brake: [['sawtooth', 300, 120, 0.15]],
-  horn: [['square', 392, 392, 0.12], ['square', 330, 330, 0.18, 0.14]],
-  tunnel: [['sawtooth', 120, 200, 0.6], ['sine', 600, 900, 0.4, 0.2]],
-  unlock: [['square', 523, 523, 0.07], ['square', 659, 659, 0.07, 0.08], ['square', 784, 784, 0.12, 0.16]],
-  gift: [['triangle', 520, 1040, 0.25]],
-  levelup: [['square', 523, 523, 0.08], ['square', 659, 659, 0.08, 0.08], ['square', 1046, 1046, 0.18, 0.16]],
-  build: [['square', 140, 90, 0.08], ['square', 160, 100, 0.08, 0.12]],
-  cheer: [['triangle', 660, 990, 0.2], ['triangle', 880, 1320, 0.25, 0.15]],
-  page: [['triangle', 400, 700, 0.1]],
-};
-function ton(mal, typ, f0, f1, langd, nar, styrka) {
-  const c = ljud.ctx, osc = c.createOscillator(), env = c.createGain();
-  osc.type = typ;
-  osc.frequency.setValueAtTime(f0, nar);
-  if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), nar + langd);
-  env.gain.setValueAtTime(0.0001, nar);
-  env.gain.exponentialRampToValueAtTime(Math.max(0.0002, styrka), nar + 0.01);
-  env.gain.exponentialRampToValueAtTime(0.0001, nar + langd);
-  osc.connect(env); env.connect(mal);
-  osc.start(nar); osc.stop(nar + langd + 0.03);
+// ---------- syntesen ----------
+function ton(f, start, len, typ = 'square', v = 0.2, glid = 0) {
+  const c = A.ctx, o = c.createOscillator(), gn = c.createGain(), t = c.currentTime + start;
+  o.type = typ; o.frequency.setValueAtTime(f, t);
+  if (glid) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * glid), t + len);
+  gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(v, t + 0.01); gn.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(gn); gn.connect(A.fx); o.start(t); o.stop(t + len + 0.02);
 }
-function pip(n, styrka) {
-  const t0 = ljud.ctx.currentTime;
-  for (const [typ, a, b, d, s = 0] of PIP[n] || []) ton(ljud.fx, typ, a, b, d, t0 + s, 0.18 * styrka);
+function brus(start, len, v = 0.15, f = 1200) {
+  const c = A.ctx, n = Math.floor(c.sampleRate * len), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = c.createBufferSource(), fl = c.createBiquadFilter(), gn = c.createGain(), t = c.currentTime + start;
+  fl.type = 'bandpass'; fl.frequency.value = f; gn.gain.value = v;
+  s.buffer = b; s.connect(fl); fl.connect(gn); gn.connect(A.fx); s.start(t);
 }
-
-// ---------- musiken ----------
-// En låt är antingen en avkodad fil som loopas utan glapp, eller syntslingan som schemaläggs en takt i förväg.
-const mus = { onskad: null, igang: null, kalla: null, timer: null, nastaTakt: 0, takt: 0 };
-const MUSIKVOLYM = 0.55;
-function musikVolym(mal, tid = 1) {
-  const c = ljud.ctx, gn = ljud.mus.gain;
-  gn.cancelScheduledValues(c.currentTime);
-  gn.setValueAtTime(gn.value, c.currentTime);
-  gn.linearRampToValueAtTime(mal, c.currentTime + tid);
-}
-function stoppaLat() {
-  if (mus.kalla) { try { mus.kalla.stop(); } catch { /* redan stoppad */ } mus.kalla = null; }
-  clearInterval(mus.timer); mus.timer = null;
-}
-export function musik(namn, tvinga = false) {
-  if (!tvinga && namn === mus.onskad && mus.igang === namn) return;
-  mus.onskad = namn;
-  if (!ljud.ctx) return;                      // startar vid första trycket
-  const starta = () => {
-    if (mus.onskad !== namn) return;
-    stoppaLat();
-    mus.igang = namn;
-    const buf = ljud.latar[namn];
-    if (buf) {
-      const k = ljud.ctx.createBufferSource();
-      k.buffer = buf; k.loop = true; k.connect(ljud.mus); k.start();
-      mus.kalla = k;
-    } else syntLat(namn);
-    musikVolym(S.ljud.musik * MUSIKVOLYM);
-  };
-  if (mus.igang && mus.igang !== namn) { musikVolym(0, 0.5); setTimeout(starta, 520); } else starta();
-  if (!(namn in ljud.latar)) {
-    ljud.latar[namn] = null;
-    hamta(`audio/music/${namn}.m4a`).then((b) => { ljud.latar[namn] = b; if (mus.igang === namn) musik(namn, true); }).catch(() => {});
+function synt(n, v) {
+  const s = (f, a, l, typ, g) => ton(f, a, l, typ, (g || 0.2) * v);
+  switch (n) {
+    case 'tap': s(880, 0, 0.05, 'square', 0.12); break;
+    case 'open': s(523, 0, 0.07, 'triangle'); s(784, 0.05, 0.09, 'triangle'); break;
+    case 'close': s(659, 0, 0.06, 'triangle'); s(440, 0.05, 0.08, 'triangle'); break;
+    case 'mynt': s(1318, 0, 0.06, 'square', 0.12); s(1760, 0.05, 0.12, 'square', 0.12); break;
+    case 'kassa': s(1046, 0, 0.08, 'triangle', 0.25); s(1568, 0.06, 0.2, 'triangle', 0.25); brus(0, 0.05, 0.1 * v, 3000); break;
+    case 'pump': for (let i = 0; i < 3; i++) s(180 + i * 30, i * 0.07, 0.07, 'sine', 0.35); break;
+    case 'luft': brus(0, 0.3, 0.25 * v, 2500); break;
+    case 'tvatt': brus(0, 0.35, 0.22 * v, 900); s(400, 0, 0.2, 'sine', 0.1); break;
+    case 'verktyg': s(1400, 0, 0.04, 'square', 0.15); s(1100, 0.08, 0.04, 'square', 0.15); brus(0, 0.05, 0.12 * v, 4000); break;
+    case 'klocka': s(1567, 0, 0.5, 'sine', 0.3); s(3134, 0, 0.3, 'sine', 0.08); break;
+    case 'tuta': s(330, 0, 0.18, 'sawtooth', 0.12); s(415, 0, 0.18, 'sawtooth', 0.1); break;
+    case 'motor': s(70, 0, 0.5, 'sawtooth', 0.07, 1.4); break;
+    case 'bygg': s(110, 0, 0.12, 'square', 0.25, 0.6); brus(0.02, 0.15, 0.2 * v, 400); s(660, 0.16, 0.12, 'triangle'); break;
+    case 'upp': [523, 659, 784, 1046].forEach((f, i) => s(f, i * 0.06, 0.12, 'square', 0.14)); break;
+    case 'gava': [784, 988, 1175, 1568].forEach((f, i) => s(f, i * 0.08, 0.18, 'triangle', 0.22)); break;
+    case 'stjarna': [659, 784, 988, 1318, 1568].forEach((f, i) => s(f, i * 0.07, 0.2, 'triangle', 0.22)); break;
+    case 'kop': s(988, 0, 0.08, 'square', 0.15); s(1318, 0.07, 0.16, 'square', 0.15); break;
+    case 'fel': s(196, 0, 0.12, 'square', 0.15); s(165, 0.1, 0.16, 'square', 0.15); break;
+    case 'ladd': s(440, 0, 0.3, 'sine', 0.12, 2); break;
+    default: s(660, 0, 0.06);
   }
 }
-// syntslingan: åtta takter i 4/4, en sextondel = ett steg. Garage = G-dur 104 bpm, lyx = e-moll 128 bpm.
-const SLINGOR = {
-  garage: { bpm: 104, bas: [43, 43, 47, 50, 48, 48, 45, 50], ackord: [[55, 59, 62], [55, 59, 62], [59, 62, 66], [62, 66, 69], [60, 64, 67], [60, 64, 67], [57, 60, 64], [62, 66, 69]],
-    melodi: [74, 0, 71, 74, 76, 0, 74, 0, 79, 0, 78, 76, 74, 0, 0, 0] },
-  lyx: { bpm: 128, bas: [40, 40, 36, 38, 40, 40, 43, 42], ackord: [[52, 55, 59], [52, 55, 59], [48, 52, 55], [50, 54, 57], [52, 55, 59], [52, 55, 59], [55, 59, 62], [54, 57, 61]],
-    melodi: [76, 0, 79, 0, 83, 81, 79, 0, 76, 0, 74, 76, 79, 0, 0, 0] },
-};
-const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-function syntLat(namn) {
-  const s = SLINGOR[namn] || SLINGOR.garage, c = ljud.ctx, sext = 60 / s.bpm / 4;
-  mus.takt = 0; mus.nastaTakt = c.currentTime + 0.05;
-  const schemalagg = () => {
-    while (mus.nastaTakt < c.currentTime + 0.6) {
-      const t0 = mus.nastaTakt, nr = mus.takt % 8;
-      for (let i = 0; i < 16; i++) {
-        const t = t0 + i * sext;
-        if (i % 4 === 0 || i === 6 || i === 14) ton(ljud.mus, 'triangle', hz(s.bas[nr]), hz(s.bas[nr]), sext * 1.6, t, 0.22);
-        if (i === 4 || i === 12) s.ackord[nr].forEach((m) => ton(ljud.mus, 'square', hz(m), hz(m), sext * 0.9, t, 0.035));
-        const mel = s.melodi[i];
-        if (mel && nr % 2 === 0) ton(ljud.mus, 'square', hz(mel), hz(mel), sext * 1.4, t, 0.05);
-        if (mel && nr % 2 === 1 && i < 8) ton(ljud.mus, 'square', hz(mel - 2), hz(mel - 2), sext * 1.4, t, 0.045);
-        if (i % 2 === 1) ton(ljud.mus, 'sine', 5200, 4000, 0.025, t, 0.02);          // hi-hat-ticket
-      }
-      mus.nastaTakt += sext * 16; mus.takt += 1;
+// ---------- musiken ----------
+// låtarna: 'dag' (lugn countryrock), 'kvall' (solnedgång). Filerna audio/music/<låt>.m4a går före syntesen.
+const musik = { vill: null, spelar: null, kalla: null, timer: null };
+export function spelaMusik(lat = 'dag', tvinga = false) {
+  musik.vill = lat;
+  if (!A.ctx) return;
+  A.mus.gain.setTargetAtTime(0.45 * S.ljud.musik, A.ctx.currentTime, 0.4);
+  if (musik.spelar === lat && !tvinga) return;
+  stoppaMusik(false);
+  musik.spelar = lat;
+  const fil = A.latar[lat];
+  if (fil) { slinga(fil); return; }
+  las(`audio/music/${lat}.m4a`).then((b) => { A.latar[lat] = b; if (musik.spelar === lat) { stoppaMusik(false); musik.spelar = lat; slinga(b); } }).catch(() => {});
+  syntSlinga(lat);
+}
+function slinga(b) {
+  const s = A.ctx.createBufferSource(); s.buffer = b; s.loop = true; s.connect(A.mus); s.start(); musik.kalla = s;
+}
+function stoppaMusik(alla = true) {
+  try { musik.kalla?.stop(); } catch { /* redan stoppad */ }
+  musik.kalla = null; clearTimeout(musik.timer); musik.timer = null;
+  if (alla) { musik.spelar = null; musik.vill = null; }
+}
+export function musikVolym() { if (A.ctx) A.mus.gain.setTargetAtTime(0.45 * S.ljud.musik, A.ctx.currentTime, 0.2); }
+// G-dur, I–IV–V–I, med växelbas och en slidegitarr som glider upp till tonen
+const ACK = [[196, 247, 294], [262, 330, 392], [294, 370, 440], [196, 247, 294]];
+const MELODI = [[392, 0, 1], [440, 1, 1], [494, 2, 2], [440, 4, 1], [392, 5, 1], [330, 6, 2], [294, 8, 2], [330, 10, 1], [392, 11, 1], [440, 12, 3], [392, 15, 1]];
+function syntSlinga(lat) {
+  const c = A.ctx, takt = lat === 'kvall' ? 0.34 : 0.28, langd = 16 * takt;
+  const spela = () => {
+    if (musik.spelar !== lat || A.latar[lat]) return;
+    const t0 = c.currentTime + 0.05;
+    const nt = (f, at, len, typ, v, glid) => {
+      const o = c.createOscillator(), gn = c.createGain(), t = t0 + at;
+      o.type = typ; o.frequency.setValueAtTime(glid ? f * 0.94 : f, t); if (glid) o.frequency.linearRampToValueAtTime(f, t + 0.12);
+      gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(v, t + 0.015); gn.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(gn); gn.connect(A.mus); o.start(t); o.stop(t + len + 0.03);
+    };
+    for (let k = 0; k < 4; k++) {
+      const [r, t, q] = ACK[k], b = k * 4 * takt;
+      nt(r / 2, b, takt * 0.9, 'triangle', 0.22); nt(q / 2, b + 2 * takt, takt * 0.9, 'triangle', 0.18);
+      for (let i = 0; i < 4; i++) { nt(t, b + i * takt + takt / 2, takt * 0.4, 'square', 0.035); nt(q, b + i * takt + takt / 2, takt * 0.4, 'square', 0.03); }
     }
+    for (const [f, at, len] of MELODI) nt(f * (lat === 'kvall' ? 0.84 : 1), at * takt, len * takt * 0.95, 'sawtooth', 0.045, true);
+    musik.timer = setTimeout(spela, langd * 1000 - 60);
   };
-  schemalagg();
-  mus.timer = setInterval(schemalagg, 200);
+  spela();
 }
-export function vaxlaMusik() {
-  S.ljud.musik = S.ljud.musik > 0 ? 0 : 0.7;
-  spara();
-  if (!ljud.ctx) return;
-  if (S.ljud.musik > 0 && !mus.igang && mus.onskad) musik(mus.onskad, true);
-  else musikVolym(S.ljud.musik * MUSIKVOLYM, 0.3);
-}
-export function vaxlaLjud() { S.ljud.ljud = S.ljud.ljud > 0 ? 0 : 1; spara(); spela('tap'); }
-// appen i bakgrunden: allt tyst (och syntslingan schemaläggs om när den kommer tillbaka)
-export function tyst(av) {
-  const c = ljud.ctx;
-  if (!c) return;
-  if (av) { c.suspend().catch(() => {}); return; }
-  c.resume().then(() => { if (mus.timer) mus.nastaTakt = Math.max(mus.nastaTakt, c.currentTime + 0.05); }).catch(() => {});
-}
+export function tystaMusik() { stoppaMusik(true); }

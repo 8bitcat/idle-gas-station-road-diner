@@ -1,0 +1,549 @@
+// Road Diner – spelets nav. Du tar över Majkens gamla mack vid ökenvägen och bygger den till en vägkrog:
+// bensin, diesel, el, luft, biltvätt, verkstad, kiosk och diner. Allt ställs ut fritt på tomten, och bilarna hittar
+// själva vägen dit. Skärmen: instrumentbrädan överst (mynt, ädelstenar, stjärnor, butik, inställningar), macken i
+// mitten och fem knappar längst ner (Bygg, Personal, Mål, Kartan, Gåvan).
+import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP as APPNAMN } from './config.js';
+import * as st from './state.js';
+import { S, M, mult, niva, antal, har, anstalld, takt, betala, tjana, raknaUpp, boostKvar, intaktF } from './state.js';
+import * as D from './data.js';
+import { BYGG, MACKAR, GAVOR, KOP, PERSONAL, HANDELSE_GEMS, BOOST_GEMS, BOOST_MIN, SACK_GEMS, SACK_MIN, KARAVAN_GEMS,
+  nivaPris, byggPris, gemsForMynt, RUTA } from './data.js';
+import * as mack from './mack.js';
+import { L } from './mack.js';
+import * as G from './sprites.js';
+import * as ui from './ui.js';
+import { g, U, F, fyll, rita, kakel, kort, knapp, matare, skriv, textW, yta, lampa, finger, darra } from './ui.js';
+import * as ark from './panels.js';
+import * as guide from './guide.js';
+import { ljud, vacka, spelaMusik, musikVolym, tystaMusik } from './ljud.js';
+import * as butik from './shop.js';
+import * as notiser from './notify.js';
+import { happyMoment } from './rate.js';
+import { delaInbjudan } from './share.js';
+import { vanner as kompisar } from './vanner.js';
+import * as uppd from './appupdate.js';
+import { T, tal, tid, bytSprak } from './sprak.js';
+import { known } from './font.js';
+
+uppd.startaAppuppdatering();      // inom 15 s, annars rullar Capgo tillbaka till förra versionen
+const mat = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
+
+// ---------- start ----------
+st.ladda();
+const nySpelare = !(S.sessioner > 0);
+S.sessioner = (S.sessioner | 0) + 1;
+const dagarBorta = S.sedd ? Math.floor((Date.now() - S.sedd) / 864e5) : 0;
+st.nyDag();
+if (!S.nick) {
+  const a = ['Dusty', 'Rusty', 'Sunny', 'Lucky', 'Speedy', 'Cactus', 'Desert', 'Neon', 'Chrome', 'Turbo', 'Happy', 'Road'];
+  const b = ['Driver', 'Trucker', 'Cook', 'Pumper', 'Racer', 'Ranger', 'Rider', 'Diner', 'Boss', 'Biker'];
+  const v = (l) => l[(Math.random() * l.length) | 0];
+  S.nick = `${v(a)} ${v(b)} ${10 + ((Math.random() * 90) | 0)}`;
+}
+st.spara(true);
+try { window.stats8?.start(APPNAMN, { version: VERSION, befintlig: false, forsta: st.datum(S.forst) }); } catch { /* ok */ }
+if (nySpelare) mat('ny_spelare');
+
+ui.storlek();
+mack.planera(U.W);
+mack.nollstall();
+
+// det som bara lever medan appen är öppen
+const spel = { meddelanden: [], visMynt: S.mynt, vanner: [], vannerLaddar: false, flerSpel: [], sett: new Set(), versionsrad: '', notadeMal: new Set(), missT: 0, gickT: 0, kopT: {} };
+const kam = { x: 0, y: 0, dx: 0, dy: 0 };
+let P = null;          // placering: { obj, ny, pris, c, r, ok }
+let flyttlage = false;
+Object.assign(window, { __S: S, __M: M, __mack: mack, __L: L, __ark: ark, __guide: guide, __P: () => P, __U: U });
+
+function meddela(s, farg = F.vit) { spel.meddelanden.push({ s, farg, t: performance.now() }); if (spel.meddelanden.length > 3) spel.meddelanden.shift(); }
+function oppnaLank(url) {
+  const B = window.Capacitor?.Plugins?.Browser;
+  if (B?.open) { B.open({ url }).catch(() => window.open(url, '_blank')); return; }
+  window.open(url, '_blank');
+}
+const kvall = () => { const h = new Date().getHours(); return h >= 19 || h < 6; };
+const allaStjarnor = () => S.mackar.reduce((a, m) => a + m.stjarnor, 0);
+
+// ---------- händelser från macken ----------
+mack.lyssna((typ, d) => {
+  if (typ === 'betalt' || typ === 'tjanst' || typ === 'maltid') {
+    mack.lagg({ typ: 'mynt', x: d.x, y: d.y, text: tal(d.n), liv: 1.1 });
+    ljud(typ === 'betalt' ? 'kassa' : 'mynt');
+    if (!S.erbj.forstaVinst) { S.erbj.forstaVinst = true; mat('forsta_vinst'); }
+  } else if (typ === 'missad') {
+    if (performance.now() - spel.missT > 45000 && S.guide.klar) { spel.missT = performance.now(); meddela(T(['Cars are queuing on the road! More pumps bring more customers.', 'Bilarna köar på vägen! Fler pumpar ger fler kunder.']), F.gul0); }
+  } else if (typ === 'gick') {
+    if (performance.now() - spel.gickT > 60000 && !anstalld('servitris')) { spel.gickT = performance.now(); meddela(T(['A guest got tired of waiting. Tap the orders, or hire a waitress!', 'En gäst tröttnade på att vänta. Tryck på beställningarna, eller anställ en servitris!']), F.rod0); }
+  } else if (typ === 'framme' && d.typ === 'veteran') ljud('tuta');
+  else if (typ === 'bestallning') ljud('klocka');
+  else if (typ === 'start' && !d.auto) ljud(d.b.behov[0] === 'ladd' ? 'ladd' : 'pump');
+});
+
+// ---------- placering och flyttning ----------
+function placeraNy(obj, pris) {
+  ark.stangAlla(); flyttlage = false;
+  const o = { ...obj, c: 0, r: 0 };
+  const plats = mack.forslag(o);
+  if (!plats) { meddela(T(['No room left! Move things to make space.', 'Ingen plats kvar! Flytta saker för att få plats.']), F.rod0); ljud('fel'); return; }
+  P = { obj: o, ny: true, pris, c: plats[0], r: plats[1], ok: true };
+  ljud('open');
+}
+function flytta(obj) { ark.stangAlla(); P = { obj, ny: false, c: obj.c, r: obj.r, ok: true }; ljud('open'); }
+function placera() {
+  if (!P || !P.ok) { ljud('fel'); return; }
+  if (P.ny) {
+    if (!betala(P.pris)) { api.brist(P.pris, placera, 'placera:ok'); return; }
+    const o = { ...P.obj, c: P.c, r: P.r };
+    M().objekt.push(o);
+    if (BYGG[o.k] && !niva(o.k)) M().niva[o.k] = 1;
+    mat(`bygg_${o.k === 'dekor' ? 'dekor' : o.k}`);
+    if (o.k !== 'dekor' && antal(o.k) === 1) happyMoment('bygg', st.forstaDag());
+    mack.lagg({ typ: 'text', x: mack.cx(P.c) + 8, y: mack.cy(P.r) - 12, text: T(['Built!', 'Byggd!']), farg: F.gul0, liv: 1.2 });
+  } else { P.obj.c = P.c; P.obj.r = P.r; }
+  ljud('bygg');
+  mack.ordna();
+  st.spara(true);
+  P = null;
+}
+function objektVid(c, r) {
+  const lista = M().objekt;
+  for (let i = lista.length - 1; i >= 0; i--) {
+    const o = lista[i], [w, h] = mack.fot(o);
+    if (c >= o.c && r >= o.r && c < o.c + w && r < o.r + h) return o;
+  }
+  return null;
+}
+const varldsYta = () => ({ y0: U.uppe + HUD_H, y1: U.H - U.nere - BAR_H });
+function satGhost(p) {
+  const [w, h] = mack.fot(P.obj), wx = p.x - kam.x, wy = p.y - kam.y - 14;
+  let c = Math.round((wx - L.lx) / RUTA - w / 2), r = Math.round((wy - L.ly) / RUTA - h / 2);
+  c = Math.max(0, Math.min(D.KOLS - w, c)); r = Math.max(0, Math.min(D.RADER - h, r));
+  if (P.obj.k === 'infart' || P.obj.k === 'utfart') r = D.RADER - 1;
+  if (c !== P.c || r !== P.r) { P.c = c; P.r = r; P.ok = mack.kanStalla(P.obj, c, r); if (P.ok) ljud('tap'); }
+}
+
+// ---------- fingret ----------
+let sistY = 0, sistX = 0;
+ui.lyssna({
+  tryckt: (id) => guide.tryck(id),
+  ljud: (n) => { vacka(); ljud(n); },
+  rorelse(fas, p) {
+    vacka();
+    if (fas === 'ner') { sistX = p.x; sistY = p.y; finger.rull = false; }
+    const dy = p.y - sistY, dx = p.x - sistX;
+    sistX = p.x; sistY = p.y;
+    const { y0, y1 } = varldsYta(), iVarlden = p.y >= y0 && p.y < y1;
+    if (ark.oppen()) { if (fas === 'drag') ark.rulla(dy); return; }
+    if (guide.aktiv() && guide.steg() !== 'placera') return;
+    if (P) { if (iVarlden && (fas === 'ner' || fas === 'drag')) satGhost(p); return; }
+    if (flyttlage && fas === 'upp' && !finger.drar && iVarlden) {
+      const [c, r] = mack.rutaVid(p.x - kam.x, p.y - kam.y);
+      const o = objektVid(c, r);
+      if (o) { flytta(o); flyttlage = true; } else ljud('fel');
+      return;
+    }
+    if (fas === 'drag' && finger.drar) { kam.dx += dx; kam.dy += dy; }
+  },
+});
+
+// ---------- api till rutorna ----------
+const pris = (k) => { const p = butik.priceText(k); return p && known(p) ? p : KOP[k].usd; };
+function kopKlart(k) {
+  if (performance.now() - (spel.kopT[k] || 0) < 4000) return;
+  spel.kopT[k] = performance.now();
+  ljud('kop'); mat(`kop_${k}`);
+  if (['erbjudande', 'borta', 'brist'].includes(ark.oppen())) ark.stang();
+  ark.visa('beloning', { titel: T(['Thank you!', 'Tack!']), ikon: KOP[k].forbruk ? 'gem' : 'krona', text: T(KOP[k].text) });
+}
+const VRED = [0, 0.3, 0.55, 0.85];
+const api = {
+  pris,
+  oppnad(namn) {
+    ljud('open');
+    if (namn === 'butik') mat('butik_oppnad');
+    if (namn === 'vanner') laddaVanner();
+    if (namn === 'fler') laddaFlerSpel();
+  },
+  sett(k) { if (!spel.sett.has(k)) { spel.sett.add(k); mat(`erbjudande_visat_${k}`); } },
+  brist(p, gor, id) { if (id) darra(id); ljud('fel'); ark.visa('brist', { pris: p, gor, fri: true }); },
+  gemsFor: (brist) => gemsForMynt(brist, takt()),
+  bristGems(d, gems) {
+    if (S.gems < gems) { api.gemBrist(gems); return; }
+    S.gems -= gems; S.mynt = Math.max(S.mynt, d.pris); st.spara(true); mat('gems_mynt');
+    ark.stang(); d.gor?.();
+  },
+  gemBrist() { ljud('fel'); ark.stangAlla(); ark.visa('butik', { fokus: 'gems' }); api.sett('gems'); },
+  sackMynt: () => Math.round(Math.max(100 * mult(), takt() * 60 * SACK_MIN)),
+  gemBoost() { S.gems -= BOOST_GEMS; S.boost = Math.max(S.boost, Date.now()) + BOOST_MIN * 60e3; st.spara(true); ljud('upp'); mat('gems_boost'); meddela(T(['Double income for {0} minutes!', 'Dubbel intäkt i {0} minuter!'], BOOST_MIN), F.gul0); },
+  gemSack() { const n = api.sackMynt(); S.gems -= SACK_GEMS; tjana(n); st.spara(true); ljud('mynt'); mat('gems_sack'); meddela(`+${tal(n)}`, F.gul0); },
+  gemKaravan() { S.gems -= KARAVAN_GEMS; mack.karavan(5); st.spara(true); ljud('tuta'); mat('gems_karavan'); ark.stangAlla(); meddela(T(['A camper caravan is on its way!', 'En husbilskaravan är på väg!']), F.gul0); },
+  kop(k) {
+    vacka();
+    butik.buy(k).then((r) => {
+      if (r === 'ok') kopKlart(k);
+      else if (r === 'web') meddela(T(['Purchases are in the App Store version.', 'Köpen finns i App Store-versionen.']), F.gul0);
+      else if (r === 'owned') meddela(T(['You already own it.', 'Du har det redan.']));
+      else if (r === 'error') meddela(T(['The purchase did not go through. Try again later.', 'Köpet gick inte igenom. Försök igen senare.']), F.rod0);
+    });
+  },
+  aterstall() {
+    butik.restore().then((n) => meddela(n ? T(['Purchases restored!', 'Köpen är återställda!']) : T(['Nothing to restore.', 'Inget att återställa.'])));
+  },
+  placeraNy, flytta,
+  flyttlage() { ark.stangAlla(); flyttlage = true; P = null; },
+  uppgradera(k) {
+    const p = nivaPris(k, niva(k), mult());
+    if (niva(k) >= ark.MAXNIVA || !betala(p)) return;
+    M().niva[k]++; raknaUpp('uppgr'); ljud('upp'); st.spara(true);
+    for (const o of M().objekt) if (o.k === k) mack.lagg({ typ: 'text', x: mack.cx(o.c), y: mack.cy(o.r) - 14, text: T(['Level {0}', 'Nivå {0}'], niva(k)), farg: F.gul0, liv: 1 });
+  },
+  anstall(p) {
+    if (!betala(Math.round(PERSONAL[p].pris * mult()))) return;
+    M().personal[p] = true; st.spara(true); ljud('bygg'); mat(`anstall_${p}`);
+    meddela(T(['{0} has started working!', '{0} har börjat jobba!'], T(PERSONAL[p].namn)), F.gron0);
+  },
+  taMal(id) {
+    if (!st.taMal(id)) return;
+    ljud('stjarna'); mat(`mal_${id}`);
+    meddela(T(['A new star! +{0} gems', 'En ny stjärna! +{0} ädelstenar'], D.MAL_GEMS), F.gul0);
+    happyMoment('stjarna', st.forstaDag());
+    if (st.nastaMackOk()) meddela(T(['{0} is open on the map!', '{0} har öppnat på kartan!'], T(MACKAR[S.mack + 1].namn)), F.gron0);
+    if (allaStjarnor() === 1 && notiser.canAsk() && !S.notisVisad) { S.notisVisad = true; st.spara(true); setTimeout(() => ark.visa('notis'), 700); }
+    setTimeout(visaErbjudande, 1500);
+  },
+  taDagsmal(k) { const n = st.taDagsmal(k); if (n) { ljud('gava'); mat('dagsmal'); meddela(`+${n}`, F.tur0); } },
+  taHandelse() {
+    const h = st.handelseNu();
+    if (!h || S.handelse.tagen || S.handelse.har < h.mal) return;
+    S.handelse.tagen = true; S.gems += HANDELSE_GEMS; st.spara(true); ljud('gava'); mat(`handelse_${h.id}`);
+    meddela(`+${HANDELSE_GEMS}`, F.tur0);
+  },
+  bytMack(i) {
+    if (!S.mackar[i]?.open) return;
+    S.mack = i; st.spara(true); mack.nollstall(); P = null; flyttlage = false; ark.stangAlla();
+    ljud('motor'); meddela(T(MACKAR[i].namn), F.gul0);
+  },
+  oppnaMack(i) {
+    if (!st.nastaMackOk(i - 1) || !betala(MACKAR[i].pris)) return;
+    S.mackar[i].open = true; mat(`mack_${i}`);
+    api.bytMack(i);
+    happyMoment('mack', st.forstaDag());
+    ark.visa('beloning', { titel: T(MACKAR[i].namn), ikon: 'karta', text: T(['A new station down the road! Everything here pays x{0}. Your old stations keep earning if they have a manager.', 'En ny mack längs vägen! Allt här betalar x{0}. De gamla mackarna tjänar vidare om de har en föreståndare.'], tal(MACKAR[i].mult)) });
+  },
+  gavaMynt(i) { const gv = GAVOR[i]; return Math.round(Math.max(gv.minst * mult(), takt() * 60 * gv.min)); },
+  taGava() {
+    const r = st.taGava();
+    if (!r) return;
+    const gv = GAVOR[r.idx], f = 1 + r.bonus;
+    let text;
+    if (gv.typ === 'gems') { const n = Math.round(gv.n * f); S.gems += n; text = T(['{0} gems!', '{0} ädelstenar!'], n); }
+    else if (gv.typ === 'boost') { const min = Math.round(gv.min * f); S.boost = Math.max(S.boost, Date.now()) + min * 60e3; text = T(['Double income for {0} minutes!', 'Dubbel intäkt i {0} minuter!'], min); }
+    else { const n = Math.round(api.gavaMynt(r.idx) * f); tjana(n); text = T(['{0} coins!', '{0} mynt!'], tal(n)); }
+    if (r.raddad) text += ' ' + T(['(Your streak was saved this week.)', '(Din svit räddades den här veckan.)']);
+    st.spara(true); ljud('gava'); mat('gava');
+    ark.visa('beloning', { titel: T(['Day {0}', 'Dag {0}'], r.idx + 1), ikon: gv.typ === 'gems' ? 'gem' : gv.typ === 'boost' ? 'boost' : 'mynt', text });
+  },
+  vred(k) {
+    const i = VRED.findIndex((v) => Math.abs(v - S.ljud[k]) < 0.05);
+    S.ljud[k] = VRED[(i + 1) % VRED.length]; st.spara(true);
+    if (k === 'musik') { musikVolym(); if (S.ljud.musik > 0) spelaMusik(kvall() ? 'kvall' : 'dag'); }
+  },
+  notisPa: () => notiser.notisOn(),
+  notis(on) { notiser.setNotis(on); },
+  notisSvar(ja) { if (ja) notiser.askOnce(); else notiser.declineAsk(); },
+  sprak(k) { bytSprak(k); },
+  guideIgen() { ark.stangAlla(); P = null; flyttlage = false; guide.starta(); },
+  betyg() { mat('betyg_lank'); oppnaLank(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`); },
+  lank(vad) { oppnaLank(`${WEB}${vad}.html`); },
+  versionsrad: () => spel.versionsrad || `Road Diner ${VERSION}`,
+  vanner: () => ({ kod: kompisar.kod(), lista: spel.vanner, laddar: spel.vannerLaddar }),
+  delaKod() { const k = kompisar.kod(); if (k) { mat('dela'); delaInbjudan(k); } else meddela(T(['No connection right now.', 'Ingen uppkoppling just nu.'])); },
+  kodTryck(s) {
+    const d = ark.arkData(); if (!d) return;
+    d.fel = '';
+    if (s === '<') d.kod = (d.kod || '').slice(0, -1);
+    else if (s === 'OK') {
+      if ((d.kod || '').length !== 6) return;
+      kompisar.laggTill(d.kod).then((r) => {
+        if (r.ok) { ark.stang(); meddela(T(['Friend added!', 'Kompisen är tillagd!']), F.gron0); mat('van_lagg'); laddaVanner(); }
+        else d.fel = r.fel === 'egen' ? T(['That is your own code.', 'Det är din egen kod.']) : r.fel === 'nat' ? T(['No connection right now.', 'Ingen uppkoppling just nu.']) : T(['No player has that code.', 'Ingen spelare har den koden.']);
+      });
+    } else if ((d.kod || '').length < 6) d.kod = (d.kod || '') + s;
+  },
+  flerSpel: () => spel.flerSpel,
+  oppnaSpel(a) { mat('flerspel_klick'); oppnaLank(a.url); },
+  bortaTa(dubbla, gems) {
+    const d = ark.arkData(); if (!d) return;
+    let n = d.mynt;
+    if (dubbla) { if (S.gems < gems) { api.gemBrist(gems); return; } S.gems -= gems; n *= 2; mat('borta_dubbel'); }
+    tjana(n); st.spara(true); ljud('kassa'); ark.stang();
+    meddela(`+${tal(n)}`, F.gul0);
+  },
+};
+ark.koppla(api);
+
+// ---------- erbjudanden (G1: startpaketet en gång, från session 3 efter första stjärnan, i 72 timmar) ----------
+function visaErbjudande() {
+  if (ark.oppen() || guide.aktiv() || P) return;
+  if (S.kop.own.roadtrip || S.sessioner < 3 || allaStjarnor() < 1 || spel.sett.has('roadtrip')) return;
+  if (!S.erbj.roadtrip) { S.erbj.roadtrip = Date.now(); st.spara(true); }
+  const slut = S.erbj.roadtrip + 72 * 3600e3;
+  if (Date.now() > slut) return;
+  ark.visa('erbjudande', { k: 'roadtrip', slut, fri: true });
+  api.sett('roadtrip');
+}
+const roadtripAktiv = () => !S.kop.own.roadtrip && S.erbj.roadtrip && Date.now() < S.erbj.roadtrip + 72 * 3600e3;
+
+// ---------- kompisar och fler spel ----------
+function laddaVanner() {
+  spel.vannerLaddar = true;
+  const c = kompisar.cachad(); if (c) spel.vanner = c.vanner;
+  kompisar.lista().then((l) => { if (l) spel.vanner = l.vanner; }).finally(() => { spel.vannerLaddar = false; });
+}
+function rapportera() {
+  try { kompisar.rapportera({ dag: st.datum(), stjarnor: allaStjarnor(), tips: S.dag.rakn.tank || 0, ledtradar: S.mack, streak: st.svitNu(), rang: S.mack + 1 }); } catch { /* inget nät */ }
+}
+const INBYGGDA = {
+  6818844405: 'Pixelcity: Life Sim', 6844266864: 'Add & Conquer', 6845627013: 'Kurvkungen', 6845551031: 'Survive the Sea',
+  6843474604: 'Moon Dust Inc', 6843512242: 'Last Fire', 6839119728: 'Smartphone Empire', 6840295031: 'Imperium',
+  6843678986: 'Jupiter Incident', 6821125548: '8bitcat', 6840662887: '8bitcat', 6841989640: '8bitcat', 6842198520: '8bitcat',
+};
+const butiksLank = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=roaddiner-flerspel&mt=8`;
+async function laddaFlerSpel() {
+  if (spel.flerSpel.length) return;
+  const reserv = Object.entries(INBYGGDA).filter(([, n]) => n !== '8bitcat').map(([id, namn]) => ({ id, namn, ikon: `img/more/${id}.jpg`, url: butiksLank(id) }));
+  let appar = reserv;
+  try { const h = window.flerspel8 && await window.flerspel8.hamta({ app: APPNAMN, bundle: BUNDLE, reserv }); if (h && h.length) appar = h; } catch { /* reserven duger */ }
+  spel.flerSpel = appar.filter((a) => `${a.id}` !== `${APP_STORE_ID}`).map((a) => {
+    const bild = new Image(); bild.src = a.ikon || `img/more/${a.id}.jpg`;
+    return { ...a, url: butiksLank(a.id), bild };
+  });
+}
+
+// ---------- guiden ----------
+guide.koppla({
+  redo(id) {
+    if (id === 'tanka') return [...mack.varld.stationer.values()].some((s) => s.o.k === 'bensin' && s.ko[0]?.lage === 'vantar');
+    if (id === 'kassa') return mack.varld.kassaKo().length > 0;
+    if (id === 'pump') return ark.oppen() === 'bygg';
+    if (id === 'placera') return !!P;
+    return !ark.oppen() || id === 'bygg';
+  },
+  vidSteg(id, hoppad) {
+    if (id === 'tanka') { mack.kundNu('bil'); return; }
+    if (id === 'bygg') { const behov = byggPris('bensin', antal('bensin'), mult()) + 10; if (S.mynt < behov) { S.mynt = behov; st.spara(true); ljud('mynt'); } return; }
+    if (id === null) { mat(hoppad ? 'intro_hoppad' : 'intro_klar'); if (!hoppad) meddela(T(['Good luck out on the road!', 'Lycka till ute på vägen!']), F.gul0); }
+  },
+});
+
+// ---------- skärmen ----------
+const HUD_H = 24, BAR_H = 44;
+const BAR = [
+  { id: 'bygg', ikon: 'plus', namn: ['Build', 'Bygg'], gor: () => ark.visa('bygg'), lampa: () => kanBygga() },
+  { id: 'personal', ikon: 'personal', namn: ['Staff', 'Folk'], gor: () => ark.visa('personal'), lampa: () => kanAnstalla() },
+  { id: 'mal', ikon: 'stjarna', namn: ['Goals', 'Mål'], gor: () => ark.visa('mal'), lampa: () => malKlart() },
+  { id: 'karta', ikon: 'karta', namn: ['Map', 'Karta'], gor: () => ark.visa('karta'), lampa: () => S.mack + 1 < MACKAR.length && !S.mackar[S.mack + 1].open && st.nastaMackOk() && S.mynt >= MACKAR[S.mack + 1].pris },
+  { id: 'gava', ikon: 'gava', namn: ['Gift', 'Gåva'], gor: () => ark.visa('gava'), lampa: () => st.gavaKlar() },
+];
+function kanBygga() {
+  for (const k of D.BYGGORDNING) { const n = antal(k); if (n < BYGG[k].max && n === 0 && S.mynt >= byggPris(k, 0, mult())) return true; }
+  return false;
+}
+const kanAnstalla = () => D.PERSONALORDNING.some((p) => !anstalld(p) && (!PERSONAL[p].bygg || har(PERSONAL[p].bygg)) && S.mynt >= PERSONAL[p].pris * mult());
+const malKlart = () => st.aktivaMal().some((a) => a.klar) || st.dagsmal().some((x) => !x.tagen && x.har >= x.n) || (st.handelseNu() && !S.handelse.tagen && S.handelse.har >= st.handelseNu().mal);
+
+// himlen och marken utanför macken (provas ur mackens egen bild)
+const kantFarg = new Map();
+function kanter() {
+  const k = `${S.mack}/${L.W}`;
+  if (kantFarg.has(k)) return kantFarg.get(k);
+  const c = G.mark(S.mack, L), x = c.getContext('2d');
+  const f = (yy) => { const d = x.getImageData(2, yy, 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`; };
+  const v = [f(1), f(L.H - 1)]; kantFarg.set(k, v); return v;
+}
+
+function ritaHud() {
+  const y = U.uppe, x0 = U.bx + 3;
+  fyll(0, 0, U.W, y + HUD_H, F.natt3);
+  fyll(0, y + HUD_H - 2, U.W, 1, F.natt1); fyll(0, y + HUD_H - 1, U.W, 1, F.kontur);
+  // mynten räknar upp mjukt
+  spel.visMynt += (S.mynt - spel.visMynt) * 0.2; if (Math.abs(S.mynt - spel.visMynt) < 1) spel.visMynt = S.mynt;
+  const piller = (px, w, ikn, s, id, gor) => {
+    kakel(px, y + 4, w, 16, 3, F.kontur); kakel(px + 1, y + 5, w - 2, 14, 2, F.natt4);
+    rita(G.ikon(ikn, 12), px + 3, y + 6);
+    skriv(s, px + 17, y + 8, { color: F.kram0 });
+    if (id) yta(id, px, y + 4, w, 16, gor);
+  };
+  piller(x0, 70, 'mynt', tal(spel.visMynt), 'hud:mynt', () => ark.visa('butik'));
+  piller(x0 + 73, 44, 'gem', tal(S.gems), 'hud:gems', () => ark.visa('butik', { fokus: 'gems' }));
+  // stjärnmätaren
+  const sx = x0 + 120, m = M();
+  rita(G.ikon('stjarna', 12), sx, y + 3);
+  skriv(`${Math.min(m.stjarnor, D.STJARNOR_KRAV)}/${D.STJARNOR_KRAV}`, sx + 14, y + 4, { color: F.gul0 });
+  matare(sx, y + 16, 34, 4, m.stjarnor / D.STJARNOR_KRAV, F.gul1, F.natt4);
+  yta('hud:stjarnor', sx, y + 2, 36, 20, () => ark.visa('mal'));
+  const bx = U.bx + U.bw - 50;
+  knapp('hud:butik', bx, y + 2, 23, 20, '', () => ark.visa('butik'), { farg: 'tur', ikon: G.ikon('butik', 12) });
+  if (roadtripAktiv()) lampa(bx + 20, y + 3);
+  knapp('hud:meny', bx + 25, y + 2, 23, 20, '', () => ark.visa('meny'), { farg: 'krom', ikon: G.ikon('kugge', 12) });
+}
+function ritaBar() {
+  const y = U.H - U.nere - BAR_H;
+  fyll(0, y, U.W, U.H - y, F.natt3); fyll(0, y, U.W, 1, F.kontur); fyll(0, y + 1, U.W, 1, F.natt1);
+  if (P) {
+    const w = (U.bw - 12) / 2;
+    knapp('placera:nej', U.bx + 4, y + 8, w, 26, T(['Cancel', 'Avbryt']), () => { P = null; ljud('close'); }, { farg: 'krom', ljud: null });
+    knapp('placera:ok', U.bx + 8 + w, y + 8, w, 26, P.ny ? T(['Place', 'Placera']) : T(['Move here', 'Flytta hit']), placera, { farg: P.ok ? 'gron' : 'gra', tryckAv: true, ljud: null });
+    return;
+  }
+  if (flyttlage) {
+    knapp('flytt:klar', U.bx + 4, y + 8, U.bw - 8, 26, T(['Done moving', 'Klar med flytten']), () => { flyttlage = false; }, { farg: 'gron' });
+    return;
+  }
+  const n = BAR.length, gap = 3, w = Math.floor((U.bw - 8 - gap * (n - 1)) / n);
+  BAR.forEach((b, i) => {
+    const bx = U.bx + 4 + i * (w + gap), id = `bar:${b.id}`, nere = finger.ner && finger.yta?.id === id;
+    const ty = ui.emalj(bx, y + 4, w, 36, b.id === 'gava' && st.gavaKlar() ? 'rod' : 'kram', nere);
+    rita(G.ikon(b.ikon, 12), bx + (w >> 1) - 6, ty + 4);
+    const s = T(b.namn), sw = textW(s);
+    skriv(sw > w - 2 ? s.slice(0, Math.max(3, Math.floor(s.length * (w - 4) / sw))) : s, bx + w / 2, ty + 19, { align: 'c', color: b.id === 'gava' && st.gavaKlar() ? F.vit : F.blak });
+    yta(id, bx, y + 4, w, 36, b.gor, { ljud: null });
+    if (b.lampa()) lampa(bx + w - 4, y + 5);
+  });
+}
+// pratremsor: kort besked ovanför knapparna
+function ritaMeddelanden() {
+  const nu = performance.now();
+  spel.meddelanden = spel.meddelanden.filter((m) => nu - m.t < 3200);
+  let y = U.H - U.nere - BAR_H - 6;
+  for (let i = spel.meddelanden.length - 1; i >= 0; i--) {
+    const m = spel.meddelanden[i], rader = ui.wrap(m.s, U.bw - 30).slice(0, 2);
+    const w = Math.min(U.bw - 12, Math.max(...rader.map((r) => textW(r))) + 16), h = 6 + rader.length * 11;
+    y -= h + 3;
+    const x = (U.W - w) >> 1;
+    kort(x, y, w, h, 'remsa');
+    rader.forEach((r, k) => skriv(r, U.W / 2, y + 4 + k * 11, { align: 'c', color: m.farg }));
+  }
+}
+// små brickor i himlen: boost och helgens händelse
+function ritaBrickor() {
+  let x = U.bx + 4;
+  const y = U.uppe + HUD_H + 3;
+  const bricka = (ikn, s, id, gor, c = F.kram0) => {
+    const w = textW(s) + 20;
+    kort(x, y, w, 15, 'remsa'); rita(G.ikon(ikn, 12), x + 3, y + 1); skriv(s, x + 16, y + 3, { color: c });
+    if (id) yta(id, x, y, w, 15, gor);
+    x += w + 3;
+  };
+  const b = boostKvar();
+  if (b > 0) bricka('boost', `x2 ${tid(b / 1000)}`, null, null, F.gul0);
+  if (S.kop.own.dubbel) bricka('mynt', 'x2', null, null, F.gul0);
+  const h = st.handelseNu();
+  if (h && !S.handelse.tagen) bricka(h.typ === 'husbil' ? 'husbil' : h.typ === 'veteran' ? 'veteran' : 'lastbil', `${Math.min(S.handelse.har, h.mal)}/${h.mal}`, 'hud:handelse', () => ark.visa('mal'), F.tur0);
+}
+function ritaPlaceringsText() {
+  if (!P && !flyttlage) return;
+  const s = P ? (P.ok ? T(['Drag to choose a spot', 'Dra för att välja plats']) : T(['The cars can\'t get there', 'Bilarna kommer inte dit'])) : T(['Tap something to move it', 'Tryck på något för att flytta det']);
+  const w = textW(s) + 16, x = (U.W - w) >> 1, y = U.H - U.nere - BAR_H - 20;
+  kort(x, y, w, 16, 'remsa');
+  skriv(s, U.W / 2, y + 4, { align: 'c', color: P && !P.ok ? F.rod0 : F.kram0 });
+}
+
+function kamera() {
+  const { y0, y1 } = varldsYta(), hojd = y1 - y0;
+  const maxX = Math.max(0, L.W - U.W), maxY = Math.max(0, L.H - hojd);
+  kam.dx = Math.max(-maxX, Math.min(0, kam.dx)); kam.dy = Math.max(-maxY, Math.min(0, kam.dy));
+  kam.x = (L.W <= U.W ? (U.W - L.W) >> 1 : 0) + Math.round(kam.dx);
+  kam.y = y0 + (L.H <= hojd ? (hojd - L.H) >> 1 : 0) + Math.round(kam.dy);
+}
+
+// ---------- bildrutan ----------
+let sista = performance.now(), andraKvar = 0, sparT = 0, minutT = 0;
+function ruta(nu) {
+  const dt = Math.min(0.1, (nu - sista) / 1000), t = nu / 1000;
+  sista = nu;
+  mack.steg(dt);
+  andraKvar += st.andraMackar(dt);
+  if (andraKvar >= 1) { const n = Math.floor(andraKvar); andraKvar -= n; S.mynt += n; S.totalt += n; }
+  st.mataTakt();
+  if ((sparT += dt) > 5) { sparT = 0; st.spara(); }
+  if ((minutT += dt) > 30) { minutT = 0; if (st.nyDag()) meddela(T(['A new day on the road! New daily goals.', 'En ny dag på vägen! Nya dagsmål.']), F.tur0); }
+  // nya klara mål: en remsa en gång
+  for (const a of st.aktivaMal()) if (a.klar && !spel.notadeMal.has(a.mal.id)) { spel.notadeMal.add(a.mal.id); if (S.guide.klar) { meddela(T(['Goal done! Collect your star in Goals.', 'Målet klart! Hämta stjärnan under Mål.']), F.gul0); ljud('stjarna'); } }
+
+  // ritar
+  kamera();
+  const [himmel, mark] = kanter();
+  fyll(0, 0, U.W, U.H, mark);
+  fyll(0, 0, U.W, kam.y + 2, himmel);
+  const bygg = !!P || flyttlage;
+  mack.ritaVarld(kam, t, {
+    rutnat: bygg ? { ghost: P ? { obj: P.obj, c: P.c, r: P.r, ok: P.ok } : null } : null,
+    flyttar: P && !P.ny ? P.obj : null, bygglage: bygg,
+    ljud: (n) => ljud(n),
+    oppna: (k, obj) => { if (BYGG[k]) ark.visa('station', { k, obj }); },
+  });
+  if (P) {
+    const o = { ...P.obj, c: P.c, r: P.r };
+    if (o.k === 'infart' || o.k === 'utfart') rita(G.infart(o.k === 'utfart'), kam.x + L.lx + o.c * RUTA, kam.y + L.ly + o.r * RUTA + 2);
+    else mack.ritaObjekt(o, kam.x, kam.y, t, (y, f) => f(), true);
+  }
+  if (!bygg) ritaBrickor();
+  ritaHud();
+  ritaBar();
+  ritaPlaceringsText();
+  ritaMeddelanden();
+  ark.ritaArk(t);
+  guide.rita(t);
+  ui.ytorKlara();
+  requestAnimationFrame(ruta);
+}
+
+// ---------- appen: storlek, bakgrund, köp, notiser, version ----------
+addEventListener('resize', () => { ui.storlek(); mack.planera(U.W); mack.ordna(); kantFarg.clear(); });
+let doldT = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { doldT = Date.now(); st.spara(true); rapportera(); tystaMusik(); return; }
+  if (S.ljud.musik > 0) spelaMusik(kvall() ? 'kvall' : 'dag');
+  if (Date.now() - doldT > 30 * 60e3) { S.sessioner++; st.spara(true); }
+  visaBorta(300);
+});
+function visaBorta(minSek) {
+  const res = st.bortaIntakt();
+  if (guide.aktiv() || res.sek < minSek) return;
+  if (res.mynt > 0) { ark.visa('borta', { ...res }); mat('borta_intakt'); }
+  else if (res.fullSek > 3600 && !anstalld('forestandare') && allaStjarnor() >= 2) meddela(T(['Hire a manager to earn while you are away!', 'Anställ en föreståndare så tjänar du även när du är borta!']), F.gul0);
+  S.sedd = Date.now();
+}
+butik.startShop((k) => k && kopKlart(k));
+notiser.startNotify((djup) => {
+  if (djup === 'gava' && st.gavaKlar()) ark.visa('gava');
+  else if (djup === 'vanner') ark.visa('vanner');
+});
+function lasVersion() {
+  uppd.appinfo().then((info) => {
+    spel.versionsrad = ['Road Diner ' + info.spel, info.app && 'app ' + info.app, info.vantar && T(['update ready', 'uppdatering klar'])].filter(Boolean).join(' · ');
+  }).catch(() => {});
+}
+uppd.vidAppinfo(lasVersion); lasVersion();
+spelaMusik(kvall() ? 'kvall' : 'dag');
+
+// första bilden: guiden för nya spelare, annars borta-intäkten, välkommen tillbaka och dagens gåva
+(function forstaBilden() {
+  if (nySpelare || !S.guide.klar) {
+    if (nySpelare) S.guide = { klar: false, steg: 0 };
+    guide.starta();
+    return;
+  }
+  if (st.gavaKlar()) ark.visa('gava');
+  visaBorta(300);
+  if (dagarBorta >= 3) {
+    const n = Math.round(Math.max(200 * mult(), takt() * 60 * 30));
+    tjana(n); st.spara(true); mat('valkommen_tillbaka');
+    ark.visa('beloning', { titel: T(['Welcome back!', 'Välkommen tillbaka!']), ikon: 'gava', text: T(['The truckers missed you! A welcome-back gift: {0} coins.', 'Chaufförerna har saknat dig! En välkommen tillbaka-gåva: {0} mynt.'], tal(n)) });
+  }
+  setTimeout(visaErbjudande, 2500);
+})();
+Object.assign(window, { __yta: ui.ytaMed, __sim(sek) { for (let i = 0; i < sek * 30; i++) mack.steg(1 / 30); }, __api: api, __visa: ark.visa });
+void intaktF; void kam; void D;
+requestAnimationFrame(ruta);

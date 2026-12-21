@@ -11,109 +11,123 @@ export const MACKAR = [
 ];
 export const STJARNOR_KRAV = 10;
 
-// ---------- byggnaderna ----------
-// bygg: pris att bygga (× mackens mult) · niva: grundpris för nivå 2 · steg: prisökning per nivå · max: högsta nivå
+// ---------- stationerna och husen (spelaren placerar ut allt på rutnätet) ----------
+// w×h: rutor · bygg: pris för den första (× mult) · fler: pris för nästa av samma slag · max: hur många
+// niva/steg: pris för nivå 2 och ökningen per nivå (nivån gäller alla av samma slag) · typ: hur bilarna använder den
+//   'pump' en ruta, bilen ställer sig bredvid · 'hall' bilen kör in i huset · 'hus' förarna går in genom dörren
+//   'plan' lastbilen parkerar på ytan · 'dekor' pynt som ger lite mer dricks · 'vag' infart och utfart
 export const BYGG = {
-  pump: { namn: ['Fuel Pumps', 'Pumparna'], ikon: 'pump', bygg: 0, niva: 30, steg: 1.42, max: 30,
-    text: ['Faster fuelling and more coins for every tank.', 'Snabbare tankning och mer mynt för varje tank.'] },
-  kassa: { namn: ['Till', 'Kassan'], ikon: 'kassa', bygg: 0, niva: 45, steg: 1.42, max: 30,
-    text: ['Drivers pay faster and leave bigger tips.', 'Förarna betalar fortare och ger mer dricks.'] },
-  diner: { namn: ['Diner', 'Dinern'], ikon: 'diner', bygg: 120, niva: 90, steg: 1.45, max: 30,
+  bensin: { namn: ['Petrol Pump', 'Bensinpump'], ikon: 'droppe', w: 1, h: 1, typ: 'pump', bygg: 0, fler: [45, 420, 2800], max: 4, niva: 30, steg: 1.42,
+    text: ['Cars and motorbikes fill up with petrol here.', 'Bilar och motorcyklar tankar bensin här.'] },
+  diesel: { namn: ['Diesel Pump', 'Dieselpump'], ikon: 'diesel', w: 1, h: 1, typ: 'pump', bygg: 260, fler: [1600, 9000], max: 3, niva: 140, steg: 1.44,
+    text: ['Pickups, campers and big rigs fill up with diesel.', 'Pickuper, husbilar och långtradare tankar diesel.'] },
+  ladd: { namn: ['EV Charger', 'Laddstolpe'], ikon: 'ladd', w: 1, h: 1, typ: 'pump', bygg: 3500, fler: [9000, 30000], max: 3, niva: 1800, steg: 1.46,
+    text: ['Electric cars charge here, and their drivers love the diner.', 'Elbilar laddar här, och förarna älskar dinern.'] },
+  luft: { namn: ['Air Station', 'Luftstation'], ikon: 'luft', w: 1, h: 1, typ: 'pump', bygg: 140, fler: [2200], max: 2, niva: 80, steg: 1.42,
+    text: ['Soft tyres get pumped up. Quick coins!', 'Mjuka däck pumpas upp. Snabba mynt!'] },
+  tvatt: { namn: ['Car Wash', 'Biltvätt'], ikon: 'tvatt', w: 3, h: 2, typ: 'hall', bygg: 1100, fler: [], max: 1, niva: 600, steg: 1.45,
+    text: ['Dusty cars drive in for foam and brushes.', 'Dammiga bilar kör in för skum och borstar.'] },
+  verkstad: { namn: ['Garage', 'Verkstad'], ikon: 'verkstad', w: 3, h: 2, typ: 'hall', bygg: 2400, fler: [], max: 1, niva: 1200, steg: 1.46,
+    text: ['Smoking engines get fixed, and repairs pay well.', 'Rykande motorer lagas, och lagningar betalar bra.'] },
+  kiosk: { namn: ['Shop & Till', 'Kiosk och kassa'], ikon: 'kassa', w: 4, h: 2, typ: 'hus', dorr: 2, bygg: 0, fler: [], max: 1, niva: 45, steg: 1.42,
+    text: ['Drivers pay here, tip more and grab snacks.', 'Förarna betalar här, ger mer dricks och köper godis.'] },
+  diner: { namn: ['Diner', 'Diner'], ikon: 'diner', w: 6, h: 3, typ: 'hus', dorr: 3, bygg: 120, fler: [], max: 1, niva: 90, steg: 1.45,
     text: ['Hungry drivers order pancakes and coffee. More tables and better food.', 'Hungriga förare beställer pannkakor och kaffe. Fler bord och godare mat.'] },
-  kiosk: { namn: ['Snack Shop', 'Kiosken'], ikon: 'kiosk', bygg: 500, niva: 260, steg: 1.45, max: 30,
-    text: ['Drivers grab snacks when they pay.', 'Förarna köper godis och läsk när de betalar.'] },
-  verkstad: { namn: ['Garage', 'Verkstaden'], ikon: 'verkstad', bygg: 1800, niva: 900, steg: 1.46, max: 30,
-    text: ['Smoking engines get fixed here, and repairs pay well.', 'Rykande motorer lagas här, och lagningar betalar bra.'] },
-  dack: { namn: ['Tyre Shop', 'Däckbytet'], ikon: 'dack', bygg: 5500, niva: 2600, steg: 1.47, max: 30,
-    text: ['Flat tyres get a new wheel.', 'Punkterade bilar får ett nytt däck.'] },
-  ladd: { namn: ['EV Chargers', 'Laddstolparna'], ikon: 'ladd', bygg: 14000, niva: 6500, steg: 1.48, max: 30,
-    text: ['Electric cars stop to charge, and their drivers love the diner.', 'Elbilar stannar och laddar, och förarna älskar dinern.'] },
-  lastbil: { namn: ['Truck Stop', 'Lastbilsparkeringen'], ikon: 'lastbil', bygg: 38000, niva: 17000, steg: 1.5, max: 30,
-    text: ['Big rigs park, fill up with diesel and eat a lot.', 'Långtradare parkerar, tankar diesel och äter mycket.'] },
+  lastbil: { namn: ['Truck Stop', 'Lastbilsparkering'], ikon: 'lastbil', w: 4, h: 2, typ: 'plan', bygg: 14000, fler: [40000], max: 2, niva: 6000, steg: 1.48,
+    text: ['Big rigs park here and the truckers eat a lot.', 'Långtradare parkerar här och chaufförerna äter mycket.'] },
 };
-export const BYGGORDNING = ['pump', 'kassa', 'diner', 'kiosk', 'verkstad', 'dack', 'ladd', 'lastbil'];
-// fler pumpar: priset för pump nummer 2–5 (× mult)
-export const PUMPPRIS = [0, 45, 420, 2800, 15000];
-export const MAX_PUMPAR = 5;
-export const LADDPLATSER = 2, LASTBILSPLATSER = 3;
+export const BYGGORDNING = ['bensin', 'kiosk', 'diner', 'luft', 'diesel', 'tvatt', 'verkstad', 'ladd', 'lastbil'];
+// pynt: en ruta var, +1 % dricks var (högst +20 %)
+export const DEKOR = {
+  kaktus: { namn: ['Cactus', 'Kaktus'], pris: 40 }, blommor: { namn: ['Flower Box', 'Blomlåda'], pris: 60 },
+  bank: { namn: ['Bench', 'Bänk'], pris: 80 }, lykta: { namn: ['Street Lamp', 'Gatlykta'], pris: 120 },
+  skylt: { namn: ['Route Sign', 'Vägskylt'], pris: 150 }, palm: { namn: ['Palm Tree', 'Palm'], pris: 220 },
+};
+export const DEKORORDNING = ['kaktus', 'blommor', 'bank', 'lykta', 'skylt', 'palm'];
+export const RUTA = 16, KOLS = 13, RADER = 13;
 
 // nivåns pris (× mult). n = nuvarande nivå (1 = byggd)
 export const nivaPris = (k, n, mult) => Math.round(BYGG[k].niva * Math.pow(BYGG[k].steg, n - 1) * mult);
-export const byggPris = (k, mult) => Math.round(BYGG[k].bygg * mult);
+// priset för nästa av samma slag (antal = hur många som redan står)
+export const byggPris = (k, antal, mult) => Math.round((antal === 0 ? BYGG[k].bygg : BYGG[k].fler[antal - 1] ?? Infinity) * mult);
 
 // ---------- vad en nivå ger ----------
 export const tankTid = (n) => Math.max(1.4, 5.5 * Math.pow(0.93, n - 1));            // sekunder per tank
 export const betalTid = (n) => Math.max(0.6, 2.2 * Math.pow(0.92, n - 1));           // sekunder i kassan
 export const lagaTid = (n) => Math.max(1.2, 4.5 * Math.pow(0.93, n - 1));
 export const laddTid = (n) => Math.max(3, 10 * Math.pow(0.94, n - 1));
+export const luftTid = (n) => Math.max(0.8, 2.6 * Math.pow(0.93, n - 1));
+export const tvattTid = (n) => Math.max(1.5, 5 * Math.pow(0.93, n - 1));
 export const prisF = (n) => 1 + 0.22 * (n - 1);                                      // allt betalar mer per nivå
 export const borden = (n) => Math.min(6, 2 + Math.floor((n + 1) / 3));               // bord i dinern
-export const kioskChans = (n) => Math.min(0.85, 0.4 + 0.02 * n);
+export const kioskChans = (n) => Math.min(0.85, 0.3 + 0.03 * n);
 export const dricksF = (n) => 1 + 0.05 * (n - 1);
 
 // grundpris i mynt (× mult × nivå)
-export const PRIS = { tank: 7, maltid: 9, kaffe: 4, godis: 4, laga: 30, dack: 24, ladd: 16, diesel: 26, parkering: 12 };
+export const PRIS = { tank: 7, diesel: 9, maltid: 9, kaffe: 4, godis: 3, laga: 30, ladd: 16, luft: 3, tvatt: 14, parkering: 20 };
 
 // ---------- fordonen ----------
 // tank: hur mycket bränsle (× tankpriset och × tanktiden) · vikt: hur ofta · hunger: chans att gå till dinern
 export const FORDON = {
-  bil: { namn: ['car', 'bil'], tank: 1, vikt: 10, hunger: 0.45, langd: 24 },
-  mc: { namn: ['motorbike', 'motorcykel'], tank: 0.55, vikt: 4, hunger: 0.35, langd: 16 },
-  husbil: { namn: ['camper', 'husbil'], tank: 2, vikt: 3, hunger: 0.75, langd: 32 },
-  pickup: { namn: ['pickup', 'pickup'], tank: 1.4, vikt: 5, hunger: 0.5, langd: 26 },
-  jeep: { namn: ['jeep', 'jeep'], tank: 1.3, vikt: 5, hunger: 0.45, langd: 24 },
-  surf: { namn: ['surf van', 'surfbuss'], tank: 1.7, vikt: 5, hunger: 0.7, langd: 28 },
-  taxi: { namn: ['taxi', 'taxi'], tank: 1.1, vikt: 6, hunger: 0.3, langd: 24 },
-  elbil: { namn: ['electric car', 'elbil'], tank: 1, vikt: 0, hunger: 0.9, langd: 24 },
-  lastbil: { namn: ['big rig', 'långtradare'], tank: 3, vikt: 0, hunger: 1, langd: 46 },
-  veteran: { namn: ['vintage car', 'veteranbil'], tank: 1.2, vikt: 0, hunger: 0.8, langd: 26 },
+  bil: { namn: ['car', 'bil'], bransle: 'bensin', tank: 1, vikt: 10, hunger: 0.45, langd: 24 },
+  mc: { namn: ['motorbike', 'motorcykel'], bransle: 'bensin', tank: 0.55, vikt: 4, hunger: 0.35, langd: 16 },
+  husbil: { namn: ['camper', 'husbil'], bransle: 'diesel', tank: 2, vikt: 3, hunger: 0.75, langd: 32 },
+  pickup: { namn: ['pickup', 'pickup'], bransle: 'diesel', tank: 1.4, vikt: 5, hunger: 0.5, langd: 26 },
+  jeep: { namn: ['jeep', 'jeep'], bransle: 'bensin', tank: 1.3, vikt: 5, hunger: 0.45, langd: 24 },
+  surf: { namn: ['surf van', 'surfbuss'], bransle: 'diesel', tank: 1.7, vikt: 5, hunger: 0.7, langd: 28 },
+  taxi: { namn: ['taxi', 'taxi'], bransle: 'bensin', tank: 1.1, vikt: 6, hunger: 0.3, langd: 24 },
+  elbil: { namn: ['electric car', 'elbil'], bransle: 'ladd', tank: 1, vikt: 0, hunger: 0.9, langd: 24 },
+  lastbil: { namn: ['big rig', 'långtradare'], bransle: 'diesel', tank: 3, vikt: 0, hunger: 1, langd: 46 },
+  veteran: { namn: ['vintage car', 'veteranbil'], bransle: 'bensin', tank: 1.2, vikt: 0, hunger: 0.8, langd: 26 },
 };
 export const BILFARGER = [0xe0503a, 0xf6d050, 0x4fa3a0, 0x5a90dc, 0xf0e4cc, 0x86c04a, 0xf08a50, 0xa874d0];
 
 // ---------- personalen ----------
 // pris × mult. Utan dem trycker spelaren själv; med dem sköts det av sig självt.
 export const PERSONAL = {
-  pumpis: { namn: ['Pump Attendant', 'Pumpskötare'], bygg: 'pump', pris: 160,
-    text: ['Starts every tank by herself.', 'Startar varje tankning själv.'], figur: 'pumpis' },
+  pumpis: { namn: ['Pump Attendant', 'Pumpskötare'], bygg: 'bensin', pris: 160,
+    text: ['Starts every tank and pumps up the tyres by herself.', 'Startar varje tankning och pumpar däcken själv.'], figur: 'pumpis' },
   servitris: { namn: ['Waitress', 'Servitris'], bygg: 'diner', pris: 650,
     text: ['Serves pancakes and coffee without a tap.', 'Serverar pannkakor och kaffe utan att du trycker.'], figur: 'servitris' },
   mekaniker: { namn: ['Mechanic', 'Mekaniker'], bygg: 'verkstad', pris: 4200,
-    text: ['Fixes smoking engines and flat tyres by himself.', 'Lagar rykande motorer och punkteringar själv.'], figur: 'mekaniker' },
-  dieselkille: { namn: ['Diesel Guy', 'Dieselkille'], bygg: 'lastbil', pris: 30000,
-    text: ['Fills up the big rigs by himself.', 'Tankar långtradarna själv.'], figur: 'dieselkille' },
+    text: ['Fixes smoking engines by himself.', 'Lagar rykande motorer själv.'], figur: 'mekaniker' },
+  tvattare: { namn: ['Washer', 'Tvättare'], bygg: 'tvatt', pris: 2500,
+    text: ['Washes twice as fast with a sponge and a hose.', 'Tvättar dubbelt så fort med svamp och slang.'], figur: 'dieselkille' },
   forestandare: { namn: ['Station Manager', 'Föreståndare'], bygg: null, pris: 1200,
     text: ['Runs the station while you are away: up to 8 hours of income.', 'Sköter macken när du är borta: upp till 8 timmars intäkt.'], figur: 'forestandare' },
 };
-export const PERSONALORDNING = ['pumpis', 'servitris', 'forestandare', 'mekaniker', 'dieselkille'];
+export const PERSONALORDNING = ['pumpis', 'servitris', 'forestandare', 'tvattare', 'mekaniker'];
 export const BORTA_H = 8, NATT_H = 24, BORTA_ANDEL = 0.6;
 
 // ---------- målen (stjärnorna) ----------
 // typ: vad som räknas · n: hur många (× skala per mack) · bara visa när villkoret finns
 export const MAL = [
   { id: 'tanka1', typ: 'tank', n: 8, text: ['Fill up {0} vehicles', 'Tanka {0} fordon'] },
-  { id: 'pump2', typ: 'pumpar', n: 2, text: ['Buy a second pump', 'Köp en andra pump'] },
-  { id: 'diner', typ: 'bygg:diner', n: 1, text: ['Open the diner', 'Öppna dinern'] },
+  { id: 'pump2', typ: 'antal:bensin', n: 2, text: ['Place a second petrol pump', 'Ställ ut en andra bensinpump'] },
+  { id: 'diner', typ: 'antal:diner', n: 1, text: ['Open the diner', 'Öppna dinern'] },
   { id: 'mat1', typ: 'mat', n: 10, text: ['Serve {0} meals', 'Servera {0} måltider'] },
+  { id: 'luft', typ: 'antal:luft', n: 1, text: ['Build an air station', 'Bygg en luftstation'] },
   { id: 'pumpis', typ: 'anstall:pumpis', n: 1, text: ['Hire a pump attendant', 'Anställ en pumpskötare'] },
+  { id: 'diesel', typ: 'antal:diesel', n: 1, text: ['Build a diesel pump', 'Bygg en dieselpump'] },
   { id: 'husbil', typ: 'tank:husbil', n: 6, text: ['Fill up {0} campers', 'Tanka {0} husbilar'] },
-  { id: 'kiosk', typ: 'bygg:kiosk', n: 1, text: ['Open the snack shop', 'Öppna kiosken'] },
-  { id: 'pumpniva', typ: 'niva:pump', n: 5, text: ['Upgrade the pumps to level {0}', 'Uppgradera pumparna till nivå {0}'] },
+  { id: 'pynt', typ: 'pynt', n: 3, text: ['Decorate with {0} things', 'Pynta med {0} saker'] },
+  { id: 'pumpniva', typ: 'niva:bensin', n: 5, text: ['Upgrade the petrol pumps to level {0}', 'Uppgradera bensinpumparna till nivå {0}'] },
+  { id: 'tvatt', typ: 'antal:tvatt', n: 1, text: ['Build the car wash', 'Bygg biltvätten'] },
   { id: 'forest', typ: 'anstall:forestandare', n: 1, text: ['Hire a station manager', 'Anställ en föreståndare'] },
-  { id: 'verkstad', typ: 'bygg:verkstad', n: 1, text: ['Open the garage', 'Öppna verkstaden'] },
+  { id: 'tvatta', typ: 'tvatt', n: 10, text: ['Wash {0} cars', 'Tvätta {0} bilar'] },
+  { id: 'verkstad', typ: 'antal:verkstad', n: 1, text: ['Open the garage', 'Öppna verkstaden'] },
   { id: 'laga', typ: 'laga', n: 8, text: ['Fix {0} cars', 'Laga {0} bilar'] },
-  { id: 'pump4', typ: 'pumpar', n: 4, text: ['Have 4 pumps', 'Ha 4 pumpar'] },
-  { id: 'dack', typ: 'bygg:dack', n: 1, text: ['Open the tyre shop', 'Öppna däckbytet'] },
   { id: 'tjana', typ: 'tjana', n: 15000, text: ['Earn {0} coins', 'Tjäna {0} mynt'] },
-  { id: 'ladd', typ: 'bygg:ladd', n: 1, text: ['Build the EV chargers', 'Bygg laddstolparna'] },
+  { id: 'ladd', typ: 'antal:ladd', n: 1, text: ['Build an EV charger', 'Bygg en laddstolpe'] },
   { id: 'elbil', typ: 'tank:elbil', n: 10, text: ['Charge {0} electric cars', 'Ladda {0} elbilar'] },
-  { id: 'lastbil', typ: 'bygg:lastbil', n: 1, text: ['Build the truck stop', 'Bygg lastbilsparkeringen'] },
+  { id: 'lastbil', typ: 'antal:lastbil', n: 1, text: ['Build the truck stop', 'Bygg lastbilsparkeringen'] },
   { id: 'trucks', typ: 'tank:lastbil', n: 6, text: ['Fill up {0} big rigs', 'Tanka {0} långtradare'] },
-  { id: 'pump5', typ: 'pumpar', n: 5, text: ['Have 5 pumps', 'Ha 5 pumpar'] },
+  { id: 'pump4', typ: 'antal:bensin', n: 4, text: ['Have 4 petrol pumps', 'Ha 4 bensinpumpar'] },
   { id: 'dinerniva', typ: 'niva:diner', n: 10, text: ['Upgrade the diner to level {0}', 'Uppgradera dinern till nivå {0}'] },
 ];
 export const MAL_GEMS = 5;   // ädelstenar per klart mål (plus en stjärna)
 // räknade mål växer med macken (andra macken vill ha fler bilar), mynt med mult
-export const malN = (m, mack) => (m.typ === 'tjana' ? Math.round(m.n * MACKAR[mack].mult) : /^(tank|mat|laga)/.test(m.typ) ? Math.round(m.n * (1 + 0.5 * mack)) : m.n);
+export const malN = (m, mack) => (m.typ === 'tjana' ? Math.round(m.n * MACKAR[mack].mult) : /^(tank|mat|laga|tvatt)/.test(m.typ) ? Math.round(m.n * (1 + 0.5 * mack)) : m.n);
 
 // ---------- dagens mål (tre om dagen, samma för alla den dagen) ----------
 export const DAGSMAL = [
@@ -125,6 +139,8 @@ export const DAGSMAL = [
   { typ: 'pannkaka', n: 10, text: ['Serve {0} pancakes today', 'Servera {0} pannkakor i dag'] },
   { typ: 'tryck', n: 40, text: ['Help out {0} times by hand', 'Hjälp till {0} gånger för hand'] },
   { typ: 'uppgr', n: 3, text: ['Make {0} upgrades today', 'Gör {0} uppgraderingar i dag'] },
+  { typ: 'tvatt', n: 6, text: ['Wash {0} cars today', 'Tvätta {0} bilar i dag'] },
+  { typ: 'luft', n: 10, text: ['Pump up {0} tyres today', 'Pumpa {0} däck i dag'] },
 ];
 export const DAGSMAL_GEMS = [6, 10, 15];
 
