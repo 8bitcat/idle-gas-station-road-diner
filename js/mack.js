@@ -151,6 +151,7 @@ export function ordna() {
     st.plats = prov.platser?.get(o) || platsFor(o, karta) || [o.c, o.r];
     stationer.set(o, st);
   }
+  for (const st of stationer.values()) st.maxKo = koPlatser(st);
   // bilar och folk som är på väg någonstans får en ny väg
   for (const b of fordon) if (b.station && b.lage !== 'vag') { if (!stationer.has(b.station.o)) b.station = null; vagTillStation(b); }
   for (const p of [...folk, ...arbetare]) if (p.malRuta) p.vag = gangVag(p, p.malRuta);
@@ -183,11 +184,31 @@ function vagTillStation(b) {
   let rutor = vagFran(fore, st.plats);
   if (!rutor) { rutor = [st.plats]; }
   const plats = Math.max(0, st.ko.indexOf(b));
-  const stopp = Math.max(1, rutor.length - plats);
+  const stopp = Math.max(1, koIndex(rutor, plats) + 1);
   b.rutor = rutor;
   b.vag = rutor.slice(1, stopp).map(([c, r]) => punktFor(b, st, c, r, rutor));
   if (stopp <= 1 && plats === 0) b.vag = [punktFor(b, st, ...st.plats, rutor)];
   b.koPlats = plats;
+}
+// var i vägen bilen nummer `plats` i kön stannar (index i rutor, -1 = ingen plats): två rutor mellan bilarna, eftersom en
+// bil är längre än en ruta, och aldrig på rutan rakt ovanför ett hus, där taket ritas (rapporten a1)
+const underTak = (c, r) => { const x = karta[r + 1]?.[c]; return !!x && (x.sp === 'blockerad' || x.sp === 'mal') && typAv(x.o) !== 'pump'; };
+function koIndex(rutor, plats) {
+  let i = rutor.length - 1;
+  for (let k = 0; k < plats; k++) {
+    i -= 2;
+    while (i > 0 && underTak(...rutor[i])) i--;
+    if (i <= 0) return -1;
+  }
+  return i;
+}
+// hur många bilar som får plats i kön till en station, räknat från infarten (högst tre)
+function koPlatser(st) {
+  const inf = infartO(); if (!inf) return 3;
+  const rutor = vagFran(bfs(karta, inf.c, inf.r, st.plats), st.plats);
+  if (!rutor) return 1;
+  let n = 1; while (n < 3 && koIndex(rutor, n) > 0) n++;
+  return n;
 }
 function punktFor(b, st, c, r) {
   if (st && st.o.k === 'lastbil' && c === st.plats[0] && r === st.plats[1]) return [cx(c) + 8, cy(r) - 8];
@@ -224,7 +245,7 @@ function behov(typ) {
 // den station av rätt slag som har kortast kö (högst två väntar per station)
 function ledigStation(slag) {
   let bast = null;
-  for (const st of stationer.values()) if (st.o.k === slag && st.ko.length < 3 && (!bast || st.ko.length < bast.ko.length)) bast = st;
+  for (const st of stationer.values()) if (st.o.k === slag && st.ko.length < (st.maxKo || 3) && (!bast || st.ko.length < bast.ko.length)) bast = st;
   return bast;
 }
 function nyBil(typ, fil, kund) {
