@@ -338,4 +338,5 @@ export default {
   "Food Truck Festival": "Pesta Trak Makanan",
   "Food trucks roll by on the way to the festival. Every meal pays double!": "Trak makanan lalu dalam perjalanan ke pesta. Setiap hidangan bayar dua kali ganda!",
   "Class lunch x4!": "Makan tengah hari kelas x4!",
+  "Short on coins? This gets you going.": "Syiling tak cukup? Ini buat anda bergerak.",
 };

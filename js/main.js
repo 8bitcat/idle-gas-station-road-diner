@@ -195,7 +195,7 @@ const api = {
     if (namn === 'fler') laddaFlerSpel();
   },
   sett(k) { if (!spel.sett.has(k)) { spel.sett.add(k); mat(`erbjudande_visat_${k}`); } },
-  brist(p, gor, id) { if (id) darra(id); ljud('fel'); ark.visa('brist', { pris: p, gor, fri: true }); },
+  brist(p, gor, id) { if (id) darra(id); ljud('fel'); ark.visa('brist', { pris: p, gor, fri: true }); muren(); },
   gemsFor: (brist) => gemsForMynt(brist, takt()),
   bristGems(d, gems) {
     if (S.gems < gems) { api.gemBrist(gems); return; }
@@ -360,11 +360,18 @@ const api = {
 };
 ark.koppla(api);
 
-// ---------- erbjudanden (G1: startpaketet en gång, från session 3 efter första stjärnan, i 72 timmar) ----------
+// ---------- erbjudanden (G1: startpaketet en gång i 72 timmar) ----------
+// rapporten p3: tiden börjar vid första muren (något kostar mer än spelaren har), inte vid starten. Erbjudandet
+// kommer direkt efter rutan «Mynten räcker inte», och sedan en gång per session så länge tiden går.
+function muren() {
+  if (S.erbj.roadtrip || S.kop.own.roadtrip || !S.guide.klar || guide.aktiv() || allaStjarnor() < 1) return;
+  S.erbj.roadtrip = Date.now(); st.spara(true); mat('roadtrip_muren');
+  ark.visa('erbjudande', { k: 'roadtrip', slut: S.erbj.roadtrip + 72 * 3600e3, fri: true, mur: true });   // köas efter bristrutan
+  api.sett('roadtrip');
+}
 function visaErbjudande() {
   if (ark.oppen() || guide.aktiv() || P) return;
-  if (S.kop.own.roadtrip || S.sessioner < 3 || allaStjarnor() < 1 || spel.sett.has('roadtrip')) return;
-  if (!S.erbj.roadtrip) { S.erbj.roadtrip = Date.now(); st.spara(true); }
+  if (S.kop.own.roadtrip || !S.erbj.roadtrip || spel.sett.has('roadtrip')) return;
   const slut = S.erbj.roadtrip + 72 * 3600e3;
   if (Date.now() > slut) return;
   ark.visa('erbjudande', { k: 'roadtrip', slut, fri: true });

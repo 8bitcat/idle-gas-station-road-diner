@@ -338,4 +338,5 @@ export default {
   "Food Truck Festival": "Ruokarekkafestivaali",
   "Food trucks roll by on the way to the festival. Every meal pays double!": "Ruokarekat ajavat ohi matkalla festivaalille. Jokainen ateria maksaa tuplasti!",
   "Class lunch x4!": "Luokan lounas x4!",
+  "Short on coins? This gets you going.": "Kolikot loppu? Tällä pääset vauhtiin.",
 };

@@ -338,4 +338,5 @@ export default {
   "Food Truck Festival": "Foodtruckfestival",
   "Food trucks roll by on the way to the festival. Every meal pays double!": "Foodtrucks rijden langs op weg naar het festival. Elke maaltijd betaalt dubbel!",
   "Class lunch x4!": "Klassenlunch x4!",
+  "Short on coins? This gets you going.": "Te weinig munten? Hiermee kom je op gang.",
 };

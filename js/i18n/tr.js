@@ -338,4 +338,5 @@ export default {
   "Food Truck Festival": "Yemek Kamyonu Festivali",
   "Food trucks roll by on the way to the festival. Every meal pays double!": "Yemek kamyonları festivale giderken uğruyor. Her yemek iki kat öder!",
   "Class lunch x4!": "Sınıf yemeği x4!",
+  "Short on coins? This gets you going.": "Jeton mu yetmedi? Bu seni harekete geçirir.",
 };

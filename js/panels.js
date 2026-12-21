@@ -680,6 +680,7 @@ function bortaRuta(x, y, w, d) {
 }
 function erbRuta(x, y, w, d) {
   const y0 = y, p = KOP[d.k];
+  if (d.mur) y += stycke(T(['Short on coins? This gets you going.', 'Räcker inte mynten? Det här får fart på dig.']), x, y, w, { color: F.rod3, align: 'c' }) + 4;
   const c = ik(d.k === 'roadtrip' ? 'boost' : d.k === 'dubbel' ? 'mynt' : 'gem');
   g.save(); g.translate(x + w / 2 - 12, y + 2); g.scale(2, 2); g.drawImage(c, 0, 0); g.restore();
   y += 30;
