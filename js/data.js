@@ -70,6 +70,16 @@ export const kioskChans = (n) => Math.min(0.85, 0.3 + 0.03 * n);
 export const dricksF = (n) => 1 + 0.05 * (n - 1);
 
 // grundpris i mynt (× mult × nivå)
+// dinerns meny (rapporten s6): kaffe och pannkakor från start, resten låses upp i dinerns ruta för mynt (× mult)
+// när dinern nått nivån. pris = vad gästen betalar (× dinerns prisF, mult, natt osv.)
+export const MENY = {
+  kaffe: { namn: ['Coffee', 'Kaffe'], pris: 4 },
+  pannkaka: { namn: ['Pancakes', 'Pannkakor'], pris: 9 },
+  burgare: { namn: ['Burger', 'Hamburgare'], pris: 15, niva: 4, kost: 1500 },
+  paj: { namn: ['Apple Pie', 'Äppelpaj'], pris: 22, niva: 8, kost: 9000 },
+  shake: { namn: ['Milkshake', 'Milkshake'], pris: 30, niva: 12, kost: 40000 },
+};
+export const MENYORDNING = ['kaffe', 'pannkaka', 'burgare', 'paj', 'shake'];
 export const PRIS = { tank: 7, diesel: 9, maltid: 9, kaffe: 4, godis: 3, laga: 30, ladd: 16, luft: 3, tvatt: 14, parkering: 20 };
 
 // ---------- fordonen ----------

@@ -5,7 +5,7 @@ import { S, M, mult, niva, antal, har, anstalld, takt, aktivaMal, dagsmal, gavaK
   stjarnorKvar, nastaMackOk } from './state.js';
 import { MACKAR, BYGG, BYGGORDNING, DEKOR, DEKORORDNING, PERSONAL, PERSONALORDNING, KOP, KOPORDNING, GAVOR, nivaPris,
   byggPris, tankTid, betalTid, lagaTid, laddTid, luftTid, tvattTid, prisF, MILSTOLPAR, borden, dricksF, BOOST_GEMS, BOOST_MIN,
-  SACK_GEMS, SACK_MIN, KARAVAN_GEMS, HANDELSE_GEMS, MAL_GEMS, STJARNOR_KRAV, MAXNIVA, ALBUM, ALBUM_GEMS, FORDON, KOLS, RADER } from './data.js';
+  SACK_GEMS, SACK_MIN, KARAVAN_GEMS, HANDELSE_GEMS, MAL_GEMS, STJARNOR_KRAV, MAXNIVA, ALBUM, ALBUM_GEMS, FORDON, KOLS, RADER, MENY, MENYORDNING } from './data.js';
 import { T, tal, tid, SPRAKLISTA, SPRAK, sprakNamn } from './sprak.js';
 import * as G from './sprites.js';
 import { g, U, F, fyll, rita, kakel, kort, skylt, knapp, matare, stycke, hojdFor, skriv, textW, yta, klipp, ytorNu,
@@ -214,10 +214,29 @@ function stationRuta(x, y, w, d) {
     prisKnapp('station:fler', x + w - 60, y + 3, 56, pris, () => api.placeraNy({ k }, pris));
     y += 30;
   }
+  if (k === 'diner') y += dinerMeny(x, y, w, n) + 4;
   if (d.obj) { knapp('station:flytta', x, y, w, 20, T(['Move it', 'Flytta den']), () => api.flytta(d.obj), { farg: 'tur', ikon: ik('pil') }); y += 26; }
   for (const p of PERSONALORDNING) {
     if (PERSONAL[p].bygg !== k || anstalld(p)) continue;
     y += personalRad(p, x, y, w) + 4;
+  }
+  return y - y0;
+}
+
+// dinerns meny (rapporten s6): varje rätt med vad den betalar, och de låsta med nivån eller priset
+function dinerMeny(x, y, w, n) {
+  const y0 = y;
+  y += rubrik(T(['On the menu', 'På menyn']), x, y, w);
+  for (const r of MENYORDNING) {
+    const m = MENY[r], finns = !m.kost || !!M().meny?.[r], betal = Math.round(m.pris * prisF(n) * mult());
+    rad(x, y, w, 24, finns ? F.kram1 : F.kram0);
+    rita(G.ikon(r, 12), x + 5, y + 6);
+    skriv(T(m.namn), x + 21, y + 3, { color: finns ? F.blak : F.blak2 });
+    skriv(T(['Pays {0}', 'Betalar {0}'], tal(betal)), x + 21, y + 13, { color: F.blak3 });
+    if (finns) bock(x + w - 16, y + 6);
+    else if (n < m.niva) skriv(T(['Diner level {0}', 'Dinern nivå {0}'], m.niva), x + w - 4, y + 9, { color: F.blak3, align: 'r' });
+    else prisKnapp(`meny:${r}`, x + w - 62, y + 2, 58, Math.round(m.kost * mult()), () => api.menyLas(r));
+    y += 28;
   }
   return y - y0;
 }

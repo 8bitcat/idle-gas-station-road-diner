@@ -3,7 +3,7 @@
 // rutor), ställer sig i kö om den är upptagen, och kör ut genom utfarten. Förarna går till kassan och dinern.
 import { S, M, mult, niva, har, antal, anstalld, intaktF, tjana, raknaUpp, handelseNu } from './state.js';
 import { FORDON, BILFARGER, MACKAR, PRIS, BYGG, DEKOR, RUTA, KOLS, RADER, tankTid, betalTid, lagaTid, laddTid, luftTid,
-  tvattTid, prisF, borden, kioskChans, dricksF, MAXNIVA, nivaPris } from './data.js';
+  tvattTid, prisF, borden, kioskChans, dricksF, MAXNIVA, nivaPris, MENY, MENYORDNING } from './data.js';
 import { T, kortTal } from './sprak.js';
 import * as G from './sprites.js';
 import { g, fyll, rita, markskugga, matare, yta, F, skriv, textW, kakel } from './ui.js';
@@ -467,7 +467,7 @@ function stegPerson(p, dt) {
         const i = bord.findIndex((x, k) => k < borden(niva('diner')) && !x);
         if (i < 0) { hem(p); return; }
         bord[i] = p; p.bord = i; p.lage = 'bestall'; p.t = 0; p.syns = false;
-        p.ratt = p.roll === 'chauffor' || rnd() < 0.55 ? 'pannkaka' : 'kaffe';
+        p.ratt = valjRatt(p);
         lyssnare('bestallning', p);
       }
     }
@@ -489,6 +489,14 @@ function hem(p) {
   p.malRuta = rutaAv(b.x, b.y);
   p.vag = [...gangVag(p, p.malRuta), [b.x - 6, b.y + 4]];
 }
+// vad gästen beställer (rapporten s6): kaffe ibland (aldrig chaufförerna), annars en av rätterna på menyn
+export const menyHar = (r) => !MENY[r].kost || !!M().meny?.[r];
+function valjRatt(p) {
+  const mat = MENYORDNING.filter((r) => r !== 'kaffe' && menyHar(r));
+  mat.push('pannkaka');   // pannkakorna är husets rätt: dubbelt så vanliga (dagsmålet räknar dem)
+  if (p.roll !== 'chauffor' && rnd() < 0.35) return 'kaffe';
+  return mat[(rnd() * mat.length) | 0] || 'pannkaka';
+}
 export function serveraBord(i, auto = false) {
   const p = bord[i];
   if (!p || p.lage !== 'bestall') return false;
@@ -503,7 +511,7 @@ function lamnaBord(p, nojd) {
   bord[p.bord] = null;
   const o = husO('diner');
   if (nojd && o) {
-    let sum = (p.ratt === 'pannkaka' ? PRIS.maltid : PRIS.kaffe) * prisF(niva('diner')) * mult() * intaktF() * pyntF() * (p.roll === 'chauffor' ? 2 : 1) * (natt() ? NATT_F : 1);
+    let sum = (MENY[p.ratt]?.pris || PRIS.maltid) * prisF(niva('diner')) * mult() * intaktF() * pyntF() * (p.roll === 'chauffor' ? 2 : 1) * (natt() ? NATT_F : 1);
     if (handelseNu()?.typ === 'lastbil' && p.roll === 'chauffor') sum *= 2;
     const n = tjana(sum), [fx0, fy0] = G.DINER.fonster[p.bord];
     lyssnare('maltid', { n, x: L.lx + o.c * RUTA + fx0, y: L.ly + o.r * RUTA - 18 + fy0 });

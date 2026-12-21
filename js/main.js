@@ -230,6 +230,12 @@ const api = {
     // rutan ligger över macken: firningen i världen väntar tills den stängs (rapporten a9); i rutan studsar nivån
     spel.fira.add(k); ark.firaNiva();
   },
+  menyLas(r) {   // en ny rätt på dinerns meny (rapporten s6)
+    const m = D.MENY[r];
+    if (!m?.kost || M().meny?.[r] || niva('diner') < m.niva || !betala(Math.round(m.kost * mult()))) return;
+    M().meny = { ...M().meny, [r]: true }; st.spara(true); ljud('bygg'); mat(`meny_${r}`);
+    meddela(T(['New on the menu: {0}! Guests pay more for it.', 'Nytt på menyn: {0}! Gästerna betalar mer för den.'], T(m.namn)), F.gul0);
+  },
   anstall(p) {
     if (!betala(Math.round(PERSONAL[p].pris * mult()))) return;
     M().personal[p] = true; st.spara(true); ljud('bygg'); mat(`anstall_${p}`);
@@ -636,6 +642,11 @@ function ruta(nu) {
   if (S.guide.klar && !S.tips?.uppgr && !P && D.BYGGORDNING.some((k) => har(k) && niva(k) < D.MAXNIVA && S.mynt >= nivaPris(k, niva(k), mult()))) {
     S.tips = { ...S.tips, uppgr: true }; st.spara(true);
     tipsa(T(['A green tag means you can upgrade. Tap the station to make it faster!', 'En grön lapp betyder att du kan uppgradera. Tryck på stationen för att göra den snabbare!']), F.gron0);
+  }
+  // första gången en ny rätt går att köpa till menyn: säg det en gång (rapporten s6)
+  if (S.guide.klar && !S.tips?.meny && !P && har('diner') && D.MENYORDNING.some((r) => D.MENY[r].kost && !M().meny?.[r] && niva('diner') >= D.MENY[r].niva && S.mynt >= D.MENY[r].kost * mult())) {
+    S.tips = { ...S.tips, meny: true }; st.spara(true);
+    tipsa(T(['A new dish can go on the diner menu! Tap the diner to add it.', 'En ny rätt kan komma på dinerns meny! Tryck på dinern för att lägga till den.']), F.gul0);
   }
   // uppgraderingar som väntar på att rutan stängs: studs, damm och stjärnor, och «Nivå N» över stationen
   if (spel.fira.size && !ark.oppen()) {
