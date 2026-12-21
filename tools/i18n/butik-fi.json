@@ -1,10 +1,40 @@
 {
- "store": {
-  "name": "Idle Gas Station: Road Diner",
-  "subtitle": "Huoltoasema- ja kuppilapeli",
-  "promo": "Sijoita pumput, autopesu ja neonkuppila minne vain. Autot, asuntoautot ja rekat löytävät perille, tankkaavat, syövät pannukakkuja ja maksavat. Rakenna paras taukopaikka!",
-  "description": "Rosie-täti on antanut sinulle Kaktuskulman avaimet. Se on pölyinen yhden pumpun huoltoasema aurinkoisen aavikkotien varrella. Autoja, moottoripyöriä, matkailuautoja ja rekkoja ajaa ohi koko päivän. Tee siitä lännen paras taukopaikka.\n\nSIJOITA KAIKKI ITSE\nTonttisi on ruudukko, ja sinä päätät, mihin kaikki tulee. Sijoita bensiinipumput, dieselpumput, latauspisteet, ilmapiste, autopesu, korjaamo, kauppa ja kuppila minne haluat, ja siirrä niitä milloin tahansa. Autot etsivät itse reittinsä sisäänajosta jokaiselle pisteelle, jonottavat ja ajavat ulos toiselta puolelta.\n\nBENSAA, DIESELIÄ JA SÄHKÖÄ\nAutot ja moottoripyörät tankkaavat bensaa, avolava-autot ja matkailuautot haluavat dieseliä, ja sähköautot kytkeytyvät latauspisteisiisi. Pehmeät renkaat pumpataan ilmapisteellä, pölyiset autot rullaavat autopesun läpi ja savuavat moottorit korjataan korjaamolla.\n\nNEONKUPPILA TIEN VARRELLA\nKuskit maksavat kassalla, ja nälkäiset suuntaavat kuppilaan pannukakuille ja kahville. Napauta tilauksia tarjoillaksesi tai palkkaa tarjoilija. Rekkakuskit pysäköivät rekkansa ja syövät kaikista eniten.\n\nPALKKAA VÄKEÄ, TIENAA POISSA OLLESSASI\nTankkaaja aloittaa jokaisen tankkauksen, pesijä ja mekaanikko hoitavat pisteensä, ja asemapäällikkö pitää kassat kilisemässä, kun olet poissa.\n\nNELJÄ ASEMAA TIEN VARRELLA\nTavoitteet antavat tähtiä, ja kymmenen tähteä avaa seuraavan aseman: Vuorensola, Rannikkotie ja Suurkaupunki, joista jokainen maksaa edellistä enemmän.\n\nPÄIVÄN LAHJAT JA VIIKONLOPPUTAPAHTUMAT\nLahja joka päivä anteeksiantavalla putkella, kolme päivän tavoitetta ja viikonlopputapahtuma tiellä: matkailuautokaravaani, museoautoralli tai rekkasaattue.\n\nPELAA KAVEREIDEN KANSSA\nVaihda kuusinumeroinen kaverikoodi ja seuraa toistenne asemia ja putkia. Ei tilejä, ei chattia.\n\nLämmintä, käsin tehtyä pikseligrafiikkaa ja lyhyitä pelihetkiä, jotka sopivat kahvitaukoon. Ei mainoksia, ei energia-ajastimia eikä seurantaa. Kaiken voi ansaita kolikoilla; ostokset vain lyhentävät matkaa.\n\n15 kieltä: englanti, ruotsi, saksa, ranska, espanja, italia, portugali, hollanti, tanska, norja, suomi, puola, turkki, indonesia ja malaiji.",
-  "keywords": "huoltoasema,tycoon,rekka,bensa,autopeli,yritys,pikseli,kahvila,autopesu,rakennus,simulaattori",
-  "whatsNew": "Asema on auki! Tervetuloa Kaktuskulmaan."
- }
+  "store": {
+    "name": "Idle Gas Station: Road Diner",
+    "subtitle": "Huoltoasema- ja kuppilapeli",
+    "promo": "Sijoita pumput, autopesu ja neonkuppila minne vain. Autot, asuntoautot ja rekat löytävät perille, tankkaavat, syövät pannukakkuja ja maksavat. Rakenna paras taukopaikka!",
+    "description": "Rosie-täti on antanut sinulle Kaktuskulman avaimet. Se on pölyinen yhden pumpun huoltoasema aurinkoisen aavikkotien varrella. Autoja, moottoripyöriä, matkailuautoja ja rekkoja ajaa ohi koko päivän. Tee siitä lännen paras taukopaikka.\n\nSIJOITA KAIKKI ITSE\nTonttisi on ruudukko, ja sinä päätät, mihin kaikki tulee. Sijoita bensiinipumput, dieselpumput, latauspisteet, ilmapiste, autopesu, korjaamo, kauppa ja kuppila minne haluat, ja siirrä niitä milloin tahansa. Autot etsivät itse reittinsä sisäänajosta jokaiselle pisteelle, jonottavat ja ajavat ulos toiselta puolelta.\n\nBENSAA, DIESELIÄ JA SÄHKÖÄ\nAutot ja moottoripyörät tankkaavat bensaa, avolava-autot ja matkailuautot haluavat dieseliä, ja sähköautot kytkeytyvät latauspisteisiisi. Pehmeät renkaat pumpataan ilmapisteellä, pölyiset autot rullaavat autopesun läpi ja savuavat moottorit korjataan korjaamolla.\n\nNEONKUPPILA TIEN VARRELLA\nKuskit maksavat kassalla, ja nälkäiset suuntaavat kuppilaan pannukakuille ja kahville. Napauta tilauksia tarjoillaksesi tai palkkaa tarjoilija. Rekkakuskit pysäköivät rekkansa ja syövät kaikista eniten.\n\nPALKKAA VÄKEÄ, TIENAA POISSA OLLESSASI\nTankkaaja aloittaa jokaisen tankkauksen, pesijä ja mekaanikko hoitavat pisteensä, ja asemapäällikkö pitää kassat kilisemässä, kun olet poissa.\n\nNELJÄ ASEMAA TIEN VARRELLA\nTavoitteet antavat tähtiä, ja kymmenen tähteä avaa seuraavan aseman: Vuorensola, Rannikkotie ja Suurkaupunki, joista jokainen maksaa edellistä enemmän.\n\nPÄIVÄN LAHJAT JA VIIKONLOPPUTAPAHTUMAT\nLahja joka päivä anteeksiantavalla putkella, kolme päivän tavoitetta ja viikonlopputapahtuma tiellä: matkailuautokaravaani, museoautoralli tai rekkasaattue.\n\nPELAA KAVEREIDEN KANSSA\nVaihda kuusinumeroinen kaverikoodi ja seuraa toistenne asemia ja putkia. Ei tilejä, ei chattia.\n\nLämmintä, käsin tehtyä pikseligrafiikkaa ja lyhyitä pelihetkiä, jotka sopivat kahvitaukoon. Ei mainoksia, ei energia-ajastimia eikä seurantaa. Kaiken voi ansaita kolikoilla; ostokset vain lyhentävät matkaa.\n\n15 kieltä: englanti, ruotsi, saksa, ranska, espanja, italia, portugali, hollanti, tanska, norja, suomi, puola, turkki, indonesia ja malaiji.",
+    "keywords": "huoltoasema,tycoon,rekka,bensa,autopeli,yritys,pikseli,kahvila,autopesu,rakennus,simulaattori",
+    "whatsNew": "Asema on auki! Tervetuloa Kaktuskulmaan."
+  },
+  "iap": {
+    "roadtrip": [
+      "Reissupaketti",
+      "50 jalokiveä, kultapumppu, 2 h tuplana"
+    ],
+    "dubbel": [
+      "Tuplakassa",
+      "Kaikki tulot tuplana, ikuisesti"
+    ],
+    "natt": [
+      "Yövuoro",
+      "Esimies tienaa 24 tuntia"
+    ],
+    "gems80": [
+      "Kourallinen jalokiviä",
+      "80 jalokiveä"
+    ],
+    "gems250": [
+      "Pussi jalokiviä",
+      "250 jalokiveä"
+    ],
+    "gems1300": [
+      "Arkku jalokiviä",
+      "1 300 jalokiveä"
+    ],
+    "allt": [
+      "Koko tie",
+      "Tuplakassa, yövuoro, 3 000 jalokiveä"
+    ]
+  }
 }

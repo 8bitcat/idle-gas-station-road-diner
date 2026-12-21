@@ -72,3 +72,18 @@ https://8bitcat.github.io/idle-gas-station-road-diner/
 ```
 2026 8bitcat
 ```
+
+**Notes**
+```
+1) No account or login. The game opens on a small desert gas station seen from above, with the first car at the pump. A short guide with Aunt Rosie points at the real buttons (the player does the action to continue; the rest of the screen is dimmed) and can be skipped; it can be started again under the gear button (top right) → "Show the guide again".
+
+2) How to play (portrait, one hand): cars, motorbikes, campers and trucks drive in from the road on their own, find a free station, fill up and pay at the shop till. Tap a pump to start a fill-up, tap the shop to take payment. "Build" (bottom left) lists petrol pumps, diesel pumps, EV chargers, an air station, a car wash, a garage, the shop, the diner, truck parking and decorations. A new item is placed on the grid with a ghost that is green where it fits; "Move things around" moves anything later. The cars find their own route to whatever the player places. "Staff" hires a pump attendant, a waitress, a manager (income while away), a washer and a mechanic. "Goals" gives stars, "Map" opens the next station with 10 stars, "Gift" is the daily gift.
+
+3) Purpose and audience: a cosy gas station tycoon game for all ages. No violence, no chat, no user generated content, no gambling, no random rewards bought with money and no ads.
+
+4) In-app purchases: the bag button at the top right. Road Trip Pack (non-consumable: 50 gems, a golden pump that fuels twice as fast and 2 hours of double income; always in the shop, and offered once from the third session after the first star, valid 72 hours). Double Till (non-consumable: all income doubled). Night Shift (non-consumable: the manager earns for 24 hours while away instead of 8). The Whole Road (non-consumable bundle: Double Till, Night Shift, 3,000 gems, neon signs and vintage cars as customers). Handful, Bag and Chest of Gems (consumables: 80, 250 and 1,300 gems, used to skip waiting for coins). "Restore purchases" is in the Shop and under the gear button.
+
+5) Friends (optional, gear button → "Friends"): no accounts. Each install gets a random six-digit code and a nickname made from built-in words; players cannot type names or messages. Adding a friend's code shows the friend's station, streak and vehicles filled today. Data is stored on the game's own server roaddiner.8bitcat.io.
+
+6) Notifications: after the first star the game explains first, then shows Apple's prompt. Local reminders (the till is full when the manager's hours are up, the daily gift, the weekend event on the road) at most twice a day, never between 21 and 08. If allowed, the push token, language and time zone are sent to roaddiner.8bitcat.io, which can send "your friend filled up 30 vehicles" and a reminder after 3, 7 and 14 days away. Turned off under the gear button.
+```

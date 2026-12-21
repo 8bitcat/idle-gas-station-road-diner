@@ -1,10 +1,40 @@
 {
- "store": {
-  "name": "Idle Gas Station: Road Diner",
-  "subtitle": "Bensinstasjon og diner-tycoon",
-  "promo": "Plasser pumper, en bilvask og en neondiner hvor du vil. Biler, bobiler og vogntog finner veien selv, fyller tanken, spiser pannekaker og betaler. Bygg den beste veikroa!",
-  "description": "Tante Rosie har gitt deg nøklene til Kaktushjørnet, en støvete bensinstasjon med én pumpe ved en solfylt ørkenvei. Biler, motorsykler, bobiler og vogntog kjører forbi hele dagen. Gjør den til den beste veikroa i vest.\n\nPLASSER ALT SELV\nTomta di er et rutenett, og du bestemmer hvor alt skal stå. Sett bensinpumper, dieselpumper, ladestasjoner, en luftstasjon, en bilvask, et verksted, butikken og dineren hvor du vil, og flytt dem når du vil. Bilene finner selv veien fra innkjørselen til hver stasjon, stiller seg i kø og kjører ut på den andre siden.\n\nBENSIN, DIESEL OG STRØM\nBiler og motorsykler fyller bensin, pickuper og bobiler vil ha diesel, og elbiler kobler seg til laderne dine. Myke dekk blir pumpet opp på luftstasjonen, støvete biler ruller gjennom bilvasken, og rykende motorer blir reparert på verkstedet.\n\nEN NEONDINER VED VEIEN\nSjåførene betaler i kassen, og de sultne går til dineren for pannekaker og kaffe. Trykk på bestillingene for å servere, eller ansett en servitør. Vogntogsjåførene parkerer de store bilene sine og spiser mest av alle.\n\nANSETT FOLK, TJEN MENS DU ER BORTE\nEn pumpepasser starter hver fylling, en vasker og en mekaniker driver stasjonene sine, og en stasjonssjef holder kassene i gang mens du er borte.\n\nFIRE STASJONER NEDOVER VEIEN\nMål gir stjerner, og ti stjerner åpner neste stasjon: Fjellpasset, Kystveien og Storbyen, som hver betaler mer enn den forrige.\n\nDAGLIGE GAVER OG HELGEHENDELSER\nEn gave hver dag med en tilgivende rekke, tre dagsmål og en helgehendelse på veien: en bobilkaravane, et veteranbilrally eller en vogntogkonvoi.\n\nSPILL MED VENNER\nBytt en sekssifret vennekode og følg hverandres stasjoner og rekker. Ingen kontoer, ingen chat.\n\nVarm, håndlaget pikselkunst og korte økter som passer til en kaffepause. Ingen reklame, ingen energitimere og ingen sporing. Alt kan tjenes med mynter; kjøp gjør bare veien kortere.\n\n15 språk: engelsk, svensk, tysk, fransk, spansk, italiensk, portugisisk, nederlandsk, dansk, norsk, finsk, polsk, tyrkisk, indonesisk og malayisk.",
-  "keywords": "bensinstasjon,tycoon,truckstopp,bensin,bilspill,manager,bedrift,pixel,kafé,bilvask,bygge,simulator",
-  "whatsNew": "Stasjonen er åpen! Velkommen til Kaktushjørnet."
- }
+  "store": {
+    "name": "Idle Gas Station: Road Diner",
+    "subtitle": "Bensinstasjon og diner-tycoon",
+    "promo": "Plasser pumper, en bilvask og en neondiner hvor du vil. Biler, bobiler og vogntog finner veien selv, fyller tanken, spiser pannekaker og betaler. Bygg den beste veikroa!",
+    "description": "Tante Rosie har gitt deg nøklene til Kaktushjørnet, en støvete bensinstasjon med én pumpe ved en solfylt ørkenvei. Biler, motorsykler, bobiler og vogntog kjører forbi hele dagen. Gjør den til den beste veikroa i vest.\n\nPLASSER ALT SELV\nTomta di er et rutenett, og du bestemmer hvor alt skal stå. Sett bensinpumper, dieselpumper, ladestasjoner, en luftstasjon, en bilvask, et verksted, butikken og dineren hvor du vil, og flytt dem når du vil. Bilene finner selv veien fra innkjørselen til hver stasjon, stiller seg i kø og kjører ut på den andre siden.\n\nBENSIN, DIESEL OG STRØM\nBiler og motorsykler fyller bensin, pickuper og bobiler vil ha diesel, og elbiler kobler seg til laderne dine. Myke dekk blir pumpet opp på luftstasjonen, støvete biler ruller gjennom bilvasken, og rykende motorer blir reparert på verkstedet.\n\nEN NEONDINER VED VEIEN\nSjåførene betaler i kassen, og de sultne går til dineren for pannekaker og kaffe. Trykk på bestillingene for å servere, eller ansett en servitør. Vogntogsjåførene parkerer de store bilene sine og spiser mest av alle.\n\nANSETT FOLK, TJEN MENS DU ER BORTE\nEn pumpepasser starter hver fylling, en vasker og en mekaniker driver stasjonene sine, og en stasjonssjef holder kassene i gang mens du er borte.\n\nFIRE STASJONER NEDOVER VEIEN\nMål gir stjerner, og ti stjerner åpner neste stasjon: Fjellpasset, Kystveien og Storbyen, som hver betaler mer enn den forrige.\n\nDAGLIGE GAVER OG HELGEHENDELSER\nEn gave hver dag med en tilgivende rekke, tre dagsmål og en helgehendelse på veien: en bobilkaravane, et veteranbilrally eller en vogntogkonvoi.\n\nSPILL MED VENNER\nBytt en sekssifret vennekode og følg hverandres stasjoner og rekker. Ingen kontoer, ingen chat.\n\nVarm, håndlaget pikselkunst og korte økter som passer til en kaffepause. Ingen reklame, ingen energitimere og ingen sporing. Alt kan tjenes med mynter; kjøp gjør bare veien kortere.\n\n15 språk: engelsk, svensk, tysk, fransk, spansk, italiensk, portugisisk, nederlandsk, dansk, norsk, finsk, polsk, tyrkisk, indonesisk og malayisk.",
+    "keywords": "bensinstasjon,tycoon,truckstopp,bensin,bilspill,manager,bedrift,pixel,kafé,bilvask,bygge,simulator",
+    "whatsNew": "Stasjonen er åpen! Velkommen til Kaktushjørnet."
+  },
+  "iap": {
+    "roadtrip": [
+      "Bilturpakken",
+      "50 edelsteiner, gullpumpe, 2 timer x2"
+    ],
+    "dubbel": [
+      "Dobbel kasse",
+      "All inntekt doblet, for alltid"
+    ],
+    "natt": [
+      "Nattskift",
+      "Bestyreren tjener i 24 timer"
+    ],
+    "gems80": [
+      "Håndfull edelsteiner",
+      "80 edelsteiner"
+    ],
+    "gems250": [
+      "Pose edelsteiner",
+      "250 edelsteiner"
+    ],
+    "gems1300": [
+      "Kiste edelsteiner",
+      "1 300 edelsteiner"
+    ],
+    "allt": [
+      "Hele veien",
+      "Dobbel kasse, nattskift, 3 000 edelsteiner"
+    ]
+  }
 }

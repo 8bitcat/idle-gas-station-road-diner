@@ -1,10 +1,40 @@
 {
- "store": {
-  "name": "Idle Gas Station: Road Diner",
-  "subtitle": "Simulator Pom Bensin & Diner",
-  "promo": "Pasang pompa, cuci mobil, dan diner neon di mana saja. Mobil, karavan, dan truk cari jalan sendiri, isi bensin, makan panekuk, dan bayar. Bangun tempat singgah terbaik!",
-  "description": "Bibi Rosie menyerahkan kunci Pojok Kaktus kepadamu, pom bensin berdebu dengan satu pompa di jalan gurun yang cerah. Mobil, motor, karavan, dan truk besar lewat sepanjang hari. Jadikan tempat ini persinggahan terbaik di barat.\n\nATUR SEMUANYA SENDIRI\nLahanmu berupa petak, dan kamu yang menentukan letak semuanya. Pasang pompa bensin, pompa solar, charger EV, pompa angin, cuci mobil, bengkel, toko, dan diner di mana saja, lalu pindahkan kapan pun. Mobil mencari rute sendiri dari pintu masuk ke setiap fasilitas, antre, lalu keluar di sisi lain.\n\nBENSIN, SOLAR, DAN LISTRIK\nMobil dan motor isi bensin, pikap dan karavan mau solar, dan mobil listrik mengisi daya di charger-mu. Ban kempes dipompa di pompa angin, mobil berdebu lewat cuci mobil, dan mesin berasap diperbaiki di bengkel.\n\nDINER NEON DI PINGGIR JALAN\nPengemudi bayar di kasir, dan yang lapar pergi ke diner untuk panekuk dan kopi. Ketuk pesanan untuk menyajikan, atau rekrut pelayan. Sopir truk memarkir truk besarnya dan makan paling banyak.\n\nREKRUT STAF, DAPAT KOIN SAAT PERGI\nPetugas pompa memulai setiap isi bensin, pencuci dan montir mengurus fasilitasnya, dan manajer pom menjaga kasir tetap berdering saat kamu pergi.\n\nEMPAT POM DI SEPANJANG JALAN\nTarget memberi bintang, dan sepuluh bintang membuka pom berikutnya: Celah Gunung, Jalan Pantai, dan Kota Besar, masing-masing bayar lebih banyak dari sebelumnya.\n\nHADIAH HARIAN DAN ACARA AKHIR PEKAN\nHadiah setiap hari dengan hari beruntun yang pemaaf, tiga target harian, dan acara akhir pekan di jalan: konvoi karavan, reli mobil klasik, atau konvoi truk.\n\nMAIN BERSAMA TEMAN\nTukar kode teman enam digit dan ikuti pom serta hari beruntun satu sama lain. Tanpa akun, tanpa chat.\n\nPixel art buatan tangan yang hangat dan sesi singkat yang pas untuk rehat kopi. Tanpa iklan, tanpa timer energi, dan tanpa pelacakan. Semuanya bisa didapat dengan koin; pembelian hanya mempersingkat perjalanan.\n\n15 bahasa: Inggris, Swedia, Jerman, Prancis, Spanyol, Italia, Portugis, Belanda, Denmark, Norwegia, Finlandia, Polandia, Turki, Indonesia, dan Melayu.",
-  "keywords": "pom bensin,tycoon,spbu,truk,mobil,bisnis,manajer,pixel,kafe,cuci mobil,bangun,restoran",
-  "whatsNew": "Pom bensin sudah buka! Selamat datang di Pojok Kaktus."
- }
+  "store": {
+    "name": "Idle Gas Station: Road Diner",
+    "subtitle": "Simulator Pom Bensin & Diner",
+    "promo": "Pasang pompa, cuci mobil, dan diner neon di mana saja. Mobil, karavan, dan truk cari jalan sendiri, isi bensin, makan panekuk, dan bayar. Bangun tempat singgah terbaik!",
+    "description": "Bibi Rosie menyerahkan kunci Pojok Kaktus kepadamu, pom bensin berdebu dengan satu pompa di jalan gurun yang cerah. Mobil, motor, karavan, dan truk besar lewat sepanjang hari. Jadikan tempat ini persinggahan terbaik di barat.\n\nATUR SEMUANYA SENDIRI\nLahanmu berupa petak, dan kamu yang menentukan letak semuanya. Pasang pompa bensin, pompa solar, charger EV, pompa angin, cuci mobil, bengkel, toko, dan diner di mana saja, lalu pindahkan kapan pun. Mobil mencari rute sendiri dari pintu masuk ke setiap fasilitas, antre, lalu keluar di sisi lain.\n\nBENSIN, SOLAR, DAN LISTRIK\nMobil dan motor isi bensin, pikap dan karavan mau solar, dan mobil listrik mengisi daya di charger-mu. Ban kempes dipompa di pompa angin, mobil berdebu lewat cuci mobil, dan mesin berasap diperbaiki di bengkel.\n\nDINER NEON DI PINGGIR JALAN\nPengemudi bayar di kasir, dan yang lapar pergi ke diner untuk panekuk dan kopi. Ketuk pesanan untuk menyajikan, atau rekrut pelayan. Sopir truk memarkir truk besarnya dan makan paling banyak.\n\nREKRUT STAF, DAPAT KOIN SAAT PERGI\nPetugas pompa memulai setiap isi bensin, pencuci dan montir mengurus fasilitasnya, dan manajer pom menjaga kasir tetap berdering saat kamu pergi.\n\nEMPAT POM DI SEPANJANG JALAN\nTarget memberi bintang, dan sepuluh bintang membuka pom berikutnya: Celah Gunung, Jalan Pantai, dan Kota Besar, masing-masing bayar lebih banyak dari sebelumnya.\n\nHADIAH HARIAN DAN ACARA AKHIR PEKAN\nHadiah setiap hari dengan hari beruntun yang pemaaf, tiga target harian, dan acara akhir pekan di jalan: konvoi karavan, reli mobil klasik, atau konvoi truk.\n\nMAIN BERSAMA TEMAN\nTukar kode teman enam digit dan ikuti pom serta hari beruntun satu sama lain. Tanpa akun, tanpa chat.\n\nPixel art buatan tangan yang hangat dan sesi singkat yang pas untuk rehat kopi. Tanpa iklan, tanpa timer energi, dan tanpa pelacakan. Semuanya bisa didapat dengan koin; pembelian hanya mempersingkat perjalanan.\n\n15 bahasa: Inggris, Swedia, Jerman, Prancis, Spanyol, Italia, Portugis, Belanda, Denmark, Norwegia, Finlandia, Polandia, Turki, Indonesia, dan Melayu.",
+    "keywords": "pom bensin,tycoon,spbu,truk,mobil,bisnis,manajer,pixel,kafe,cuci mobil,bangun,restoran",
+    "whatsNew": "Pom bensin sudah buka! Selamat datang di Pojok Kaktus."
+  },
+  "iap": {
+    "roadtrip": [
+      "Paket Perjalanan",
+      "50 permata, pompa emas, 2 jam dobel"
+    ],
+    "dubbel": [
+      "Kasir Dobel",
+      "Semua pendapatan dobel, selamanya"
+    ],
+    "natt": [
+      "Shift Malam",
+      "Manajer menghasilkan selama 24 jam"
+    ],
+    "gems80": [
+      "Segenggam Permata",
+      "80 permata"
+    ],
+    "gems250": [
+      "Sekantong Permata",
+      "250 permata"
+    ],
+    "gems1300": [
+      "Peti Permata",
+      "1.300 permata"
+    ],
+    "allt": [
+      "Seluruh Jalan",
+      "Kasir Dobel, Shift Malam, 3.000 permata"
+    ]
+  }
 }

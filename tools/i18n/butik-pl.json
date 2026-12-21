@@ -1,10 +1,40 @@
 {
- "store": {
-  "name": "Idle Gas Station: Road Diner",
-  "subtitle": "Symulator stacji paliw i baru",
-  "promo": "Stawiaj dystrybutory, myjnię i neonowy bar, gdzie chcesz. Auta, kampery i TIR-y same wjeżdżają, tankują, jedzą naleśniki i płacą. Zbuduj najlepszy postój!",
-  "description": "Ciocia Rosie dała ci klucze do Kaktusowego Zakątka, zakurzonej stacji z jednym dystrybutorem przy słonecznej pustynnej drodze. Auta, motocykle, kampery i TIR-y jeżdżą tędy cały dzień. Zrób z niej najlepszy przydrożny postój na Zachodzie.\n\nWSZYSTKO STAWIASZ SAM\nTwój plac to siatka, a ty decydujesz, co gdzie stoi. Stawiaj dystrybutory benzyny i diesla, ładowarki EV, kompresor, myjnię, warsztat, sklep i bar, gdzie chcesz, i przesuwaj je w każdej chwili. Auta same znajdują drogę od wjazdu do każdego stanowiska, ustawiają się w kolejce i wyjeżdżają z drugiej strony.\n\nBENZYNA, DIESEL I PRĄD\nAuta i motocykle tankują benzynę, pikapy i kampery chcą diesla, a auta elektryczne podłączają się do ładowarek. Miękkie opony są pompowane przy kompresorze, zakurzone auta przejeżdżają przez myjnię, a dymiące silniki są naprawiane w warsztacie.\n\nNEONOWY BAR PRZY DRODZE\nKierowcy płacą przy kasie, a głodni idą do baru na naleśniki i kawę. Stukaj zamówienia, aby je podać, albo zatrudnij kelnerkę. Kierowcy TIR-ów parkują swoje ciężarówki i jedzą najwięcej.\n\nZATRUDNIJ EKIPĘ, ZARABIAJ, GDY CIĘ NIE MA\nObsługa pomp zaczyna każde tankowanie, pracownik myjni i mechanik prowadzą swoje stanowiska, a kierownik stacji pilnuje kasy, gdy cię nie ma.\n\nCZTERY STACJE WZDŁUŻ DROGI\nCele dają gwiazdki, a dziesięć gwiazdek otwiera kolejną stację: Górską Przełęcz, Nadmorską Drogę i Wielkie Miasto, a każda płaci więcej niż poprzednia.\n\nCODZIENNE PREZENTY I WEEKENDOWE WYDARZENIA\nPrezent każdego dnia z wyrozumiałą serią, trzy cele dnia i weekendowe wydarzenie na drodze: karawana kamperów, rajd zabytkowych aut albo konwój TIR-ów.\n\nGRAJ ZE ZNAJOMYMI\nWymieńcie się sześciocyfrowym kodem znajomego i śledźcie swoje stacje i serie. Bez kont, bez czatu.\n\nCiepła, ręcznie robiona grafika pixel art i krótkie sesje na przerwę na kawę. Bez reklam, bez liczników energii i bez śledzenia. Wszystko można zdobyć za monety; zakupy tylko skracają drogę.\n\n15 języków: angielski, szwedzki, niemiecki, francuski, hiszpański, włoski, portugalski, niderlandzki, duński, norweski, fiński, polski, turecki, indonezyjski i malajski.",
-  "keywords": "stacja paliw,tycoon,benzyna,myjnia,TIR,samochody,biznes,menedżer,pixel,kawiarnia,budowanie,bar",
-  "whatsNew": "Stacja jest otwarta! Witaj w Kaktusowym Zakątku."
- }
+  "store": {
+    "name": "Idle Gas Station: Road Diner",
+    "subtitle": "Symulator stacji paliw i baru",
+    "promo": "Stawiaj dystrybutory, myjnię i neonowy bar, gdzie chcesz. Auta, kampery i TIR-y same wjeżdżają, tankują, jedzą naleśniki i płacą. Zbuduj najlepszy postój!",
+    "description": "Ciocia Rosie dała ci klucze do Kaktusowego Zakątka, zakurzonej stacji z jednym dystrybutorem przy słonecznej pustynnej drodze. Auta, motocykle, kampery i TIR-y jeżdżą tędy cały dzień. Zrób z niej najlepszy przydrożny postój na Zachodzie.\n\nWSZYSTKO STAWIASZ SAM\nTwój plac to siatka, a ty decydujesz, co gdzie stoi. Stawiaj dystrybutory benzyny i diesla, ładowarki EV, kompresor, myjnię, warsztat, sklep i bar, gdzie chcesz, i przesuwaj je w każdej chwili. Auta same znajdują drogę od wjazdu do każdego stanowiska, ustawiają się w kolejce i wyjeżdżają z drugiej strony.\n\nBENZYNA, DIESEL I PRĄD\nAuta i motocykle tankują benzynę, pikapy i kampery chcą diesla, a auta elektryczne podłączają się do ładowarek. Miękkie opony są pompowane przy kompresorze, zakurzone auta przejeżdżają przez myjnię, a dymiące silniki są naprawiane w warsztacie.\n\nNEONOWY BAR PRZY DRODZE\nKierowcy płacą przy kasie, a głodni idą do baru na naleśniki i kawę. Stukaj zamówienia, aby je podać, albo zatrudnij kelnerkę. Kierowcy TIR-ów parkują swoje ciężarówki i jedzą najwięcej.\n\nZATRUDNIJ EKIPĘ, ZARABIAJ, GDY CIĘ NIE MA\nObsługa pomp zaczyna każde tankowanie, pracownik myjni i mechanik prowadzą swoje stanowiska, a kierownik stacji pilnuje kasy, gdy cię nie ma.\n\nCZTERY STACJE WZDŁUŻ DROGI\nCele dają gwiazdki, a dziesięć gwiazdek otwiera kolejną stację: Górską Przełęcz, Nadmorską Drogę i Wielkie Miasto, a każda płaci więcej niż poprzednia.\n\nCODZIENNE PREZENTY I WEEKENDOWE WYDARZENIA\nPrezent każdego dnia z wyrozumiałą serią, trzy cele dnia i weekendowe wydarzenie na drodze: karawana kamperów, rajd zabytkowych aut albo konwój TIR-ów.\n\nGRAJ ZE ZNAJOMYMI\nWymieńcie się sześciocyfrowym kodem znajomego i śledźcie swoje stacje i serie. Bez kont, bez czatu.\n\nCiepła, ręcznie robiona grafika pixel art i krótkie sesje na przerwę na kawę. Bez reklam, bez liczników energii i bez śledzenia. Wszystko można zdobyć za monety; zakupy tylko skracają drogę.\n\n15 języków: angielski, szwedzki, niemiecki, francuski, hiszpański, włoski, portugalski, niderlandzki, duński, norweski, fiński, polski, turecki, indonezyjski i malajski.",
+    "keywords": "stacja paliw,tycoon,benzyna,myjnia,TIR,samochody,biznes,menedżer,pixel,kawiarnia,budowanie,bar",
+    "whatsNew": "Stacja jest otwarta! Witaj w Kaktusowym Zakątku."
+  },
+  "iap": {
+    "roadtrip": [
+      "Pakiet na trasę",
+      "50 klejnotów, złoty dystrybutor, 2 h x2"
+    ],
+    "dubbel": [
+      "Podwójna kasa",
+      "Cały zarobek podwojony, na zawsze"
+    ],
+    "natt": [
+      "Nocna zmiana",
+      "Kierownik zarabia przez 24 godziny"
+    ],
+    "gems80": [
+      "Garść klejnotów",
+      "80 klejnotów"
+    ],
+    "gems250": [
+      "Worek klejnotów",
+      "250 klejnotów"
+    ],
+    "gems1300": [
+      "Skrzynia klejnotów",
+      "1 300 klejnotów"
+    ],
+    "allt": [
+      "Cała droga",
+      "Podwójna kasa, nocna zmiana, 3 000 klejnotów"
+    ]
+  }
 }
