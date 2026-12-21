@@ -576,6 +576,11 @@ function ruta(nu) {
     const o = { ...P.obj, c: P.c, r: P.r };
     if (o.k === 'infart' || o.k === 'utfart') rita(G.infart(o.k === 'utfart'), kam.x + L.lx + o.c * RUTA, kam.y + L.ly + o.r * RUTA + 2);
     else mack.ritaObjekt(o, kam.x, kam.y, t, (y, f) => f(), true);
+    // en blinkande kant runt rutorna, grön där det går att ställa och röd där det inte går (rapporten a3)
+    const [fw, fh] = mack.fot(o), gx = kam.x + L.lx + o.c * RUTA, gy = kam.y + L.ly + o.r * RUTA, gw = fw * RUTA, gh = fh * RUTA;
+    const kant = P.ok ? (Math.floor(t * 3) % 2 ? F.gron0 : F.gron1) : (Math.floor(t * 4) % 2 ? F.rod0 : F.rod1);
+    for (const [x, y, w, h] of [[gx - 1, gy - 1, gw + 2, 2], [gx - 1, gy + gh - 1, gw + 2, 2], [gx - 1, gy - 1, 2, gh + 2], [gx + gw - 1, gy - 1, 2, gh + 2]]) fyll(x, y, w, h, kant);
+    for (const [x, y] of [[gx - 2, gy - 2], [gx + gw - 1, gy - 2], [gx - 2, gy + gh - 1], [gx + gw - 1, gy + gh - 1]]) fyll(x, y, 3, 3, F.kontur);
   }
   if (!bygg) ritaBrickor();
   ritaNasta();

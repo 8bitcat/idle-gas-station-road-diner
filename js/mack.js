@@ -612,7 +612,7 @@ function ritaRutnat(ox, oy, lage) {
   g.globalAlpha = 1;
   if (lage.ghost) {
     const { obj, c, r, ok } = lage.ghost, [w, h] = fot(obj);
-    g.globalAlpha = 0.35; fyll(ox + L.lx + c * RUTA, oy + L.ly + r * RUTA, w * RUTA, h * RUTA, ok ? F.gron1 : F.rod1); g.globalAlpha = 1;
+    g.globalAlpha = 0.5; fyll(ox + L.lx + c * RUTA, oy + L.ly + r * RUTA, w * RUTA, h * RUTA, ok ? F.gron1 : F.rod1); g.globalAlpha = 1;
   }
 }
 export function ritaObjekt(obj, ox, oy, t, add, spoke = false) {
