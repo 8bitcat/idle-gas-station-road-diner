@@ -464,8 +464,16 @@
   "sv": "Spara ihop {0} mynt till en pumpskötare."
  },
  {
+  "en": "A guest has ordered! Tap the bubble to serve the food.",
+  "sv": "En gäst har beställt! Tryck på bubblan för att servera maten."
+ },
+ {
   "en": "Skip guide",
   "sv": "Hoppa över"
+ },
+ {
+  "en": "Got it",
+  "sv": "Okej"
  },
  {
   "en": "Lv {0}",

@@ -287,4 +287,6 @@ export default {
   "A customer drove on! The pump attendant fills up cars faster, or build one more pump.": "Bir müşteri gitti! Pompacı arabaları daha hızlı doldurur, ya da bir pompa daha inşa et.",
   "A customer drove on! More pumps bring more customers.": "Bir müşteri gitti! Daha çok pompa daha çok müşteri getirir.",
   "The number by a pump is how many cars are waiting in line for it.": "Pompanın yanındaki sayı, kaç arabanın sırada beklediğini gösterir.",
+  "A guest has ordered! Tap the bubble to serve the food.": "Bir misafir sipariş verdi! Yemeği servis etmek için balona dokun.",
+  "Got it": "Anladım",
 };

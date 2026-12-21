@@ -287,4 +287,6 @@ export default {
   "A customer drove on! The pump attendant fills up cars faster, or build one more pump.": "Asiakas ajoi ohi! Pumppari tankkaa autot nopeammin, tai rakenna yksi pumppu lisää.",
   "A customer drove on! More pumps bring more customers.": "Asiakas ajoi ohi! Lisää pumppuja tuo lisää asiakkaita.",
   "The number by a pump is how many cars are waiting in line for it.": "Pumpun vieressä oleva luku kertoo, montako autoa jonottaa siihen.",
+  "A guest has ordered! Tap the bubble to serve the food.": "Asiakas tilasi! Napauta kuplaa tarjoillaksesi ruoan.",
+  "Got it": "Selvä",
 };

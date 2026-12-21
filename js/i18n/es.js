@@ -287,4 +287,6 @@ export default {
   "A customer drove on! The pump attendant fills up cars faster, or build one more pump.": "¡Un cliente se fue! La empleada del surtidor llena los coches más rápido, o construye otro surtidor.",
   "A customer drove on! More pumps bring more customers.": "¡Un cliente se fue! Más surtidores traen más clientes.",
   "The number by a pump is how many cars are waiting in line for it.": "El número junto a un surtidor indica cuántos coches esperan en la cola.",
+  "A guest has ordered! Tap the bubble to serve the food.": "¡Un cliente ha pedido! Toca la burbuja para servir la comida.",
+  "Got it": "Entendido",
 };

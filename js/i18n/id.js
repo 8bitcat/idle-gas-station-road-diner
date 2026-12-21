@@ -287,4 +287,6 @@ export default {
   "A customer drove on! The pump attendant fills up cars faster, or build one more pump.": "Seorang pelanggan pergi! Petugas pom mengisi mobil lebih cepat, atau bangun satu pompa lagi.",
   "A customer drove on! More pumps bring more customers.": "Seorang pelanggan pergi! Lebih banyak pompa, lebih banyak pelanggan.",
   "The number by a pump is how many cars are waiting in line for it.": "Angka di dekat pompa adalah jumlah mobil yang antre.",
+  "A guest has ordered! Tap the bubble to serve the food.": "Tamu sudah memesan! Ketuk gelembungnya untuk menyajikan makanan.",
+  "Got it": "Mengerti",
 };

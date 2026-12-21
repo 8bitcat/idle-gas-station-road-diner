@@ -27,15 +27,23 @@ const STEG = [
     oppna: ['You have enough coins for a pump attendant! Open Staff.', 'Nu räcker mynten till en pumpskötare! Öppna Personal.'],
     venta: ['Save up {0} coins to hire a pump attendant.', 'Spara ihop {0} mynt till en pumpskötare.'] },
 ];
+// engångspekare efter guiden: visas en gång när knappen finns på skärmen och inget annat är öppet (rapporten m6)
+const ENGANG = [
+  { id: 'servera', mal: 'bord:*', text: ['A guest has ordered! Tap the bubble to serve the food.', 'En gäst har beställt! Tryck på bubblan för att servera maten.'] },
+];
+let engangHoppa = () => false;
 let redo = () => true, vidSteg = () => {}, oppen = () => null, hoppaOm = () => false, ventaArg = () => [];
 export function koppla(o) {
+  engangHoppa = o.engangHoppa || engangHoppa;
   redo = o.redo || redo; vidSteg = o.vidSteg || vidSteg; oppen = o.oppen || oppen; hoppaOm = o.hoppaOm || hoppaOm; ventaArg = o.ventaArg || ventaArg;
 }
 export const aktiv = () => !S.guide.klar;
 export const steg = () => (aktiv() ? STEG[S.guide.steg | 0]?.id || null : null);
 // låser guiden spelet just nu? (fria steg som väntar gör det inte)
 let laser = false;
-export const blockerar = () => aktiv() && laser;
+export const blockerar = () => laser;
+let engangNu = null;
+function engangKlar(e) { S.tips = { ...S.tips, [e.id]: true }; spara(true); engangNu = null; }
 export function starta() { S.guide = { klar: false, steg: 0 }; spara(true); vidSteg(STEG[0].id); }
 export function hoppa() { S.guide = { klar: true, steg: STEG.length }; spara(true); vidSteg(null, true); }
 function nasta() {
@@ -48,12 +56,13 @@ const traff = (mal, id) => (mal.endsWith('*') ? id.startsWith(mal.slice(0, -1)) 
 const malFor = (s) => (typeof s.mal === 'function' ? s.mal(oppen()) : s.mal);
 // ett tryck i spelet: rätt knapp tar guiden vidare
 export function tryck(id) {
+  if (engangNu && traff(engangNu.mal, id)) { engangKlar(engangNu); return; }
   const s = STEG[S.guide.steg | 0];
   if (aktiv() && s && traff(s.klar || malFor(s), id)) nasta();
 }
 
 // Rosies pratbubbla: överst under menyraden, eller under knappen om den ligger överst
-function bubbla(text, r, t, liten = false) {
+function bubbla(text, r, t, liten = false, knappText = T(['Skip guide', 'Hoppa över']), knappGor = hoppa) {
   const bw = Math.min(U.bw - 12, 220), bx = Math.round((U.W - bw) / 2), th = hojdFor(text, bw - 36);
   const knappH = liten ? 22 : 26, bh = Math.max(liten ? 36 : 44, th + 14 + knappH);
   const topp = U.uppe + 36;
@@ -63,14 +72,14 @@ function bubbla(text, r, t, liten = false) {
   kakel(bx + 6, by + 10, 18, 22, 2, F.kram2);
   g.drawImage(G.figur('majken', 0, 'n', 0), bx + 10, by + 13);
   stycke(text, bx + 30, by + 10, bw - 36, { color: F.blak });
-  knapp('guide:hoppa', bx + bw - 78, by + bh - knappH - 4, 72, knappH, T(['Skip guide', 'Hoppa över']), hoppa, { farg: 'krom', ljud: 'close', marg: 2 });
+  knapp('guide:hoppa', bx + bw - 78, by + bh - knappH - 4, 72, knappH, knappText, knappGor, { farg: 'krom', ljud: 'close', marg: 2 });
   void t;
 }
 
 // ritas sist i varje bildruta, efter alla andra tryckytor
 export function rita(t) {
   laser = false;
-  if (!aktiv()) return;
+  if (!aktiv()) { ritaEngang(t); return; }
   let s = STEG[S.guide.steg | 0];
   if (s && hoppaOm(s.id)) { nasta(); s = STEG[S.guide.steg | 0]; if (!aktiv()) return; }
   if (!s) return;
@@ -81,7 +90,29 @@ export function rita(t) {
     return;
   }
   laser = true;
-  // nedtonat runt den utpekade knappen
+  ton(r, t);
+  const text = !klar ? T(s.venta || s.text) : s.oppna && mal !== (s.klar || mal) ? T(s.oppna) : T(s.text);
+  bubbla(text, r, t);
+  // bara den utpekade knappen och «Hoppa över» går att trycka på
+  baraDessa(r ? [mal, 'guide:hoppa'] : ['guide:hoppa'], null);
+}
+function ritaEngang(t) {
+  engangNu = null;
+  if (oppen()) return;
+  for (const e of ENGANG) {
+    if (S.tips?.[e.id]) continue;
+    if (engangHoppa(e.id)) { engangKlar(e); continue; }
+    const r = ritadYta(e.mal);
+    if (!r) continue;
+    engangNu = e; laser = true;
+    ton(r, t);
+    bubbla(T(e.text), r, t, false, T(['Got it', 'Okej']), () => engangKlar(e));
+    baraDessa([r.id || e.mal, 'guide:hoppa'], null);
+    return;
+  }
+}
+// nedtonat runt den utpekade knappen, en blinkande ram och en pil
+function ton(r, t) {
   g.globalAlpha = 0.55;
   if (r) {
     const m = 3, x0 = r.x - m, y0 = r.y - m, x1 = r.x + r.w + m, y1 = r.y + r.h + m;
@@ -99,9 +130,5 @@ export function rita(t) {
     fyll(px - 3, py - 1, 7, 1, F.kontur); fyll(px - 2, py, 5, 1, F.kontur); fyll(px - 1, py + 1, 3, 1, F.kontur);
     fyll(px - 2, py - 1, 5, 1, F.gul0); fyll(px - 1, py, 3, 1, F.gul0); fyll(px, py + 1, 1, 1, F.gul0);
   }
-  const text = !klar ? T(s.venta || s.text) : s.oppna && mal !== (s.klar || mal) ? T(s.oppna) : T(s.text);
-  bubbla(text, r, t);
-  // bara den utpekade knappen och «Hoppa över» går att trycka på
-  baraDessa(r ? [mal, 'guide:hoppa'] : ['guide:hoppa'], null);
 }
 export const STEGLISTA = STEG.map((s) => s.id);

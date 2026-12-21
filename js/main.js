@@ -351,6 +351,8 @@ guide.koppla({
     return !ark.oppen() || id === 'bygg';
   },
   oppen: () => ark.oppen(),
+  // engångspekaren vid dinern behövs inte med servitris, eller för den som redan har serverat
+  engangHoppa: (id) => id === 'servera' && (anstalld('servitris') || S.mackar.some((m) => (m.rakn?.mat || 0) >= 3)),
   hoppaOm(id) {
     if (id === 'hamta') return allaStjarnor() >= 1;
     if (id === 'pumpis') return anstalld('pumpis') || !har('bensin');

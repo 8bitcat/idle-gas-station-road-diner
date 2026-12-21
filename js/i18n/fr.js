@@ -287,4 +287,6 @@ export default {
   "A customer drove on! The pump attendant fills up cars faster, or build one more pump.": "Un client est reparti ! La pompiste fait le plein plus vite, ou construis une pompe de plus.",
   "A customer drove on! More pumps bring more customers.": "Un client est reparti ! Plus de pompes, plus de clients.",
   "The number by a pump is how many cars are waiting in line for it.": "Le chiffre près d'une pompe indique combien de voitures attendent.",
+  "A guest has ordered! Tap the bubble to serve the food.": "Un client a commandé ! Touche la bulle pour servir le repas.",
+  "Got it": "Compris",
 };

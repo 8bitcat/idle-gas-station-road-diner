@@ -287,4 +287,6 @@ export default {
   "A customer drove on! The pump attendant fills up cars faster, or build one more pump.": "En kunde kørte videre! Tankpasseren tanker bilerne hurtigere, eller byg en standere til.",
   "A customer drove on! More pumps bring more customers.": "En kunde kørte videre! Flere standere giver flere kunder.",
   "The number by a pump is how many cars are waiting in line for it.": "Tallet ved en standere er, hvor mange biler der står i kø til den.",
+  "A guest has ordered! Tap the bubble to serve the food.": "En gæst har bestilt! Tryk på boblen for at servere maden.",
+  "Got it": "Forstået",
 };
