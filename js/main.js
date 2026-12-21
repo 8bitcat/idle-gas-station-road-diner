@@ -22,7 +22,7 @@ import { happyMoment } from './rate.js';
 import { delaInbjudan } from './share.js';
 import { vanner as kompisar } from './vanner.js';
 import * as uppd from './appupdate.js';
-import { T, tal, tid, bytSprak } from './sprak.js';
+import { T, tal, tid, bytSprak, kortTal } from './sprak.js';
 import { known } from './font.js';
 
 uppd.startaAppuppdatering();      // inom 15 s, annars rullar Capgo tillbaka till förra versionen
@@ -98,6 +98,7 @@ function placera() {
     if (!betala(P.pris)) { api.brist(P.pris, placera, 'placera:ok'); return; }
     const o = { ...P.obj, c: P.c, r: P.r };
     M().objekt.push(o);
+    raknaUpp('bygg');
     if (BYGG[o.k] && !niva(o.k)) M().niva[o.k] = 1;
     mat(`bygg_${o.k === 'dekor' ? 'dekor' : o.k}`);
     if (o.k !== 'dekor' && antal(o.k) === 1) happyMoment('bygg', st.forstaDag());
@@ -116,7 +117,7 @@ function objektVid(c, r) {
   }
   return null;
 }
-const varldsYta = () => ({ y0: U.uppe + HUD_H, y1: U.H - U.nere - BAR_H });
+const varldsYta = () => ({ y0: U.uppe + HUD_H, y1: U.H - U.nere - BAR_H - (visaNasta() ? NASTA_H : 0) });
 function satGhost(p) {
   const [w, h] = mack.fot(P.obj), wx = p.x - kam.x, wy = p.y - kam.y - 14;
   let c = Math.round((wx - L.lx) / RUTA - w / 2), r = Math.round((wy - L.ly) / RUTA - h / 2);
@@ -137,7 +138,7 @@ ui.lyssna({
     sistX = p.x; sistY = p.y;
     const { y0, y1 } = varldsYta(), iVarlden = p.y >= y0 && p.y < y1;
     if (ark.oppen()) { if (fas === 'drag') ark.rulla(dy); return; }
-    if (guide.aktiv() && guide.steg() !== 'placera') return;
+    if (guide.blockerar() && guide.steg() !== 'placera') return;
     if (P) { if (iVarlden && (fas === 'ner' || fas === 'drag')) satGhost(p); return; }
     if (flyttlage && fas === 'upp' && !finger.drar && iVarlden) {
       const [c, r] = mack.rutaVid(p.x - kam.x, p.y - kam.y);
@@ -246,9 +247,10 @@ const api = {
     st.spara(true); ljud('gava'); mat('gava');
     ark.visa('beloning', { titel: T(['Day {0}', 'Dag {0}'], r.idx + 1), ikon: gv.typ === 'gems' ? 'gem' : gv.typ === 'boost' ? 'boost' : 'mynt', text });
   },
-  vred(k) {
-    const i = VRED.findIndex((v) => Math.abs(v - S.ljud[k]) < 0.05);
-    S.ljud[k] = VRED[(i + 1) % VRED.length]; st.spara(true);
+  erbjudande: () => (roadtripAktiv() ? { k: 'roadtrip', slut: S.erbj.roadtrip + 72 * 3600e3 } : null),
+  vred(k, d = 1) {
+    const i = Math.max(0, VRED.findIndex((v) => Math.abs(v - S.ljud[k]) < 0.05));
+    S.ljud[k] = VRED[Math.max(0, Math.min(VRED.length - 1, i + d))]; st.spara(true);
     if (k === 'musik') { musikVolym(); if (S.ljud.musik > 0) spelaMusik(kvall() ? 'kvall' : 'dag'); }
   },
   notisPa: () => notiser.notisOn(),
@@ -324,15 +326,27 @@ async function laddaFlerSpel() {
 }
 
 // ---------- guiden ----------
+const SMA_KORT = ['beloning', 'borta', 'erbjudande', 'notis', 'brist', 'kod'];
 guide.koppla({
   redo(id) {
     if (id === 'tanka') return [...mack.varld.stationer.values()].some((s) => s.o.k === 'bensin' && s.ko[0]?.lage === 'vantar');
     if (id === 'kassa') return mack.varld.kassaKo().length > 0;
     if (id === 'pump') return ark.oppen() === 'bygg';
     if (id === 'placera') return !!P;
+    if (SMA_KORT.includes(ark.oppen())) return false;
+    if (id === 'hamta') return st.aktivaMal().some((a) => a.klar) && (!ark.oppen() || ark.oppen() === 'mal');
+    if (id === 'pumpis') return S.mynt >= Math.round(PERSONAL.pumpis.pris * mult()) && (!ark.oppen() || ark.oppen() === 'personal');
     return !ark.oppen() || id === 'bygg';
   },
+  oppen: () => ark.oppen(),
+  hoppaOm(id) {
+    if (id === 'hamta') return allaStjarnor() >= 1;
+    if (id === 'pumpis') return anstalld('pumpis') || !har('bensin');
+    return false;
+  },
+  ventaArg: (id) => (id === 'pumpis' ? [tal(Math.round(PERSONAL.pumpis.pris * mult()))] : []),
   vidSteg(id, hoppad) {
+    if (id) mat(`guide_${id}`);
     if (id === 'tanka') { mack.kundNu('bil'); return; }
     if (id === 'bygg') { const behov = byggPris('bensin', antal('bensin'), mult()) + 10; if (S.mynt < behov) { S.mynt = behov; st.spara(true); ljud('mynt'); } return; }
     if (id === null) { mat(hoppad ? 'intro_hoppad' : 'intro_klar'); if (!hoppad) meddela(T(['Good luck out on the road!', 'Lycka till ute på vägen!']), F.gul0); }
@@ -340,7 +354,7 @@ guide.koppla({
 });
 
 // ---------- skärmen ----------
-const HUD_H = 24, BAR_H = 44;
+const HUD_H = 32, BAR_H = 44;
 const BAR = [
   { id: 'bygg', ikon: 'plus', namn: ['Build', 'Bygg'], gor: () => ark.visa('bygg'), lampa: () => kanBygga() },
   { id: 'personal', ikon: 'personal', namn: ['Staff', 'Folk'], gor: () => ark.visa('personal'), lampa: () => kanAnstalla() },
@@ -365,30 +379,64 @@ function kanter() {
   const v = [f(1), f(L.H - 1)]; kantFarg.set(k, v); return v;
 }
 
+// en emaljknapp med ikon och text under (instrumentbrädan, minst 44 punkter)
+function hudKnapp(id, x, y, w, h, ikn, s, farg, gor) {
+  const nere = finger.ner && finger.yta?.id === id, ty = ui.emalj(x, y, w, h, farg, nere);
+  const tf = farg === 'tur' ? F.vit : F.blak;
+  rita(G.ikon(ikn, 12), x + (w >> 1) - 6, ty + 3);
+  const sw = textW(s);
+  skriv(sw > w - 3 ? s.slice(0, Math.max(3, Math.floor(s.length * (w - 5) / sw))) : s, x + w / 2, ty + 15, { align: 'c', color: tf });
+  yta(id, x, y, w, h, gor, { marg: 2 });
+}
 function ritaHud() {
-  const y = U.uppe, x0 = U.bx + 3;
+  const y = U.uppe, x0 = U.bx + 3, py = y + 8;
   fyll(0, 0, U.W, y + HUD_H, F.natt3);
   fyll(0, y + HUD_H - 2, U.W, 1, F.natt1); fyll(0, y + HUD_H - 1, U.W, 1, F.kontur);
   // mynten räknar upp mjukt
   spel.visMynt += (S.mynt - spel.visMynt) * 0.2; if (Math.abs(S.mynt - spel.visMynt) < 1) spel.visMynt = S.mynt;
   const piller = (px, w, ikn, s, id, gor) => {
-    kakel(px, y + 4, w, 16, 3, F.kontur); kakel(px + 1, y + 5, w - 2, 14, 2, F.natt4);
-    rita(G.ikon(ikn, 12), px + 3, y + 6);
-    skriv(s, px + 17, y + 8, { color: F.kram0 });
-    if (id) yta(id, px, y + 4, w, 16, gor);
+    kakel(px, py, w, 16, 3, F.kontur); kakel(px + 1, py + 1, w - 2, 14, 2, F.natt4);
+    rita(G.ikon(ikn, 12), px + 3, py + 2);
+    skriv(s, px + 17, py + 4, { color: F.kram0 });
+    if (id) yta(id, px, py - 4, w, 24, gor, { marg: 2 });
   };
-  piller(x0, 70, 'mynt', tal(spel.visMynt), 'hud:mynt', () => ark.visa('butik'));
-  piller(x0 + 73, 44, 'gem', tal(S.gems), 'hud:gems', () => ark.visa('butik', { fokus: 'gems' }));
-  // stjärnmätaren
-  const sx = x0 + 120, m = M();
-  rita(G.ikon('stjarna', 12), sx, y + 3);
-  skriv(`${Math.min(m.stjarnor, D.STJARNOR_KRAV)}/${D.STJARNOR_KRAV}`, sx + 14, y + 4, { color: F.gul0 });
-  matare(sx, y + 16, 34, 4, m.stjarnor / D.STJARNOR_KRAV, F.gul1, F.natt4);
-  yta('hud:stjarnor', sx, y + 2, 36, 20, () => ark.visa('mal'));
-  const bx = U.bx + U.bw - 50;
-  knapp('hud:butik', bx, y + 2, 23, 20, '', () => ark.visa('butik'), { farg: 'tur', ikon: G.ikon('butik', 12) });
-  if (roadtripAktiv()) lampa(bx + 20, y + 3);
-  knapp('hud:meny', bx + 25, y + 2, 23, 20, '', () => ark.visa('meny'), { farg: 'krom', ikon: G.ikon('kugge', 12) });
+  piller(x0, 66, 'mynt', tal(spel.visMynt), 'hud:mynt', () => ark.visa('butik'));
+  piller(x0 + 69, 40, 'gem', tal(S.gems), 'hud:gems', () => ark.visa('butik', { fokus: 'gems' }));
+  // stjärnmätaren: det riktiga antalet (fler än tio när macken är klar)
+  const sx = x0 + 112, m = M(), K = D.STJARNOR_KRAV;
+  rita(G.ikon('stjarna', 12), sx, py - 1);
+  skriv(m.stjarnor < K ? `${m.stjarnor}/${K}` : `${m.stjarnor}`, sx + 14, py, { color: F.gul0 });
+  matare(sx, py + 12, 34, 4, m.stjarnor / K, F.gul1, F.natt4);
+  yta('hud:stjarnor', sx, py - 4, 36, 24, () => ark.visa('mal'), { marg: 2 });
+  const bw = 28, bx = U.bx + U.bw - 2 * bw - 5;
+  hudKnapp('hud:butik', bx, y + 2, bw, HUD_H - 5, 'butik', T(['Shop', 'Butik']), 'tur', () => ark.visa('butik'));
+  if (roadtripAktiv()) lampa(bx + bw - 3, y + 3);
+  hudKnapp('hud:meny', bx + bw + 2, y + 2, bw, HUD_H - 5, 'kugge', T(['Menu', 'Meny']), 'krom', () => ark.visa('meny'));
+}
+// «Nästa mål» i sanden under vägen: stjärnorna och mynten mot nästa mack, ett tryck öppnar kartan
+const NASTA_H = 30;
+function nastaMack() { for (let i = S.mack + 1; i < MACKAR.length; i++) if (!S.mackar[i].open) return i; return -1; }
+function visaNasta() {
+  if (P || flyttlage || guide.blockerar() || (guide.aktiv() && (S.guide.steg | 0) < 6) || nastaMack() < 0) return false;
+  const y0 = U.uppe + HUD_H, y1 = U.H - U.nere - BAR_H;
+  return y1 - y0 - NASTA_H - 2 >= L.H - 12;
+}
+function ritaNasta() {
+  if (!visaNasta()) return;
+  const i = nastaMack(), mk = MACKAR[i], forra = S.mackar[i - 1];
+  const w = U.bw - 8, x = U.bx + 4, y = U.H - U.nere - BAR_H - NASTA_H - 1;
+  kort(x, y, w, NASTA_H - 2, 'remsa');
+  skriv(T(['Next: {0}', 'Nästa: {0}'], T(mk.namn)), x + 5, y + 3, { color: F.kram0 });
+  skriv(`${T(['Map', 'Karta'])} >`, x + w - 5, y + 3, { color: F.tur0, align: 'r' });
+  const halv = (w - 14) >> 1, sOk = forra.stjarnor >= mk.stjarnor, mOk = S.mynt >= mk.pris;
+  rita(G.ikon('stjarna', 12), x + 4, y + 13);
+  matare(x + 18, y + 18, halv - 54, 4, forra.stjarnor / mk.stjarnor, sOk ? F.gron1 : F.gul1, F.natt4);
+  skriv(`${Math.min(forra.stjarnor, mk.stjarnor)}/${mk.stjarnor}`, x + halv, y + 15, { color: sOk ? F.gron0 : F.gul0, align: 'r' });
+  rita(G.ikon('mynt', 12), x + halv + 8, y + 13);
+  const mt = `${kortTal(S.mynt)}/${kortTal(mk.pris)}`;
+  matare(x + halv + 22, y + 18, Math.max(8, w - halv - 30 - textW(mt) - 4), 4, S.mynt / mk.pris, mOk ? F.gron1 : F.gul1, F.natt4);
+  skriv(mt, x + w - 5, y + 15, { color: mOk ? F.gron0 : F.gul0, align: 'r' });
+  yta('nasta:karta', x, y, w, NASTA_H - 2, () => ark.visa('karta'));
 }
 function ritaBar() {
   const y = U.H - U.nere - BAR_H;
@@ -418,7 +466,7 @@ function ritaBar() {
 function ritaMeddelanden() {
   const nu = performance.now();
   spel.meddelanden = spel.meddelanden.filter((m) => nu - m.t < 3200);
-  let y = U.H - U.nere - BAR_H - 6;
+  let y = U.H - U.nere - BAR_H - 6 - (visaNasta() ? NASTA_H : 0);
   for (let i = spel.meddelanden.length - 1; i >= 0; i--) {
     const m = spel.meddelanden[i], rader = ui.wrap(m.s, U.bw - 30).slice(0, 2);
     const w = Math.min(U.bw - 12, Math.max(...rader.map((r) => textW(r))) + 16), h = 6 + rader.length * 11;
@@ -472,6 +520,11 @@ function ruta(nu) {
   if ((sparT += dt) > 5) { sparT = 0; st.spara(); }
   if ((minutT += dt) > 30) { minutT = 0; if (st.nyDag()) meddela(T(['A new day on the road! New daily goals.', 'En ny dag på vägen! Nya dagsmål.']), F.tur0); }
   // nya klara mål: en remsa en gång
+  // första gången en uppgradering går att köpa: säg en gång att stationen ska tryckas på
+  if (S.guide.klar && !S.tips?.uppgr && !P && D.BYGGORDNING.some((k) => har(k) && niva(k) < D.MAXNIVA && S.mynt >= nivaPris(k, niva(k), mult()))) {
+    S.tips = { ...S.tips, uppgr: true }; st.spara(true);
+    meddela(T(['A green tag means you can upgrade. Tap the station to make it faster!', 'En grön lapp betyder att du kan uppgradera. Tryck på stationen för att göra den snabbare!']), F.gron0);
+  }
   for (const a of st.aktivaMal()) if (a.klar && !spel.notadeMal.has(a.mal.id)) { spel.notadeMal.add(a.mal.id); if (S.guide.klar) { meddela(T(['Goal done! Collect your star in Goals.', 'Målet klart! Hämta stjärnan under Mål.']), F.gul0); ljud('stjarna'); } }
 
   // ritar
@@ -482,7 +535,7 @@ function ruta(nu) {
   const bygg = !!P || flyttlage;
   mack.ritaVarld(kam, t, {
     rutnat: bygg ? { ghost: P ? { obj: P.obj, c: P.c, r: P.r, ok: P.ok } : null } : null,
-    flyttar: P && !P.ny ? P.obj : null, bygglage: bygg,
+    flyttar: P && !P.ny ? P.obj : null, bygglage: bygg, lappar: !guide.aktiv() || (S.guide.steg | 0) >= 6,
     ljud: (n) => ljud(n),
     oppna: (k, obj) => { if (BYGG[k]) ark.visa('station', { k, obj }); },
   });
@@ -492,6 +545,7 @@ function ruta(nu) {
     else mack.ritaObjekt(o, kam.x, kam.y, t, (y, f) => f(), true);
   }
   if (!bygg) ritaBrickor();
+  ritaNasta();
   ritaHud();
   ritaBar();
   ritaPlaceringsText();

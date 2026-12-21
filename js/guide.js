@@ -1,44 +1,86 @@
 // Road Diner – guiden. Rosie, som drev macken förut, visar de första stegen. Varje steg pekar på en riktig knapp
 // i spelet: resten av skärmen tonas ner, knappen lyser, och guiden går vidare först när spelaren trycker på just den
 // (ingen «Nästa» på steg som pekar på något). Guiden kan hoppas över och visas igen från inställningarna.
+// Bubblan ligger överst under menyraden när det går, så att vägen och den första bilen syns (rapporten u3/m1).
+// Steg med `fri` låser inte spelet medan de väntar (målet är inte klart, mynten räcker inte): då visas bara en liten
+// rad överst, och spelaren spelar vidare tills knappen finns att peka på.
 import { S, spara } from './state.js';
 import { T } from './sprak.js';
 import * as G from './sprites.js';
 import { g, U, F, fyll, kakel, kort, stycke, hojdFor, knapp, ritadYta, baraDessa } from './ui.js';
 
-// mal: tryckytan steget pekar på (* = början av id:t) · redo: när steget kan visas (annars väntar guiden)
+// mal: tryckytan steget pekar på (* = början av id:t), eller en funktion som väljer den · klar: trycket som tar
+// guiden vidare (annars mal) · redo: när steget kan visas (annars väntar guiden) · hoppaOm: steget behövs inte
 const STEG = [
-  { id: 'tanka', mal: 'st:bensin:*', text: ['Hi, I\'m Rosie! This old station is yours now. A car is at the pump: tap the pump to fill it up.', 'Hej, jag heter Rosie! Den här gamla macken är din nu. En bil står vid pumpen: tryck på pumpen för att tanka den.'], venta: ['Here comes your first customer...', 'Här kommer din första kund...'] },
+  { id: 'tanka', mal: 'bil:bensin:*', text: ['Hi, I\'m Rosie! This old station is yours now. A car is at the pump: tap the car to fill it up.', 'Hej, jag heter Rosie! Den här gamla macken är din nu. En bil står vid pumpen: tryck på bilen för att tanka den.'], venta: ['Here comes your first customer! Watch the road.', 'Här kommer din första kund! Titta på vägen.'] },
   { id: 'kassa', mal: 'hus:kiosk', text: ['The driver pays inside the shop. Tap the shop to ring it up faster!', 'Föraren betalar inne i kiosken. Tryck på kiosken så går det fortare!'], venta: ['Now the driver walks to the till...', 'Nu går föraren till kassan...'] },
   { id: 'bygg', mal: 'bar:bygg', text: ['Here are some coins from me. Let\'s build a second pump: open Build.', 'Här får du lite mynt av mig. Nu bygger vi en pump till: öppna Bygg.'] },
   { id: 'pump', mal: 'bygg:bensin', text: ['Pick a petrol pump.', 'Välj en bensinpump.'] },
   { id: 'placera', mal: 'placera:ok', text: ['Drag it where you like. The cars find their own way to it. Then tap Place.', 'Dra den dit du vill. Bilarna hittar själva dit. Tryck sedan på Placera.'] },
   { id: 'mal', mal: 'bar:mal', text: ['Goals give stars. Ten stars open the next station down the road. Open Goals!', 'Mål ger stjärnor. Tio stjärnor öppnar nästa mack längs vägen. Öppna Mål!'] },
+  { id: 'hamta', fri: true, mal: (o) => (o === 'mal' ? 'mal:*' : 'bar:mal'), klar: 'mal:*',
+    text: ['Your first goal is done! Tap Collect to get the star.', 'Ditt första mål är klart! Tryck på Hämta för att få stjärnan.'],
+    oppna: ['Your first goal is done! Open Goals to collect the star.', 'Ditt första mål är klart! Öppna Mål och hämta stjärnan.'],
+    venta: ['Keep filling up cars to finish your first goal.', 'Tanka fler bilar så blir ditt första mål klart.'] },
+  { id: 'pumpis', fri: true, mal: (o) => (o === 'personal' ? 'anstall:pumpis' : 'bar:personal'), klar: 'anstall:pumpis',
+    text: ['Hire the pump attendant. She starts every fill-up, so you don\'t have to tap.', 'Anställ pumpskötaren. Hon startar varje tankning, så du slipper trycka.'],
+    oppna: ['You have enough coins for a pump attendant! Open Staff.', 'Nu räcker mynten till en pumpskötare! Öppna Personal.'],
+    venta: ['Save up {0} coins to hire a pump attendant.', 'Spara ihop {0} mynt till en pumpskötare.'] },
 ];
-let redo = () => true, vidSteg = () => {};
-export function koppla(o) { redo = o.redo || redo; vidSteg = o.vidSteg || vidSteg; }
+let redo = () => true, vidSteg = () => {}, oppen = () => null, hoppaOm = () => false, ventaArg = () => [];
+export function koppla(o) {
+  redo = o.redo || redo; vidSteg = o.vidSteg || vidSteg; oppen = o.oppen || oppen; hoppaOm = o.hoppaOm || hoppaOm; ventaArg = o.ventaArg || ventaArg;
+}
 export const aktiv = () => !S.guide.klar;
 export const steg = () => (aktiv() ? STEG[S.guide.steg | 0]?.id || null : null);
+// låser guiden spelet just nu? (fria steg som väntar gör det inte)
+let laser = false;
+export const blockerar = () => aktiv() && laser;
 export function starta() { S.guide = { klar: false, steg: 0 }; spara(true); vidSteg(STEG[0].id); }
 export function hoppa() { S.guide = { klar: true, steg: STEG.length }; spara(true); vidSteg(null, true); }
 function nasta() {
   S.guide.steg = (S.guide.steg | 0) + 1;
+  while (S.guide.steg < STEG.length && hoppaOm(STEG[S.guide.steg].id)) S.guide.steg++;
   if (S.guide.steg >= STEG.length) { S.guide.klar = true; spara(true); vidSteg(null, false); return; }
   spara(true); vidSteg(STEG[S.guide.steg].id);
 }
 const traff = (mal, id) => (mal.endsWith('*') ? id.startsWith(mal.slice(0, -1)) : id === mal);
+const malFor = (s) => (typeof s.mal === 'function' ? s.mal(oppen()) : s.mal);
 // ett tryck i spelet: rätt knapp tar guiden vidare
 export function tryck(id) {
   const s = STEG[S.guide.steg | 0];
-  if (aktiv() && s && traff(s.mal, id)) nasta();
+  if (aktiv() && s && traff(s.klar || malFor(s), id)) nasta();
+}
+
+// Rosies pratbubbla: överst under menyraden, eller under knappen om den ligger överst
+function bubbla(text, r, t, liten = false) {
+  const bw = Math.min(U.bw - 12, 220), bx = Math.round((U.W - bw) / 2), th = hojdFor(text, bw - 36);
+  const knappH = liten ? 22 : 26, bh = Math.max(liten ? 36 : 44, th + 14 + knappH);
+  const topp = U.uppe + 36;
+  let by = topp;
+  if (r && r.y < topp + bh + 12) by = Math.min(U.H - U.nere - bh - 52, r.y + r.h + 14);
+  kort(bx, by, bw, bh, 'kort');
+  kakel(bx + 6, by + 10, 18, 22, 2, F.kram2);
+  g.drawImage(G.figur('majken', 0, 'n', 0), bx + 10, by + 13);
+  stycke(text, bx + 30, by + 10, bw - 36, { color: F.blak });
+  knapp('guide:hoppa', bx + bw - 78, by + bh - knappH - 4, 72, knappH, T(['Skip guide', 'Hoppa över']), hoppa, { farg: 'krom', ljud: 'close', marg: 2 });
+  void t;
 }
 
 // ritas sist i varje bildruta, efter alla andra tryckytor
 export function rita(t) {
+  laser = false;
   if (!aktiv()) return;
-  const s = STEG[S.guide.steg | 0];
+  let s = STEG[S.guide.steg | 0];
+  if (s && hoppaOm(s.id)) { nasta(); s = STEG[S.guide.steg | 0]; if (!aktiv()) return; }
   if (!s) return;
-  const klar = redo(s.id), r = klar ? ritadYta(s.mal) : null;
+  const klar = redo(s.id), mal = malFor(s), r = klar ? ritadYta(mal) : null;
+  // ett fritt steg som väntar: bara en rad överst när ingen ruta är öppen, och spelet går att spela
+  if (s.fri && !r) {
+    if (!oppen()) bubbla(T(s.venta, ...ventaArg(s.id)), null, t, true);
+    return;
+  }
+  laser = true;
   // nedtonat runt den utpekade knappen
   g.globalAlpha = 0.55;
   if (r) {
@@ -57,18 +99,9 @@ export function rita(t) {
     fyll(px - 3, py - 1, 7, 1, F.kontur); fyll(px - 2, py, 5, 1, F.kontur); fyll(px - 1, py + 1, 3, 1, F.kontur);
     fyll(px - 2, py - 1, 5, 1, F.gul0); fyll(px - 1, py, 3, 1, F.gul0); fyll(px, py + 1, 1, 1, F.gul0);
   }
-  // Rosies pratbubbla: över eller under den utpekade knappen
-  const text = T(klar ? s.text : s.venta || s.text);
-  const bw = Math.min(U.bw - 12, 220), bx = Math.round((U.W - bw) / 2), th = hojdFor(text, bw - 36);
-  const bh = Math.max(40, th + 30);
-  const nere = !r || r.y + r.h / 2 < U.H * 0.5;
-  const by = nere ? Math.min(U.H - U.nere - bh - 52, Math.max(U.H * 0.5, (r ? r.y + r.h + 14 : U.H * 0.55))) : Math.max(U.uppe + 26, r.y - bh - 16);
-  kort(bx, by, bw, bh, 'kort');
-  kakel(bx + 6, by + 10, 18, 22, 2, F.kram2);
-  g.drawImage(G.figur('majken', 0, 'n', 0), bx + 10, by + 13);
-  stycke(text, bx + 30, by + 10, bw - 36, { color: F.blak });
-  knapp('guide:hoppa', bx + bw - 64, by + bh - 19, 58, 14, T(['Skip guide', 'Hoppa över']), hoppa, { farg: 'krom', ljud: 'close' });
+  const text = !klar ? T(s.venta || s.text) : s.oppna && mal !== (s.klar || mal) ? T(s.oppna) : T(s.text);
+  bubbla(text, r, t);
   // bara den utpekade knappen och «Hoppa över» går att trycka på
-  baraDessa(r ? [s.mal, 'guide:hoppa'] : ['guide:hoppa'], null);
+  baraDessa(r ? [mal, 'guide:hoppa'] : ['guide:hoppa'], null);
 }
 export const STEGLISTA = STEG.map((s) => s.id);

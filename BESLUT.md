@@ -24,3 +24,13 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - 2026-12-21 Apprapporten för 1.0 i TestFlight är beställd i tornet (rules/appstore.md).
 - 2026-12-21 Apprapporten för 1.0 är klar i tornet (https://kingensdator.taildec823.ts.net/rapport/idle-gas-station-road-diner/): fem flikar, 37 förslag, varav 35 kan gå som självuppdatering.
 - 2026-12-21 Rapporten hittade att borta-intäkten blev 0 vid kallstart (sparningen vid starten skrev över förra besöket), så föreståndaren och köpet Nattskiftet ($2.99) gav inget efter en omstart. Felet gäller ett köp som säljs, så det rättades direkt utan att vänta på Carls val (commit 34d29f7, provat med och utan rättning i Playwright) och släpptes som självuppdatering 1.0.1. Övriga förslag väntar på Carls kryss i rapporten.
+
+## Rapportens förslag, byggs i dev (2026-12-21, Carl «allt ska göras»). Släpps som självuppdatering först när 1.0 är READY_FOR_SALE.
+- u1 Huvudskärmen: Butik och Meny är egna knappar med text (47×45 pt), en remsa «Nästa: <mack>» med stjärnor och mynt ovanför listen, och nivålappar på stationerna (grön pil när en uppgradering går att köpa).
+- u2 Tryckytor: hela stationen öppnar sin ruta, bilen går att trycka på, och stängknappar och nej-knappar är minst 26 bp (≈43 pt).
+- u3 Guiden: väntar på första bilen («titta på vägen»), pekar på bilen och fortsätter med två nya steg: hämta första stjärnan och anställ pumpskötaren.
+- u4 Målrutan: visar mynten som krävs för nästa mack redan innan stjärnorna är klara.
+- u5 Butiken: erbjudandet står först med nedräkning, sedan köpen, Återställ och ädelstenar.
+- u6 Menyn: musik och ljud har − och + i stället för bara ett tryck.
+- m1 Dagsmål som kräver något spelaren inte har byggt väljs inte, och två nya dagsmål finns (kassan, bygg något).
+- m3 Tips en gång: «En grön lapp betyder att du kan uppgradera».

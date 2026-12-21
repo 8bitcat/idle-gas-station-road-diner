@@ -5,14 +5,14 @@ import { S, M, mult, niva, antal, har, anstalld, takt, aktivaMal, dagsmal, gavaK
   stjarnorKvar, nastaMackOk } from './state.js';
 import { MACKAR, BYGG, BYGGORDNING, DEKOR, DEKORORDNING, PERSONAL, PERSONALORDNING, KOP, KOPORDNING, GAVOR, nivaPris,
   byggPris, tankTid, betalTid, lagaTid, laddTid, luftTid, tvattTid, prisF, borden, dricksF, BOOST_GEMS, BOOST_MIN,
-  SACK_GEMS, SACK_MIN, KARAVAN_GEMS, HANDELSE_GEMS, MAL_GEMS, STJARNOR_KRAV } from './data.js';
+  SACK_GEMS, SACK_MIN, KARAVAN_GEMS, HANDELSE_GEMS, MAL_GEMS, STJARNOR_KRAV, MAXNIVA } from './data.js';
 import { T, tal, tid, SPRAKLISTA, SPRAK, sprakNamn } from './sprak.js';
 import * as G from './sprites.js';
 import { g, U, F, fyll, rita, kakel, kort, skylt, knapp, matare, stycke, hojdFor, skriv, textW, yta, klipp, ytorNu,
   finger, lampa } from './ui.js';
 import { dekorBild } from './mack.js';
 
-export const MAXNIVA = 40;
+export { MAXNIVA };
 let api = {};
 export function koppla(a) { api = a; }
 
@@ -103,7 +103,7 @@ export function ritaArk(t) {
   kort(x, y, w, h);
   yta('ark:kort', x, y, w, h, null, { ljud: null, marg: 0 });
   skylt(x + w / 2, y - 7, R.titel(d) || '');
-  if (!liten || d.fri) knapp('ark:x', x + w - 22, y - 6, 20, 17, 'X', stang, { farg: 'rod', ljud: 'close' });
+  if (!liten || d.fri) knapp('ark:x', x + w - 28, y - 9, 26, 24, 'X', stang, { farg: 'rod', ljud: 'close', marg: 3 });
   // innehållet, klippt och rullat
   const iy = y + 14, ih = h - 20, ix = x + 8, iw = w - 16;
   A.fonster = ih;
@@ -227,13 +227,19 @@ function personalRuta(x, y, w) {
 
 // ================= MÅL =================
 function malRuta(x, y, w) {
-  const y0 = y, m = M(), nasta = MACKAR[S.mack + 1];
-  rad(x, y, w, 40);
+  const y0 = y, m = M(), nasta = MACKAR[S.mack + 1], stangd = nasta && !S.mackar[S.mack + 1].open;
+  rad(x, y, w, stangd ? 62 : 40);
   rita(ik('stjarna'), x + 5, y + 5);
   skriv(T(['Stars {0}/{1}', 'Stjärnor {0}/{1}'], Math.min(m.stjarnor, STJARNOR_KRAV), STJARNOR_KRAV), x + 21, y + 5, { color: F.blak });
   matare(x + 21, y + 17, w - 28, 6, m.stjarnor / STJARNOR_KRAV, F.gul1, F.kram2);
   skriv(nasta ? (stjarnorKvar() ? T(['{0} more opens {1}', '{0} till öppnar {1}'], stjarnorKvar(), T(nasta.namn)) : T(['{0} is ready on the map!', '{0} väntar på kartan!'], T(nasta.namn))) : T(['The whole road is yours!', 'Hela vägen är din!']), x + 21, y + 27, { color: F.blak3 });
-  y += 46;
+  // och mynten som krävs efter stjärnorna, i förväg (rapporten u4)
+  if (stangd) {
+    rita(ik('mynt'), x + 5, y + 40);
+    skriv(T(['Then {0} coins to drive there', 'Sedan {0} mynt för att åka dit'], tal(nasta.pris)), x + 21, y + 40, { color: F.blak2 });
+    matare(x + 21, y + 52, w - 28, 4, S.mynt / nasta.pris, S.mynt >= nasta.pris ? F.gron1 : F.gul1, F.kram2);
+  }
+  y += stangd ? 68 : 46;
   y += rubrik(T(['Station goals', 'Mackens mål']), x, y, w);
   const mal = aktivaMal();
   if (!mal.length) { y += brodtext(T(['All goals done here. Drive on down the road!', 'Alla mål klara här. Kör vidare längs vägen!']), x, y, w) + 4; }
@@ -248,13 +254,16 @@ function malRuta(x, y, w) {
   y += 4;
   y += rubrik(T(['Today', 'I dag']), x, y, w);
   dagsmal().forEach((x2, k) => {
-    rad(x, y, w, 30, x2.tagen ? F.kram1 : x2.har >= x2.n ? F.gul0 : F.kram0);
-    skriv(T(x2.def.text, tal(x2.n)), x + 6, y + 5, { color: x2.tagen ? F.blak3 : F.blak });
-    matare(x + 6, y + 19, w - 76, 5, x2.har / x2.n, F.tur1, F.kram2);
-    if (x2.tagen) bock(x + w - 20, y + 9);
-    else if (x2.har >= x2.n) knapp(`dag:${k}`, x + w - 62, y + 5, 58, 20, `+${x2.gems}`, () => api.taDagsmal(k), { farg: 'tur', ikon: ik('gem'), ljud: null });
-    else { skriv(`+${x2.gems}`, x + w - 20, y + 11, { color: F.blak2, align: 'r' }); rita(ik('gem'), x + w - 18, y + 9); }
-    y += 34;
+    // texten bryts före knappen, så långa språk (tyska) inte hamnar under den
+    const text = T(x2.def.text, tal(x2.n)), th = hojdFor(text, w - 76), h = Math.max(30, th + 15);
+    rad(x, y, w, h, x2.tagen ? F.kram1 : x2.har >= x2.n ? F.gul0 : F.kram0);
+    stycke(text, x + 6, y + 5, w - 76, { color: x2.tagen ? F.blak3 : F.blak });
+    matare(x + 6, y + h - 11, w - 76, 5, x2.har / x2.n, F.tur1, F.kram2);
+    const my = y + Math.round(h / 2) - 15;
+    if (x2.tagen) bock(x + w - 20, my + 9);
+    else if (x2.har >= x2.n) knapp(`dag:${k}`, x + w - 62, my + 5, 58, 20, `+${x2.gems}`, () => api.taDagsmal(k), { farg: 'tur', ikon: ik('gem'), ljud: null });
+    else { skriv(`+${x2.gems}`, x + w - 20, my + 11, { color: F.blak2, align: 'r' }); rita(ik('gem'), x + w - 18, my + 9); }
+    y += h + 4;
   });
   // veckans händelse
   const h = handelseNu();
@@ -346,8 +355,38 @@ function gavaRuta(x, y, w) {
 }
 
 // ================= BUTIKEN =================
+// ett köp i butiken (rad med namn, text, lapp och prisknapp) → höjden
+function kopRad(k, x, y, w, o = {}) {
+  const p = KOP[k], agd = !p.forbruk && S.kop.own[k], text = T(p.text), bast = p.basta || o.erbjudande;
+  const extra = o.slut ? 12 : 0, th = hojdFor(text, w - 84), h = Math.max(42, 18 + th + 4 + extra);
+  rad(x, y, w, h, bast ? F.gul0 : agd ? F.kram1 : F.kram0);
+  if (o.erbjudande) kakel(x, y, w, 2, 1, F.rod2);
+  rita(ik(p.gems && p.forbruk ? 'gem' : k === 'dubbel' ? 'mynt' : k === 'natt' ? 'klocka' : k === 'roadtrip' ? 'boost' : 'krona'), x + 5, y + 5);
+  skriv(T(p.namn), x + 21, y + 5, { color: bast ? F.rod3 : F.blak });
+  stycke(text, x + 21, y + 17, w - 84, { color: F.blak2 });
+  if (o.slut) {
+    const kvar = Math.max(0, o.slut - Date.now()) / 1000;
+    skriv(T(['Only for {0} more', 'Bara i {0} till'], `${Math.floor(kvar / 3600)}h ${String(Math.floor((kvar % 3600) / 60)).padStart(2, '0')}m`), x + 21, y + h - 13, { color: F.rod3 });
+  }
+  const lapp = o.erbjudande ? T(['Offer', 'Erbjudande']) : p.basta ? T(['Best deal', 'Bästa köpet']) : p.popular ? T(['Most popular', 'Populärast']) : p.varde ? T(['Best value', 'Bäst värde']) : '';
+  if (lapp) { const lw = textW(lapp) + 8; kakel(x + w - lw - 4, y - 4, lw, 11, 1, bast ? F.rod2 : F.tur2); skriv(lapp, x + w - lw, y - 3, { color: F.vit }); }
+  if (agd) bock(x + w - 54, y + h / 2 - 6, T(['Owned', 'Köpt']));
+  else knapp(`kop:${k}`, x + w - 62, y + h / 2 - 10, 58, 22, api.pris(k), () => api.kop(k), { farg: bast ? 'rod' : 'tur', ljud: null });
+  return h;
+}
 function butikRuta(x, y, w, d) {
   const y0 = y;
+  // köpen först; ett erbjudande som gäller nu ligger överst med nedräkning (rapporten u5)
+  const erb = api.erbjudande?.();
+  if (erb) { y += kopRad(erb.k, x, y + 4, w, { erbjudande: true, slut: erb.slut }) + 10; api.sett?.(erb.k); }
+  y += rubrik(T(['Road shop', 'Vägbutiken']), x, y, w);
+  if (d.fokus === 'gems') y += brodtext(T(['Gems help you build faster.', 'Ädelstenar hjälper dig att bygga fortare.']), x, y, w, F.rod3) + 4;
+  for (const k of KOPORDNING) {
+    if (erb && k === erb.k) continue;
+    y += kopRad(k, x, y, w) + 6;
+  }
+  knapp('butik:aterstall', x, y, w, 22, T(['Restore purchases', 'Återställ köp']), () => api.aterstall(), { farg: 'krom' });
+  y += 30;
   y += rubrik(T(['Use gems', 'Använd ädelstenar']), x, y, w);
   rad(x, y, w, 30); rita(ik('gem'), x + 5, y + 9); skriv(T(['You have {0}', 'Du har {0}'], tal(S.gems)), x + 21, y + 11, { color: F.blak }); y += 34;
   const sack = api.sackMynt();
@@ -365,39 +404,23 @@ function butikRuta(x, y, w, d) {
     y += 32;
   }
   y += 4;
-  y += rubrik(T(['Road shop', 'Vägbutiken']), x, y, w);
-  if (d.fokus === 'gems') y += brodtext(T(['Gems help you build faster.', 'Ädelstenar hjälper dig att bygga fortare.']), x, y, w, F.rod3) + 4;
-  for (const k of KOPORDNING) {
-    const p = KOP[k], agd = !p.forbruk && S.kop.own[k], text = T(p.text);
-    const th = hojdFor(text, w - 84), h = Math.max(42, 18 + th + 4), bast = p.basta;
-    rad(x, y, w, h, bast ? F.gul0 : agd ? F.kram1 : F.kram0);
-    rita(ik(p.gems && p.forbruk ? 'gem' : k === 'dubbel' ? 'mynt' : k === 'natt' ? 'klocka' : k === 'roadtrip' ? 'boost' : 'krona'), x + 5, y + 5);
-    skriv(T(p.namn), x + 21, y + 5, { color: bast ? F.rod3 : F.blak });
-    stycke(text, x + 21, y + 17, w - 84, { color: F.blak2 });
-    const lapp = bast ? T(['Best deal', 'Bästa köpet']) : p.popular ? T(['Most popular', 'Populärast']) : p.varde ? T(['Best value', 'Bäst värde']) : '';
-    if (lapp) { const lw = textW(lapp) + 8; kakel(x + w - lw - 4, y - 4, lw, 11, 1, bast ? F.rod2 : F.tur2); skriv(lapp, x + w - lw, y - 3, { color: F.vit }); }
-    if (agd) bock(x + w - 54, y + h / 2 - 6, T(['Owned', 'Köpt']));
-    else knapp(`kop:${k}`, x + w - 62, y + h / 2 - 8, 58, 20, api.pris(k), () => api.kop(k), { farg: bast ? 'rod' : 'tur', ljud: null });
-    y += h + 6;
-  }
-  knapp('butik:aterstall', x, y, w, 20, T(['Restore purchases', 'Återställ köp']), () => api.aterstall(), { farg: 'krom' });
-  y += 26;
   y += brodtext(T(['One-time purchases are yours forever and can be restored on a new phone. No ads, ever.', 'Engångsköp är dina för alltid och kan återställas på en ny telefon. Aldrig reklam.']), x, y, w, F.blak3);
   return y - y0 + 4;
 }
-
 // ================= MENYN =================
+// volymen: minus, mätare, plus (rapporten u6: förut bara ett plus som stegade runt)
 function vredRad(id, ikn, namn, del, x, y, w, gor) {
-  rad(x, y, w, 26);
-  rita(ik(ikn), x + 5, y + 7);
-  skriv(namn, x + 21, y + 8, { color: F.blak });
-  matare(x + w - 70, y + 9, 40, 7, del, F.tur1, F.kram2);
-  knapp(id, x + w - 26, y + 3, 22, 20, del > 0 ? '' : '', gor, { farg: del > 0 ? 'tur' : 'gra', ikon: ik(del > 0 ? 'plus' : 'plus') });
+  rad(x, y, w, 30);
+  rita(ik(ikn), x + 5, y + 9);
+  skriv(namn, x + 21, y + 10, { color: F.blak });
+  knapp(`${id}:ner`, x + w - 84, y + 3, 24, 24, '-', () => gor(-1), { farg: del > 0 ? 'krom' : 'gra', tryckAv: true });
+  matare(x + w - 57, y + 12, 30, 7, del / 0.85, F.tur1, F.kram2);
+  knapp(`${id}:upp`, x + w - 26, y + 3, 24, 24, '', () => gor(1), { farg: del < 0.85 ? 'tur' : 'gra', ikon: ik('plus'), tryckAv: true });
 }
 function menyRuta(x, y, w) {
   const y0 = y;
-  vredRad('meny:musik', 'musik', T(['Music', 'Musik']), S.ljud.musik, x, y, w, () => api.vred('musik')); y += 30;
-  vredRad('meny:ljud', 'ljud', T(['Sound', 'Ljud']), S.ljud.ljud, x, y, w, () => api.vred('ljud')); y += 30;
+  vredRad('meny:musik', 'musik', T(['Music', 'Musik']), S.ljud.musik, x, y, w, (d) => api.vred('musik', d)); y += 34;
+  vredRad('meny:ljud', 'ljud', T(['Sound', 'Ljud']), S.ljud.ljud, x, y, w, (d) => api.vred('ljud', d)); y += 34;
   const notis = api.notisPa();
   rad(x, y, w, 26); rita(ik('notis'), x + 5, y + 7); skriv(T(['Notifications', 'Notiser']), x + 21, y + 8, { color: F.blak });
   knapp('meny:notis', x + w - 52, y + 3, 48, 20, notis ? T(['On', 'På']) : T(['Off', 'Av']), () => api.notis(!notis), { farg: notis ? 'gron' : 'gra' });
@@ -532,8 +555,8 @@ function erbRuta(x, y, w, d) {
   if (d.slut) { const kvar = Math.max(0, d.slut - Date.now()) / 1000; y += stycke(T(['Only for {0} more', 'Bara i {0} till'], `${Math.floor(kvar / 3600)}h ${Math.floor((kvar % 3600) / 60)}m`), x, y, w, { color: F.rod3, align: 'c' }) + 4; }
   knapp(`erb:${d.k}`, x + 10, y, w - 20, 24, api.pris(d.k), () => api.kop(d.k), { farg: 'rod', ljud: null });
   y += 28;
-  knapp('erb:nej', x + 30, y, w - 60, 18, T(['Not now', 'Inte nu']), stang, { farg: 'krom', ljud: 'close' });
-  return y + 22 - y0;
+  knapp('erb:nej', x + 30, y, w - 60, 26, T(['Not now', 'Inte nu']), stang, { farg: 'krom', ljud: 'close' });
+  return y + 30 - y0;
 }
 function notisRuta(x, y, w) {
   const y0 = y;
@@ -542,15 +565,15 @@ function notisRuta(x, y, w) {
   y += stycke(T(['Can I tell you when the till is full, your daily gift is ready or a convoy is on its way?', 'Får jag säga till när kassan är full, dagens gåva väntar eller en konvoj är på väg?']), x, y, w, { color: F.blak, align: 'c' }) + 8;
   knapp('notis:ja', x + 10, y, w - 20, 22, T(['Yes please', 'Ja tack']), () => { stang(); api.notisSvar(true); }, { farg: 'gron' });
   y += 26;
-  knapp('notis:nej', x + 30, y, w - 60, 18, T(['Not now', 'Inte nu']), () => { stang(); api.notisSvar(false); }, { farg: 'krom', ljud: 'close' });
-  return y + 22 - y0;
+  knapp('notis:nej', x + 30, y, w - 60, 26, T(['Not now', 'Inte nu']), () => { stang(); api.notisSvar(false); }, { farg: 'krom', ljud: 'close' });
+  return y + 30 - y0;
 }
 function bristRuta(x, y, w, d) {
   const y0 = y, brist = d.pris - S.mynt, gems = api.gemsFor(brist);
   y += stycke(T(['You need {0} more coins. Use {1} gems instead?', 'Du behöver {0} mynt till. Vill du använda {1} ädelstenar?'], tal(brist), gems), x, y, w, { color: F.blak, align: 'c' }) + 8;
   knapp('brist:ja', x + 10, y, w - 20, 22, tal(gems), () => api.bristGems(d, gems), { farg: S.gems >= gems ? 'tur' : 'gra', ikon: ik('gem'), ljud: null });
   y += 26;
-  knapp('brist:nej', x + 30, y, w - 60, 18, T(['Not now', 'Inte nu']), stang, { farg: 'krom', ljud: 'close' });
-  return y + 22 - y0;
+  knapp('brist:nej', x + 30, y, w - 60, 26, T(['Not now', 'Inte nu']), stang, { farg: 'krom', ljud: 'close' });
+  return y + 30 - y0;
 }
 export { lampa, tid };

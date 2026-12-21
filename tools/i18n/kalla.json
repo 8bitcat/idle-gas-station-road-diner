@@ -320,6 +320,14 @@
   "sv": "Pumpa {0} däck i dag"
  },
  {
+  "en": "Ring up {0} sales at the till today",
+  "sv": "Slå in {0} köp i kassan i dag"
+ },
+ {
+  "en": "Build or place something today",
+  "sv": "Bygg eller ställ ut något i dag"
+ },
+ {
   "en": "Camper Caravan",
   "sv": "Husbilskaravanen"
  },
@@ -400,12 +408,12 @@
   "sv": "Dubbel kassa, Nattskiftet, 3 000 ädelstenar, neonskyltar och veteranbilar som kunder."
  },
  {
-  "en": "Hi, I'm Rosie! This old station is yours now. A car is at the pump: tap the pump to fill it up.",
-  "sv": "Hej, jag heter Rosie! Den här gamla macken är din nu. En bil står vid pumpen: tryck på pumpen för att tanka den."
+  "en": "Hi, I'm Rosie! This old station is yours now. A car is at the pump: tap the car to fill it up.",
+  "sv": "Hej, jag heter Rosie! Den här gamla macken är din nu. En bil står vid pumpen: tryck på bilen för att tanka den."
  },
  {
-  "en": "Here comes your first customer...",
-  "sv": "Här kommer din första kund..."
+  "en": "Here comes your first customer! Watch the road.",
+  "sv": "Här kommer din första kund! Titta på vägen."
  },
  {
   "en": "The driver pays inside the shop. Tap the shop to ring it up faster!",
@@ -432,8 +440,36 @@
   "sv": "Mål ger stjärnor. Tio stjärnor öppnar nästa mack längs vägen. Öppna Mål!"
  },
  {
+  "en": "Your first goal is done! Tap Collect to get the star.",
+  "sv": "Ditt första mål är klart! Tryck på Hämta för att få stjärnan."
+ },
+ {
+  "en": "Your first goal is done! Open Goals to collect the star.",
+  "sv": "Ditt första mål är klart! Öppna Mål och hämta stjärnan."
+ },
+ {
+  "en": "Keep filling up cars to finish your first goal.",
+  "sv": "Tanka fler bilar så blir ditt första mål klart."
+ },
+ {
+  "en": "Hire the pump attendant. She starts every fill-up, so you don't have to tap.",
+  "sv": "Anställ pumpskötaren. Hon startar varje tankning, så du slipper trycka."
+ },
+ {
+  "en": "You have enough coins for a pump attendant! Open Staff.",
+  "sv": "Nu räcker mynten till en pumpskötare! Öppna Personal."
+ },
+ {
+  "en": "Save up {0} coins to hire a pump attendant.",
+  "sv": "Spara ihop {0} mynt till en pumpskötare."
+ },
+ {
   "en": "Skip guide",
   "sv": "Hoppa över"
+ },
+ {
+  "en": "Lv {0}",
+  "sv": "Nv {0}"
  },
  {
   "en": "Cars are queuing on the road! More pumps bring more customers.",
@@ -560,6 +596,18 @@
   "sv": "Gåva"
  },
  {
+  "en": "Shop",
+  "sv": "Butik"
+ },
+ {
+  "en": "Menu",
+  "sv": "Meny"
+ },
+ {
+  "en": "Next: {0}",
+  "sv": "Nästa: {0}"
+ },
+ {
   "en": "Cancel",
   "sv": "Avbryt"
  },
@@ -590,6 +638,10 @@
  {
   "en": "A new day on the road! New daily goals.",
   "sv": "En ny dag på vägen! Nya dagsmål."
+ },
+ {
+  "en": "A green tag means you can upgrade. Tap the station to make it faster!",
+  "sv": "En grön lapp betyder att du kan uppgradera. Tryck på stationen för att göra den snabbare!"
  },
  {
   "en": "Goal done! Collect your star in Goals.",
@@ -654,10 +706,6 @@
  {
   "en": "Daily Gift",
   "sv": "Dagens gåva"
- },
- {
-  "en": "Shop",
-  "sv": "Butik"
  },
  {
   "en": "Settings",
@@ -784,6 +832,10 @@
   "sv": "Hela vägen är din!"
  },
  {
+  "en": "Then {0} coins to drive there",
+  "sv": "Sedan {0} mynt för att åka dit"
+ },
+ {
   "en": "Station goals",
   "sv": "Mackens mål"
  },
@@ -844,6 +896,42 @@
   "sv": "Kom tillbaka i morgon"
  },
  {
+  "en": "Only for {0} more",
+  "sv": "Bara i {0} till"
+ },
+ {
+  "en": "Offer",
+  "sv": "Erbjudande"
+ },
+ {
+  "en": "Best deal",
+  "sv": "Bästa köpet"
+ },
+ {
+  "en": "Most popular",
+  "sv": "Populärast"
+ },
+ {
+  "en": "Best value",
+  "sv": "Bäst värde"
+ },
+ {
+  "en": "Owned",
+  "sv": "Köpt"
+ },
+ {
+  "en": "Road shop",
+  "sv": "Vägbutiken"
+ },
+ {
+  "en": "Gems help you build faster.",
+  "sv": "Ädelstenar hjälper dig att bygga fortare."
+ },
+ {
+  "en": "Restore purchases",
+  "sv": "Återställ köp"
+ },
+ {
   "en": "Use gems",
   "sv": "Använd ädelstenar"
  },
@@ -866,34 +954,6 @@
  {
   "en": "Needs diesel",
   "sv": "Kräver diesel"
- },
- {
-  "en": "Road shop",
-  "sv": "Vägbutiken"
- },
- {
-  "en": "Gems help you build faster.",
-  "sv": "Ädelstenar hjälper dig att bygga fortare."
- },
- {
-  "en": "Best deal",
-  "sv": "Bästa köpet"
- },
- {
-  "en": "Most popular",
-  "sv": "Populärast"
- },
- {
-  "en": "Best value",
-  "sv": "Bäst värde"
- },
- {
-  "en": "Owned",
-  "sv": "Köpt"
- },
- {
-  "en": "Restore purchases",
-  "sv": "Återställ köp"
  },
  {
   "en": "One-time purchases are yours forever and can be restored on a new phone. No ads, ever.",
@@ -982,10 +1042,6 @@
  {
   "en": "Double it",
   "sv": "Dubbla"
- },
- {
-  "en": "Only for {0} more",
-  "sv": "Bara i {0} till"
  },
  {
   "en": "Not now",

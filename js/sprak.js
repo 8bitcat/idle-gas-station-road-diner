@@ -43,4 +43,11 @@ export function tal(n) {
   const v = Math.floor(+n || 0), sep = ['en', 'ms', 'id'].includes(SPRAK) ? ',' : ' ';
   return (v < 0 ? '-' : '') + String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
 }
+// kort tal för små lappar: 980, 4 520, 48.6k, 1.2M
+export function kortTal(n) {
+  const v = Math.floor(+n || 0);
+  if (v < 10000) return tal(v);
+  if (v < 1e6) return `${(v / 1000).toFixed(v < 1e5 ? 1 : 0).replace(/\.0$/, '')}k`;
+  return `${(v / 1e6).toFixed(v < 1e8 ? 1 : 0).replace(/\.0$/, '')}M`;
+}
 export function tid(sek) { const s = Math.max(0, Math.floor(sek)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }

@@ -28,7 +28,7 @@ function nytt() {
     boost: 0, guldpump: false, kop: { own: {}, tx: [] }, erbj: {},
     sessioner: 0, forst: Date.now(), sedd: Date.now(), totalt: 0,
     ljud: { musik: 0.55, ljud: 0.8 }, guide: { klar: false }, notisVisad: false,
-    handelse: { vecka: '', har: 0, tagen: false }, nick: '', glada: 0, kopta: 0,
+    handelse: { vecka: '', har: 0, tagen: false }, nick: '', glada: 0, kopta: 0, tips: {},
   };
 }
 export let S = nytt();
@@ -129,18 +129,30 @@ export const nastaMackOk = (i = S.mack) => i + 1 < MACKAR.length && S.mackar[i].
 
 // ---------- dagen: dagens mål, speldagar ----------
 const hashS = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+// dagens mål väljs bland det som går att göra på macken (rapporten u4)
+const gorbart = (i) => !DAGSMAL[i].kraver || har(DAGSMAL[i].kraver);
 export function nyDag() {
   const d = datum();
-  if (S.dag.datum === d) return false;
+  if (S.dag.datum === d) { fixaDagsmal(); return false; }
   const forra = S.dag.datum;
-  const valda = [], pool = DAGSMAL.map((_, i) => i);
+  const valda = [], pool = DAGSMAL.map((_, i) => i).filter(gorbart);
   let h = hashS(d);
-  while (valda.length < 3) { const j = h % pool.length; valda.push(pool.splice(j, 1)[0]); h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; }
+  while (valda.length < 3 && pool.length) { const j = h % pool.length; valda.push(pool.splice(j, 1)[0]); h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; }
   const skala = 1 + 0.25 * S.mack;
-  S.dag = { datum: d, n: (S.dag.n | 0) + 1, mal: valda.map((i, k) => ({ i, n: Math.round(DAGSMAL[i].n * skala), gems: DAGSMAL_GEMS[k], tagen: false })), rakn: {} };
+  S.dag = { datum: d, n: (S.dag.n | 0) + 1, mal: valda.map((i, k) => ({ i, n: Math.max(1, Math.round(DAGSMAL[i].n * (DAGSMAL[i].typ === 'bygg' ? 1 : skala))), gems: DAGSMAL_GEMS[k], tagen: false })), rakn: {} };
   if (forra) S.sessioner = S.sessioner | 0;
   spara(true);
   return true;
+}
+// ett mål som inte går att göra (äldre sparning, eller stationen flyttades bort) och inte har påbörjats byts ut
+function fixaDagsmal() {
+  const tagna = new Set(S.dag.mal.map((x) => x.i));
+  for (const x of S.dag.mal) {
+    if (gorbart(x.i) || x.tagen || (S.dag.rakn[DAGSMAL[x.i].typ] || 0) > 0) continue;
+    const ny = DAGSMAL.findIndex((_, i) => !tagna.has(i) && gorbart(i));
+    if (ny < 0) continue;
+    tagna.add(ny); x.i = ny; x.n = Math.max(1, Math.round(DAGSMAL[ny].n * (DAGSMAL[ny].typ === 'bygg' ? 1 : 1 + 0.25 * S.mack)));
+  }
 }
 export const dagsmal = () => S.dag.mal.map((x) => ({ ...x, def: DAGSMAL[x.i], har: Math.min(x.n, S.dag.rakn[DAGSMAL[x.i].typ] || 0) }));
 export function taDagsmal(k) {

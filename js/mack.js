@@ -3,7 +3,8 @@
 // rutor), ställer sig i kö om den är upptagen, och kör ut genom utfarten. Förarna går till kassan och dinern.
 import { S, M, mult, niva, har, antal, anstalld, intaktF, tjana, raknaUpp, handelseNu } from './state.js';
 import { FORDON, BILFARGER, MACKAR, PRIS, BYGG, DEKOR, RUTA, KOLS, RADER, tankTid, betalTid, lagaTid, laddTid, luftTid,
-  tvattTid, prisF, borden, kioskChans, dricksF } from './data.js';
+  tvattTid, prisF, borden, kioskChans, dricksF, MAXNIVA, nivaPris } from './data.js';
+import { T, kortTal } from './sprak.js';
 import * as G from './sprites.js';
 import { g, fyll, rita, markskugga, matare, yta, F, skriv, textW, kakel } from './ui.js';
 
@@ -391,6 +392,7 @@ function betalaKassa(p) {
   sum *= mult() * dricksF(niva('kiosk')) * intaktF() * pyntF() * (h?.typ === 'husbil' && b.typ === 'husbil' ? 2 : 1);
   let godis = 0;
   if (rnd() < kioskChans(niva('kiosk'))) godis = PRIS.godis * prisF(niva('kiosk')) * mult() * intaktF();
+  raknaUpp('kassa');
   const n = tjana(sum + godis), o = husO('kiosk');
   lyssnare('betalt', { b, n, x: cx(o.c) + 22, y: cy(o.r) - 6, godis: godis > 0 });
 }
@@ -605,7 +607,7 @@ function ritaFx(f, ox, oy) {
 // bubblor, mätare och tryckytor för stationerna
 const BUBBLA = { bensin: 'droppe', diesel: 'diesel', luft: 'luft', verkstad: 'verkstad', tvatt: 'tvatt', ladd: 'ladd', lastbil: 'lastbil' };
 function ritaOvanpa(ox, oy, t, o) {
-  const gupp = Math.floor(t * 3) % 2;
+  const gupp = Math.floor(t * 3) % 2, bilYtor = [];
   for (const st of stationer.values()) {
     const obj = st.o, [w, h] = fot(obj), x = ox + L.lx + obj.c * RUTA, y = oy + L.ly + obj.r * RUTA;
     const b = st.ko[0], framme = b && b.lage !== 'kor' && b.station === st;
@@ -614,16 +616,46 @@ function ritaOvanpa(ox, oy, t, o) {
     if (framme && b.lage === 'tankad' && b.forare && !b.forare.klar && b.behov[0] !== 'lastbil') rita(G.ikon('klocka', 12), ox + b.x - 6, oy + b.y - 26);
     if (st.ko.length > 1) skriv(`${st.ko.length - 1}`, x + w * RUTA - 4, y - 2, { color: F.gul0, outline: F.kontur });
     if (o.bygglage) continue;
-    const zx = Math.min(x, ox + cx(st.plats[0]) - 8), zy = Math.min(y, oy + cy(st.plats[1]) - 8);
-    const zw = Math.max(x + w * RUTA, ox + cx(st.plats[0]) + 8) - zx, zh = Math.max(y + h * RUTA, oy + cy(st.plats[1]) + 8) - zy;
     if (obj.k === 'kiosk' || obj.k === 'diner') {
       yta(`hus:${obj.k}`, x, y - 20, w * RUTA, h * RUTA + 20, () => { if (obj.k === 'kiosk' && hjalpKassa()) o.ljud?.('kassa'); else o.oppna?.(obj.k, obj); }, { ljud: 'tap' });
       continue;
     }
-    yta(`st:${obj.k}:${obj.c}:${obj.r}`, zx, zy - 12, zw, zh + 12, () => {
-      if (framme && (b.lage === 'vantar' || b.lage === 'jobbar') && starta(b)) o.ljud?.(b.behov[0] === 'tvatt' ? 'tvatt' : b.behov[0] === 'luft' ? 'luft' : b.behov[0] === 'verkstad' ? 'verktyg' : 'pump');
-      else o.oppna?.(obj.k, obj);
-    }, { ljud: null });
+    // stationen själv öppnar alltid uppgraderingen; bilen har en egen tryckyta (läggs sist, så att den vinner)
+    yta(`st:${obj.k}:${obj.c}:${obj.r}`, x, y - 12, w * RUTA, h * RUTA + 12, () => o.oppna?.(obj.k, obj), { ljud: 'tap' });
+    if (framme && (b.lage === 'vantar' || b.lage === 'jobbar') && b.behov[0] !== 'lastbil') {
+      const [fw, fh] = G.fordonMatt(b.typ, b.vy);
+      bilYtor.push([`bil:${obj.k}:${obj.c}:${obj.r}`, ox + b.x - fw / 2 - 2, oy + b.y - 32, fw + 4, fh / 2 + 34, () => {
+        if (starta(b)) o.ljud?.(b.behov[0] === 'tvatt' ? 'tvatt' : b.behov[0] === 'luft' ? 'luft' : b.behov[0] === 'verkstad' ? 'verktyg' : 'pump');
+      }]);
+    }
+  }
+  // nivålappen: en per slag, under den första stationen av slaget (grön med pil när uppgraderingen går att köpa)
+  if (!o.bygglage && o.lappar !== false) {
+    const sedda = new Set(), lappar = [];
+    for (const st of stationer.values()) {
+      const obj = st.o, k = obj.k;
+      if (sedda.has(k) || !BYGG[k]) continue;
+      sedda.add(k);
+      const [w, h] = fot(obj), n = niva(k), max = n >= MAXNIVA, pris = nivaPris(k, n, mult()), rad = !max && S.mynt >= pris;
+      const s1 = T(['Lv {0}', 'Nv {0}'], n), s2 = max ? 'MAX' : kortTal(pris);
+      const tw = textW(s1) + textW(s2) + (rad ? 18 : 10), th = 11;
+      const tx = Math.round(ox + L.lx + obj.c * RUTA + (w * RUTA - tw) / 2), ty = Math.round(oy + L.ly + (obj.r + h) * RUTA - 3);
+      // krockar lappen med en annan (pumpar sida vid sida): bara den gröna pilen på stationen
+      if (lappar.some(([a, b2, c, d]) => tx < a + c + 1 && a < tx + tw + 1 && ty < b2 + d && b2 < ty + th)) {
+        const px = ox + L.lx + (obj.c + w) * RUTA - 9, py = oy + L.ly + (obj.r + h) * RUTA - 14 - (Math.floor(t * 3) % 2);
+        if (rad) { rita(G.ikon('pil', 12), px, py); yta(`niva:${k}`, px - 2, py - 2, 16, 16, () => o.oppna?.(k, obj), { ljud: 'tap' }); }
+        continue;
+      }
+      lappar.push([tx, ty, tw, th]);
+      if (!rad) g.globalAlpha = 0.8;
+      kakel(tx, ty, tw, th, 2, F.kontur);
+      kakel(tx + 1, ty + 1, tw - 2, th - 2, 1, rad ? F.gron3 : F.natt3);
+      skriv(s1, tx + 3, ty + 2, { color: F.kram0 });
+      if (rad) rita(G.ikon('pil', 12), tx + 3 + textW(s1), ty - 1 - (Math.floor(t * 3) % 2));
+      skriv(s2, tx + tw - 3, ty + 2, { color: rad ? F.gul0 : F.krom1, align: 'r' });
+      g.globalAlpha = 1;
+      yta(`niva:${k}`, tx, ty, tw, th, () => o.oppna?.(k, obj), { ljud: 'tap' });
+    }
   }
   // dinerns beställningar
   const d = husO('diner');
@@ -634,5 +666,6 @@ function ritaOvanpa(ox, oy, t, o) {
     if (p.t > 25) matare(x - 6, y - 21, 12, 2, 1 - (p.t - 25) / 15, F.rod1);
     if (!o.bygglage) yta(`bord:${i}`, x - 10, y - 20, 20, 34, () => { if (serveraBord(i)) o.ljud?.('klocka'); }, { ljud: null });
   });
+  for (const [id, x, y, w, h, gor] of bilYtor) yta(id, x, y, w, h, gor, { ljud: null });
 }
 void NYCKEL; void kakel; void DEKOR;

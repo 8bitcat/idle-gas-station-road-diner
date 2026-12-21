@@ -46,6 +46,7 @@ export const DEKOR = {
 export const DEKORORDNING = ['kaktus', 'blommor', 'bank', 'lykta', 'skylt', 'palm'];
 export const RUTA = 16, KOLS = 13, RADER = 13;
 
+export const MAXNIVA = 40;
 // nivåns pris (× mult). n = nuvarande nivå (1 = byggd)
 export const nivaPris = (k, n, mult) => Math.round(BYGG[k].niva * Math.pow(BYGG[k].steg, n - 1) * mult);
 // priset för nästa av samma slag (antal = hur många som redan står)
@@ -130,17 +131,20 @@ export const MAL_GEMS = 5;   // ädelstenar per klart mål (plus en stjärna)
 export const malN = (m, mack) => (m.typ === 'tjana' ? Math.round(m.n * MACKAR[mack].mult) : /^(tank|mat|laga|tvatt)/.test(m.typ) ? Math.round(m.n * (1 + 0.5 * mack)) : m.n);
 
 // ---------- dagens mål (tre om dagen, samma för alla den dagen) ----------
+// kraver: väljs bara när den stationen är byggd (rapporten u4: inga måltider utan diner)
 export const DAGSMAL = [
   { typ: 'tank', n: 25, text: ['Fill up {0} vehicles today', 'Tanka {0} fordon i dag'] },
-  { typ: 'tank:husbil', n: 8, text: ['Fill up {0} campers today', 'Tanka {0} husbilar i dag'] },
+  { typ: 'tank:husbil', n: 8, kraver: 'diesel', text: ['Fill up {0} campers today', 'Tanka {0} husbilar i dag'] },
   { typ: 'tank:mc', n: 8, text: ['Fill up {0} motorbikes today', 'Tanka {0} motorcyklar i dag'] },
-  { typ: 'mat', n: 15, text: ['Serve {0} meals today', 'Servera {0} måltider i dag'] },
-  { typ: 'kaffe', n: 10, text: ['Pour {0} cups of coffee today', 'Häll upp {0} koppar kaffe i dag'] },
-  { typ: 'pannkaka', n: 10, text: ['Serve {0} pancakes today', 'Servera {0} pannkakor i dag'] },
+  { typ: 'mat', n: 15, kraver: 'diner', text: ['Serve {0} meals today', 'Servera {0} måltider i dag'] },
+  { typ: 'kaffe', n: 10, kraver: 'diner', text: ['Pour {0} cups of coffee today', 'Häll upp {0} koppar kaffe i dag'] },
+  { typ: 'pannkaka', n: 10, kraver: 'diner', text: ['Serve {0} pancakes today', 'Servera {0} pannkakor i dag'] },
   { typ: 'tryck', n: 40, text: ['Help out {0} times by hand', 'Hjälp till {0} gånger för hand'] },
   { typ: 'uppgr', n: 3, text: ['Make {0} upgrades today', 'Gör {0} uppgraderingar i dag'] },
-  { typ: 'tvatt', n: 6, text: ['Wash {0} cars today', 'Tvätta {0} bilar i dag'] },
-  { typ: 'luft', n: 10, text: ['Pump up {0} tyres today', 'Pumpa {0} däck i dag'] },
+  { typ: 'tvatt', n: 6, kraver: 'tvatt', text: ['Wash {0} cars today', 'Tvätta {0} bilar i dag'] },
+  { typ: 'luft', n: 10, kraver: 'luft', text: ['Pump up {0} tyres today', 'Pumpa {0} däck i dag'] },
+  { typ: 'kassa', n: 15, text: ['Ring up {0} sales at the till today', 'Slå in {0} köp i kassan i dag'] },
+  { typ: 'bygg', n: 1, text: ['Build or place something today', 'Bygg eller ställ ut något i dag'] },
 ];
 export const DAGSMAL_GEMS = [6, 10, 15];
 

@@ -10,7 +10,7 @@ for (const k of SPRAK) {
     if (!tr[k]) { console.log(`✗ ${k} saknar «${en}»`); continue; }
     const rad = `  ${JSON.stringify(en)}: ${JSON.stringify(tr[k])},`;
     const re = new RegExp('^  ' + JSON.stringify(en).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ': .*$', 'm');
-    if (re.test(s)) s = s.replace(re, rad); else s = s.replace(/\n};\s*$/, `\n${rad}\n};\n`);
+    if (re.test(s)) s = s.replace(re, rad); else s = s.replace(/([^,\s])?(\s*)\n};\s*$/, (m, a, b) => `${a ? a + "," : ""}${b}\n${rad}\n};\n`);
     n++;
   }
   fs.writeFileSync(f, s); console.log(`✓ ${k}: ${n}`);
