@@ -292,4 +292,6 @@ export default {
   "On the way to {0}: +{1} gems!": "På vej mod {0}: +{1} ædelsten!",
   "Level {0}: pays double ({1} levels left)": "Niveau {0}: betaler dobbelt ({1} niveauer tilbage)",
   "Milestone! {0} now pays double!": "Milepæl! {0} betaler nu dobbelt!",
+  "VIP bonus!": "VIP-bonus!",
+  "A VIP customer! Tap the car within 8 seconds for 10 times the pay.": "En VIP-kunde! Tryk på bilen inden 8 sekunder, så betaler den ti gange så meget.",
 };

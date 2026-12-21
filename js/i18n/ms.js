@@ -292,4 +292,6 @@ export default {
   "On the way to {0}: +{1} gems!": "Menuju {0}: +{1} permata!",
   "Level {0}: pays double ({1} levels left)": "Tahap {0}: bayar dua kali ganda ({1} tahap lagi)",
   "Milestone! {0} now pays double!": "Pencapaian! {0} kini bayar dua kali ganda!",
+  "VIP bonus!": "Bonus VIP!",
+  "A VIP customer! Tap the car within 8 seconds for 10 times the pay.": "Pelanggan VIP! Ketik kereta dalam 8 saat untuk bayaran sepuluh kali ganda.",
 };

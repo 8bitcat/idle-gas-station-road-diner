@@ -292,4 +292,6 @@ export default {
   "On the way to {0}: +{1} gems!": "W drodze do {0}: +{1} klejnotów!",
   "Level {0}: pays double ({1} levels left)": "Poziom {0}: płaci podwójnie (zostało {1})",
   "Milestone! {0} now pays double!": "Kamień milowy! {0} płaci teraz podwójnie!",
+  "VIP bonus!": "Bonus VIP!",
+  "A VIP customer! Tap the car within 8 seconds for 10 times the pay.": "Klient VIP! Dotknij auta w ciągu 8 sekund, a zapłaci dziesięć razy więcej.",
 };

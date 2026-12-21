@@ -91,6 +91,11 @@ mack.lyssna((typ, d) => {
     }
   } else if (typ === 'gick') {
     if (performance.now() - spel.gickT > 60000 && !anstalld('servitris')) { spel.gickT = performance.now(); meddela(T(['A guest got tired of waiting. Tap the orders, or hire a waitress!', 'En gäst tröttnade på att vänta. Tryck på beställningarna, eller anställ en servitris!']), F.rod0); }
+  } else if (typ === 'vip') {
+    ljud('kop'); mack.lagg({ typ: 'text', x: d.x, y: d.y - 30, text: T(['VIP bonus!', 'VIP-bonus!']), farg: F.gul0, liv: 1.4 });
+  } else if (typ === 'framme' && d.vip) {
+    ljud('tuta');
+    if ((S.tips?.vip || 0) < 2) { S.tips = { ...S.tips, vip: (S.tips?.vip || 0) + 1 }; st.spara(true); tipsa(T(['A VIP customer! Tap the car within 8 seconds for 10 times the pay.', 'En VIP-kund! Tryck på bilen inom 8 sekunder så betalar den tio gånger så mycket.']), F.gul0); }
   } else if (typ === 'framme' && d.typ === 'veteran') ljud('tuta');
   else if (typ === 'bestallning') ljud('klocka');
   else if (typ === 'start' && !d.auto) ljud(d.b.behov[0] === 'ladd' ? 'ladd' : 'pump');

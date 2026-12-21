@@ -292,4 +292,6 @@ export default {
   "On the way to {0}: +{1} gems!": "Matkalla kohteeseen {0}: +{1} jalokiveä!",
   "Level {0}: pays double ({1} levels left)": "Taso {0}: maksaa tuplasti ({1} tasoa jäljellä)",
   "Milestone! {0} now pays double!": "Virstanpylväs! {0} maksaa nyt tuplasti!",
+  "VIP bonus!": "VIP-bonus!",
+  "A VIP customer! Tap the car within 8 seconds for 10 times the pay.": "VIP-asiakas! Napauta autoa 8 sekunnin sisällä, niin se maksaa kymmenkertaisesti.",
 };

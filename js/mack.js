@@ -129,7 +129,8 @@ export function forslag(o) {
 
 // ================= DET SOM RÖR SIG =================
 let fordon = [], folk = [], fx = [], arbetare = [], nextId = 1, pumpis = null;
-let kassaKo = [], kassaT = 0, spawnT = 2, trafikT = 1, lastT = 9;
+let kassaKo = [], kassaT = 0, spawnT = 2, trafikT = 1, lastT = 9, vipT = 90;
+const VIP_F = 10, VIP_TID = 8, VIP_VAR = 150;   // VIP: tio gånger betalt om du trycker inom 8 s, ungefär var 2,5 minut
 const bord = [null, null, null, null, null, null];
 const stationer = new Map();   // objekt → { o, plats:[c,r], ko:[bilar] }
 export const varld = { fordon: () => fordon, folk: () => folk, bord, kassaKo: () => kassaKo, stationer, missade: 0 };
@@ -280,7 +281,10 @@ function spawna(dt) {
     const typ = vilkenTyp(), bransle = FORDON[typ].bransle;
     const kund = har(bransle) && vagKo().length < 3;
     if (!kund && har(bransle)) { varld.missade++; lyssnare('missad', { typ, x: null }); }
-    nyBil(typ, kund ? 'ovre' : 'nedre', kund);
+    const b = nyBil(typ, kund ? 'ovre' : 'nedre', kund);
+    // då och då en VIP-kund (inte under guiden) (rapporten s2)
+    vipT -= spawnT;
+    if (kund && b && vipT <= 0 && S.guide?.klar && typ !== 'mc') { b.vip = true; vipT = VIP_VAR * (0.7 + rnd() * 0.6); }
   }
   trafikT -= dt;
   if (trafikT <= 0) { trafikT = 3 + rnd() * 4; nyBil(val(MACKAR[S.mack].typer), 'nedre', false); }
@@ -347,7 +351,7 @@ function stegBil(b, dt) {
     b.vantT = (b.vantT || 0) + dt;
     if (pumpisGor(slag) && b.vantT > 9) starta(b, true);
     // självbetjäning: utan tryck tankar kunden själv efter en stund, tre gånger så långsamt (rapporten m4). Inte i guidens första steg.
-    else if (b.vantT > SJALV_EFTER && (S.guide?.klar || (S.guide?.steg ?? 0) >= 2)) { b.sjalv = true; starta(b, true); }
+    else if (b.vantT > (b.vip ? VIP_TID : SJALV_EFTER) && (S.guide?.klar || (S.guide?.steg ?? 0) >= 2)) { b.sjalv = true; starta(b, true); }
     return;
   }
   if (b.lage === 'jobbar') {
@@ -385,7 +389,7 @@ function tidBas(b, slag) {
 // ett tryck: starta arbetet, eller skynda på det som pågår
 export function starta(b, auto = false) {
   if (!b) return false;
-  if (b.lage === 'vantar') { b.lage = 'jobbar'; b.tank = 0; if (!auto) raknaUpp('tryck'); lyssnare('start', { b, auto }); return true; }
+  if (b.lage === 'vantar') { b.lage = 'jobbar'; b.tank = 0; if (!auto) raknaUpp('tryck'); if (b.vip && !auto && b.vantT <= VIP_TID) { b.vipTryck = true; lyssnare('vip', b); } lyssnare('start', { b, auto }); return true; }
   if (b.lage === 'jobbar' && !auto && b.behov[0] !== 'lastbil') { b.sjalv = false; b.tank = Math.min(0.999, b.tank + 0.16); raknaUpp('tryck'); lyssnare('puff', b); return true; }
   return false;
 }
@@ -443,6 +447,7 @@ function betalaKassa(p) {
   const b = p.bil;
   let sum = b.typ === 'elbil' ? PRIS.ladd * prisF(niva('ladd')) : (FORDON[b.typ].bransle === 'diesel' ? PRIS.diesel * prisF(niva('diesel')) : PRIS.tank * prisF(niva('bensin'))) * FORDON[b.typ].tank;
   if (b.typ === 'veteran') sum *= 3;
+  if (b.vip) sum *= b.vipTryck ? VIP_F : 2;   // VIP: tio gånger om du tryckte i tid, annars dubbelt (rapporten s2)
   const h = handelseNu();
   sum *= mult() * dricksF(niva('kiosk')) * intaktF() * pyntF() * (h?.typ === 'husbil' && b.typ === 'husbil' ? 2 : 1);
   let godis = 0;
@@ -450,6 +455,7 @@ function betalaKassa(p) {
   raknaUpp('kassa');
   const n = tjana(sum + godis), o = husO('kiosk');
   lyssnare('betalt', { b, n, x: cx(o.c) + 22, y: cy(o.r) - 6, godis: godis > 0 });
+  if (b.vip) { fx.push({ typ: 'text', x: cx(o.c) + 22, y: cy(o.r) - 22, text: b.vipTryck ? `VIP x${VIP_F}!` : 'VIP x2', farg: F.gul0, t: 0, liv: 1.6 }); raknaUpp('vip'); }
 }
 function stegPerson(p, dt) {
   if (p.lage === 'gar') {
@@ -522,7 +528,7 @@ function stegPumpis(dt) {
   const k = husO('kiosk');
   if (!pumpis) pumpis = { roll: 'pumpis', v: 1, x: cx(k.c + 1), y: cy(k.r + 2) + 4, vy: 'n', rikt: 1, fart: 46, mal: null };
   if (!pumpis.mal) {
-    for (const st of stationer.values()) { const b = st.ko[0]; if (b?.lage === 'vantar' && pumpisGor(b.behov[0]) && !b.pumpisPa) { pumpis.mal = b; b.pumpisPa = true; break; } }
+    for (const st of stationer.values()) { const b = st.ko[0]; if (b?.lage === 'vantar' && pumpisGor(b.behov[0]) && !b.pumpisPa && !(b.vip && b.vantT < VIP_TID)) { pumpis.mal = b; b.pumpisPa = true; break; } }
     if (pumpis.mal) { pumpis.malRuta = rutaAv(pumpis.mal.x, pumpis.mal.y); pumpis.vag = gangVag(pumpis, pumpis.malRuta); }
   } else if (ga(pumpis, dt)) {
     const b = pumpis.mal; b.pumpisPa = false; pumpis.mal = null; pumpis.malRuta = null;
@@ -759,10 +765,19 @@ function ritaFx(f, ox, oy) {
 const BUBBLA = { bensin: 'droppe', diesel: 'diesel', luft: 'luft', verkstad: 'verkstad', tvatt: 'tvatt', ladd: 'ladd', lastbil: 'lastbil' };
 function ritaOvanpa(ox, oy, t, o) {
   const gupp = Math.floor(t * 3) % 2, bilYtor = [];
+  // VIP-bilarna: en guldlapp ovanför och en mätare som visar tiden kvar att trycka (rapporten s2)
+  for (const b of fordon) {
+    if (!b.vip || !b.kund || !['vag', 'kor', 'vantar', 'jobbar'].includes(b.lage) || b.vipTryck === undefined && b.lage === 'jobbar') continue;
+    const [, h] = G.fordonMatt(b.typ, b.vy), tw = textW('VIP') + 6, vx = Math.round(ox + b.x), vy = Math.round(oy + b.y - (b.lage === 'vantar' ? 41 : h / 2 + 12) - gupp);
+    fyll(vx - (tw >> 1) - 1, vy - 1, tw + 2, 11, F.kontur); fyll(vx - (tw >> 1), vy, tw, 9, Math.floor(t * 4) % 2 ? F.gul0 : F.gul1);
+    skriv('VIP', vx, vy + 1, { align: 'c', color: F.blak });
+    if (b.lage === 'vantar' && !b.vipTryck) matare(vx - (tw >> 1), vy - 4, tw, 2, Math.max(0, 1 - (b.vantT || 0) / VIP_TID), F.gron1, F.natt4);
+    if (Math.floor(t * 5 + b.id) % 7 === 0 && rnd() < 0.3) fx.push({ typ: 'gnista', x: b.x - 8 + rnd() * 16, y: b.y - 6, t: 0 });
+  }
   for (const st of stationer.values()) {
     const obj = st.o, [w, h] = fot(obj), x = ox + L.lx + obj.c * RUTA, y = oy + L.ly + obj.r * RUTA;
     const b = st.ko[0], framme = b && b.lage !== 'kor' && b.station === st;
-    if (framme && b.lage === 'vantar' && !(pumpisGor(b.behov[0]))) rita(G.bubbla(BUBBLA[b.behov[0]] || 'droppe'), ox + b.x - 9, oy + b.y - 30 - gupp);
+    if (framme && b.lage === 'vantar' && (!pumpisGor(b.behov[0]) || (b.vip && (b.vantT || 0) < VIP_TID))) rita(G.bubbla(BUBBLA[b.behov[0]] || 'droppe'), ox + b.x - 9, oy + b.y - 30 - gupp);
     if (framme && b.lage === 'jobbar') matare(ox + b.x - 9, oy + b.y - 18, 18, 4, b.tank, b.behov[0] === 'tvatt' ? F.tur1 : b.behov[0] === 'ladd' ? F.gron1 : F.gul1);
     if (framme && b.lage === 'tankad' && b.forare && !b.forare.klar && b.behov[0] !== 'lastbil') rita(G.ikon('klocka', 12), ox + b.x - 6, oy + b.y - 26);
     if (st.ko.length > 1) skriv(`${st.ko.length - 1}`, x + w * RUTA - 4, y - 2, { color: F.gul0, outline: F.kontur });

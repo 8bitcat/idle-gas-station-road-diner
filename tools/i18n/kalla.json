@@ -496,6 +496,14 @@
   "sv": "En gäst tröttnade på att vänta. Tryck på beställningarna, eller anställ en servitris!"
  },
  {
+  "en": "VIP bonus!",
+  "sv": "VIP-bonus!"
+ },
+ {
+  "en": "A VIP customer! Tap the car within 8 seconds for 10 times the pay.",
+  "sv": "En VIP-kund! Tryck på bilen inom 8 sekunder så betalar den tio gånger så mycket."
+ },
+ {
   "en": "No room left! Move things to make space.",
   "sv": "Ingen plats kvar! Flytta saker för att få plats."
  },
