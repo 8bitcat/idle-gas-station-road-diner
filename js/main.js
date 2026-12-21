@@ -91,6 +91,8 @@ mack.lyssna((typ, d) => {
     }
   } else if (typ === 'gick') {
     if (performance.now() - spel.gickT > 60000 && !anstalld('servitris')) { spel.gickT = performance.now(); meddela(T(['A guest got tired of waiting. Tap the orders, or hire a waitress!', 'En gäst tröttnade på att vänta. Tryck på beställningarna, eller anställ en servitris!']), F.rod0); }
+  } else if (typ === 'album') {
+    if (S.guide.klar) meddela(T(['New in your car album: {0}!', 'Nytt i bilalbumet: {0}!'], d === 'vip' ? 'VIP' : T(D.FORDON[d].namn)), F.tur0);
   } else if (typ === 'vip') {
     ljud('kop'); mack.lagg({ typ: 'text', x: d.x, y: d.y - 30, text: T(['VIP bonus!', 'VIP-bonus!']), farg: F.gul0, liv: 1.4 });
   } else if (typ === 'framme' && d.vip) {
@@ -230,6 +232,13 @@ const api = {
     if (!betala(Math.round(PERSONAL[p].pris * mult()))) return;
     M().personal[p] = true; st.spara(true); ljud('bygg'); mat(`anstall_${p}`);
     meddela(T(['{0} has started working!', '{0} har börjat jobba!'], T(PERSONAL[p].namn)), F.gron0);
+  },
+  taAlbum(id) {
+    const sida = D.ALBUM.find((x) => x.id === id);
+    S.albumTagen = S.albumTagen || {};
+    if (!sida || S.albumTagen[id] || !sida.typer.every((t) => S.album?.[t])) return;
+    S.albumTagen[id] = true; S.gems += D.ALBUM_GEMS; st.spara(true); ljud('gava'); mat(`album_${id}`);
+    meddela(T(['Album page done! +{0} gems', 'Albumsidan är klar! +{0} ädelstenar'], D.ALBUM_GEMS), F.gul0);
   },
   taMal(id) {
     const fran = ui.ytaMed(`mal:${id}`);

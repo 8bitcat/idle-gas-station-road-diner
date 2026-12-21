@@ -152,6 +152,18 @@
   "sv": "veteranbil"
  },
  {
+  "en": "Road regulars",
+  "sv": "Vägens vanliga"
+ },
+ {
+  "en": "From far away",
+  "sv": "Långväga"
+ },
+ {
+  "en": "Rare rides",
+  "sv": "Sällsynta"
+ },
+ {
   "en": "Pump Attendant",
   "sv": "Pumpskötare"
  },
@@ -496,6 +508,10 @@
   "sv": "En gäst tröttnade på att vänta. Tryck på beställningarna, eller anställ en servitris!"
  },
  {
+  "en": "New in your car album: {0}!",
+  "sv": "Nytt i bilalbumet: {0}!"
+ },
+ {
   "en": "VIP bonus!",
   "sv": "VIP-bonus!"
  },
@@ -546,6 +562,10 @@
  {
   "en": "{0} has started working!",
   "sv": "{0} har börjat jobba!"
+ },
+ {
+  "en": "Album page done! +{0} gems",
+  "sv": "Albumsidan är klar! +{0} ädelstenar"
  },
  {
   "en": "A new star! +{0} gems",
@@ -772,6 +792,10 @@
   "sv": "Kompiskod"
  },
  {
+  "en": "Car Album",
+  "sv": "Bilalbumet"
+ },
+ {
   "en": "Move things around",
   "sv": "Flytta saker"
  },
@@ -856,6 +880,22 @@
   "sv": "Personalen jobbar själv, så du slipper trycka."
  },
  {
+  "en": "Every kind of vehicle that fills up at your station lands here. Fill a page for gems!",
+  "sv": "Varje sorts fordon som tankar hos dig hamnar här. Fyll en sida för ädelstenar!"
+ },
+ {
+  "en": "Page done",
+  "sv": "Sidan är klar"
+ },
+ {
+  "en": "Collect +{0}",
+  "sv": "Hämta +{0}"
+ },
+ {
+  "en": "{0}/{1} seen. A full page gives {2} gems.",
+  "sv": "{0}/{1} sedda. En full sida ger {2} ädelstenar."
+ },
+ {
   "en": "Stars {0}/{1}",
   "sv": "Stjärnor {0}/{1}"
  },
@@ -890,6 +930,10 @@
  {
   "en": "Today",
   "sv": "I dag"
+ },
+ {
+  "en": "Car Album {0}/{1}",
+  "sv": "Bilalbumet {0}/{1}"
  },
  {
   "en": "Weekend event",

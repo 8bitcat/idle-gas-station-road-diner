@@ -397,6 +397,7 @@ function klarMed(b, slag) {
   const m = mult(), f = intaktF();
   if (slag === 'bensin' || slag === 'diesel' || slag === 'ladd') {
     raknaUpp('tank'); raknaUpp(`tank:${b.typ}`);
+    albumet(b.typ); if (b.vip) albumet('vip');
     b.lage = 'tankad';
     if (b.typ === 'lastbil') {   // chauffören betalar dieseln vid pumpen
       const n = tjana(PRIS.diesel * FORDON.lastbil.tank * prisF(niva('diesel')) * m * f);
@@ -704,6 +705,13 @@ function dinerGaster(dx, dy, t) {
   rita(G.figur('servitris', 0, 'n', Math.floor(t * 2) % 2 ? 0 : 2), dx + hem, dy + 42);
 }
 let servering = null;
+// bilalbumet: räkna varje fordonstyp som tankat; första gången säger macken till (rapporten s3)
+function albumet(typ) {
+  S.album = S.album || {};
+  const ny = !S.album[typ];
+  S.album[typ] = (S.album[typ] || 0) + 1;
+  if (ny) lyssnare('album', typ);
+}
 // slangen från pumpen, laddkabeln eller luftslangen till bilen medan den jobbar (rapporten a7/a8): en hängande båge
 // i 1 bildpunkt. Luftslangen slutar i ett litet däck som pumpas upp i takt med mätaren.
 function slang(add, x, bot, b, ox, oy, sort) {

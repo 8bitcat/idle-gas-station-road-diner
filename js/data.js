@@ -86,6 +86,13 @@ export const FORDON = {
   lastbil: { namn: ['big rig', 'långtradare'], bransle: 'diesel', tank: 3, vikt: 0, hunger: 1, langd: 46 },
   veteran: { namn: ['vintage car', 'veteranbil'], bransle: 'bensin', tank: 1.2, vikt: 0, hunger: 0.8, langd: 26 },
 };
+// bilalbumet (rapporten s3): varje fordonstyp som tankar hos dig; en full sida ger ädelstenar
+export const ALBUM = [
+  { id: 'vag', namn: ['Road regulars', 'Vägens vanliga'], typer: ['bil', 'mc', 'husbil', 'pickup'] },
+  { id: 'fjarran', namn: ['From far away', 'Långväga'], typer: ['jeep', 'surf', 'taxi', 'elbil'] },
+  { id: 'sallsynt', namn: ['Rare rides', 'Sällsynta'], typer: ['lastbil', 'veteran', 'vip'] },
+];
+export const ALBUM_GEMS = 25;
 export const BILFARGER = [0xe0503a, 0xf6d050, 0x4fa3a0, 0x5a90dc, 0xf0e4cc, 0x86c04a, 0xf08a50, 0xa874d0];
 
 // ---------- personalen ----------

@@ -5,7 +5,7 @@ import { S, M, mult, niva, antal, har, anstalld, takt, aktivaMal, dagsmal, gavaK
   stjarnorKvar, nastaMackOk } from './state.js';
 import { MACKAR, BYGG, BYGGORDNING, DEKOR, DEKORORDNING, PERSONAL, PERSONALORDNING, KOP, KOPORDNING, GAVOR, nivaPris,
   byggPris, tankTid, betalTid, lagaTid, laddTid, luftTid, tvattTid, prisF, MILSTOLPAR, borden, dricksF, BOOST_GEMS, BOOST_MIN,
-  SACK_GEMS, SACK_MIN, KARAVAN_GEMS, HANDELSE_GEMS, MAL_GEMS, STJARNOR_KRAV, MAXNIVA } from './data.js';
+  SACK_GEMS, SACK_MIN, KARAVAN_GEMS, HANDELSE_GEMS, MAL_GEMS, STJARNOR_KRAV, MAXNIVA, ALBUM, ALBUM_GEMS, FORDON } from './data.js';
 import { T, tal, tid, SPRAKLISTA, SPRAK, sprakNamn } from './sprak.js';
 import * as G from './sprites.js';
 import { g, U, F, fyll, rita, kakel, kort, skylt, knapp, matare, stycke, hojdFor, skriv, textW, yta, klipp, ytorNu,
@@ -82,6 +82,7 @@ const RUTOR = {
   notis: { titel: () => T(['Stay in the loop?', 'Vill du veta?']), rita: notisRuta },
   brist: { titel: () => T(['Not enough coins', 'Mynten räcker inte']), rita: bristRuta },
   kod: { titel: () => T(['Friend code', 'Kompiskod']), rita: kodRuta },
+  album: { titel: () => T(['Car Album', 'Bilalbumet']), rita: albumRuta },
 };
 
 export function ritaArk(t) {
@@ -239,6 +240,45 @@ function personalRuta(x, y, w) {
   return y - y0;
 }
 
+// ================= BILALBUMET (rapporten s3) =================
+const siluetter = new Map();
+function siluett(c) {   // fordonet i en enda mörk ton: inte sett än
+  let k = siluetter.get(c); if (k) return k;
+  k = document.createElement('canvas'); k.width = c.width; k.height = c.height;
+  const x = k.getContext('2d'); x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = F.kram3; x.fillRect(0, 0, k.width, k.height);
+  siluetter.set(c, k); return k;
+}
+export const albumAntal = () => ALBUM.reduce((a, sd) => a + sd.typer.filter((t) => S.album?.[t]).length, 0);
+export const albumTyper = () => ALBUM.reduce((a, sd) => a + sd.typer.length, 0);
+export const albumRedo = () => ALBUM.some((sd) => !S.albumTagen?.[sd.id] && sd.typer.every((t) => S.album?.[t]));
+function albumRuta(x, y, w) {
+  const y0 = y;
+  y += brodtext(T(['Every kind of vehicle that fills up at your station lands here. Fill a page for gems!', 'Varje sorts fordon som tankar hos dig hamnar här. Fyll en sida för ädelstenar!']), x, y, w) + 4;
+  for (const sd of ALBUM) {
+    y += rubrik(T(sd.namn), x, y, w);
+    const cw = Math.floor(w / 4);
+    sd.typer.forEach((typ, i) => {
+      const cx0 = x + i * cw, sett = S.album?.[typ] || 0;
+      rad(cx0, y, cw - 3, 52, sett ? F.kram0 : F.kram1);
+      const bild = G.fordon(typ === 'vip' ? 'bil' : typ, typ === 'vip' ? 0xf6d050 : typ === 'veteran' ? 0 : 0x5a90dc, 'h', 0);
+      const bit = sett ? bild : siluett(bild), maxW = cw - 9, bw = Math.min(bild.width, maxW);   // långtradaren: bara hytten får plats
+      const bx = cx0 + Math.round((cw - 3 - bw) / 2), by = y + 29 - bild.height;
+      g.drawImage(bit, bild.width - bw, 0, bw, bild.height, Math.round(bx), Math.round(by), bw, bild.height);
+      if (typ === 'vip' && sett) skriv('VIP', cx0 + (cw - 3) / 2, by - 2, { align: 'c', color: F.gul0, outline: F.kontur });
+      const namn = typ === 'vip' ? 'VIP' : T(FORDON[typ].namn);
+      skriv(sett ? namn.charAt(0).toUpperCase() + namn.slice(1) : '?', cx0 + (cw - 3) / 2, y + 33, { align: 'c', color: sett ? F.blak : F.blak3 });
+      if (sett) skriv(`x${tal(sett)}`, cx0 + (cw - 3) / 2, y + 42, { align: 'c', color: F.blak3 });
+    });
+    y += 56;
+    const har = sd.typer.filter((t) => S.album?.[t]).length;
+    if (S.albumTagen?.[sd.id]) { bock(x, y, T(['Page done', 'Sidan är klar'])); y += 18; }
+    else if (har === sd.typer.length) { knapp(`album:ta:${sd.id}`, x, y, w, 22, T(['Collect +{0}', 'Hämta +{0}'], ALBUM_GEMS), () => api.taAlbum(sd.id), { farg: 'gron', ikon: ik('gem'), ljud: null }); y += 28; }
+    else { skriv(T(['{0}/{1} seen. A full page gives {2} gems.', '{0}/{1} sedda. En full sida ger {2} ädelstenar.'], har, sd.typer.length, ALBUM_GEMS), x, y, { color: F.blak3 }); y += 16; }
+    y += 4;
+  }
+  return y - y0;
+}
+
 // ================= MÅL =================
 function malRuta(x, y, w) {
   const y0 = y, m = M(), nasta = MACKAR[S.mack + 1], stangd = nasta && !S.mackar[S.mack + 1].open;
@@ -279,6 +319,11 @@ function malRuta(x, y, w) {
     else { skriv(`+${x2.gems}`, x + w - 20, my + 11, { color: F.blak2, align: 'r' }); rita(ik('gem'), x + w - 18, my + 9); }
     y += h + 4;
   });
+  // bilalbumet
+  y += 4;
+  knapp('album:oppna', x, y, w, 22, T(['Car Album {0}/{1}', 'Bilalbumet {0}/{1}'], albumAntal(), albumTyper()), () => visa('album'), { farg: albumRedo() ? 'gron' : 'tur', ikon: ik('stjarna') });
+  if (albumRedo()) lampa(x + w - 4, y + 1);
+  y += 26;
   // veckans händelse
   const h = handelseNu();
   y += 4;
