@@ -311,7 +311,7 @@ const api = {
     const v = Math.max(0.1, takt()), x2 = S.kop.own.dubbel ? 1 : 2, gemMynt = v * 30;
     return { i, namn: T(MACKAR[i].namn), kvar, sek: kvar / v, sekDubbel: S.kop.own.dubbel ? null : kvar / (v * 2), sekAllt: Math.max(0, kvar - (D.KOP.allt.gems + S.gems) * gemMynt) / (v * x2) };
   },
-  erbjudande: () => (roadtripAktiv() ? { k: 'roadtrip', slut: S.erbj.roadtrip + 72 * 3600e3 } : null),
+  erbjudande: () => (roadtripAktiv() ? { k: 'roadtrip', slut: S.erbj.roadtrip + 72 * 3600e3 } : startAktiv() ? { k: 'start', slut: S.forst + START_H * 3600e3 } : null),
   vred(k, d = 1) {
     const i = Math.max(0, VRED.findIndex((v) => Math.abs(v - S.ljud[k]) < 0.05));
     S.ljud[k] = VRED[Math.max(0, Math.min(VRED.length - 1, i + d))]; st.spara(true);
@@ -386,8 +386,16 @@ function passErbjudande() {
   S.erbj.pass = { ...S.erbj.pass, [p.i]: Date.now() }; st.spara(true);
   ark.visa('pass', { fri: true }); mat(`pass_visat_${p.i}`); api.sett('dubbel'); api.sett('allt');
 }
+// rapporten p5: startpaketet de första 48 timmarna, en gång som kort och sedan överst i butiken
+const START_H = 48;
+const startAktiv = () => !S.kop.own.start && S.guide.klar && Date.now() < S.forst + START_H * 3600e3 && butik.finnsIButiken('start');
 function visaErbjudande() {
   if (ark.oppen() || guide.aktiv() || P) return;
+  if (startAktiv() && !S.erbj.startVisad && !roadtripAktiv()) {
+    S.erbj.startVisad = Date.now(); st.spara(true);
+    ark.visa('erbjudande', { k: 'start', slut: S.forst + START_H * 3600e3, fri: true }); api.sett('start');
+    return;
+  }
   if (S.kop.own.roadtrip || !S.erbj.roadtrip || spel.sett.has('roadtrip')) return;
   const slut = S.erbj.roadtrip + 72 * 3600e3;
   if (Date.now() > slut) return;

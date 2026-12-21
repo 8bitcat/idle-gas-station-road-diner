@@ -348,4 +348,6 @@ export default {
   "At your pace: {0}": "No seu ritmo: {0}",
   "There right away": "Chega na hora",
   "There in {0}": "Chega em {0}",
+  "Starter Pack": "Pacote inicial",
+  "100 gems, a pump attendant and a waitress at your station, and 30 minutes of double income.": "100 gemas, um frentista e uma garçonete no seu posto e 30 minutos de renda em dobro.",
 };

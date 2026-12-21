@@ -221,6 +221,7 @@ export function geProdukt(k) {
   if (!p.forbruk) S.kop.own[k] = true;
   if (p.gems) S.gems += p.gems;
   if (k === 'roadtrip') { S.guldpump = true; S.boost = Math.max(S.boost, Date.now()) + 2 * 3600e3; }
+  if (k === 'start') { const m = S.mackar[S.mack]; m.personal = { ...m.personal, pumpis: true, servitris: true }; S.boost = Math.max(S.boost, Date.now()) + 30 * 60e3; }
   if (k === 'allt') { S.kop.own.dubbel = true; S.kop.own.natt = true; S.kop.own.neon = true; }
   S.kopta = (S.kopta | 0) + 1;
   spara(true);

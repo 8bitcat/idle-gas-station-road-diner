@@ -202,6 +202,8 @@ export const gemsForMynt = (brist, takt) => Math.max(2, Math.ceil(brist / Math.m
 // ---------- köpen i App Store (priser i USD, USA som basland; BESLUT.md 2026-12-21) ----------
 export const KOP = {
   roadtrip: { namn: ['Road Trip Pack', 'Roadtrip-paketet'], text: ['50 gems, a golden pump that fuels twice as fast and 2 hours of double income.', '50 ädelstenar, en guldpump som tankar dubbelt så snabbt och 2 timmar dubbel intäkt.'], usd: '$1.99', gems: 50 },
+  // rapporten p5: bara de första 48 timmarna, och bara när App Store har produkten (skapas med asc-iap.mjs efter 1.0)
+  start: { namn: ['Starter Pack', 'Startpaketet'], text: ['100 gems, a pump attendant and a waitress at your station, and 30 minutes of double income.', '100 ädelstenar, en pumpskötare och en servitris på din mack och 30 minuter dubbel intäkt.'], usd: '$0.99', gems: 100 },
   dubbel: { namn: ['Double Till', 'Dubbel kassa'], text: ['All income doubled, forever.', 'All intäkt dubblas, för alltid.'], usd: '$4.99' },
   natt: { namn: ['Night Shift', 'Nattskiftet'], text: ['Your manager earns for 24 hours while you are away instead of 8.', 'Föreståndaren tjänar i 24 timmar när du är borta i stället för 8.'], usd: '$2.99' },
   gems80: { namn: ['Handful of Gems', 'Näve ädelstenar'], text: ['80 gems.', '80 ädelstenar.'], usd: '$0.99', gems: 80, forbruk: true },

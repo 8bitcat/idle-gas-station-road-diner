@@ -348,4 +348,6 @@ export default {
   "At your pace: {0}": "Omaa tahtiasi: {0}",
   "There right away": "Perillä heti",
   "There in {0}": "Perillä ajassa {0}",
+  "Starter Pack": "Aloituspaketti",
+  "100 gems, a pump attendant and a waitress at your station, and 30 minutes of double income.": "100 jalokiveä, mittarimies ja tarjoilija asemallesi sekä 30 minuuttia tuplatuloja.",
 };

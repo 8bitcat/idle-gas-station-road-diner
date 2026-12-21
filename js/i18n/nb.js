@@ -348,4 +348,6 @@ export default {
   "At your pace: {0}": "I ditt tempo: {0}",
   "There right away": "Fremme med en gang",
   "There in {0}": "Fremme om {0}",
+  "Starter Pack": "Startpakken",
+  "100 gems, a pump attendant and a waitress at your station, and 30 minutes of double income.": "100 edelstener, en pumpebetjent og en servitør på stasjonen din og 30 minutter dobbel inntekt.",
 };

@@ -348,4 +348,6 @@ export default {
   "At your pace: {0}": "In jouw tempo: {0}",
   "There right away": "Meteen daar",
   "There in {0}": "Daar over {0}",
+  "Starter Pack": "Startpakket",
+  "100 gems, a pump attendant and a waitress at your station, and 30 minutes of double income.": "100 edelstenen, een pompbediende en een serveerster bij je station en 30 minuten dubbel inkomen.",
 };

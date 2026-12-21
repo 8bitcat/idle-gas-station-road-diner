@@ -348,4 +348,6 @@ export default {
   "At your pace: {0}": "Dengan kecepatanmu: {0}",
   "There right away": "Langsung sampai",
   "There in {0}": "Sampai dalam {0}",
+  "Starter Pack": "Paket Pemula",
+  "100 gems, a pump attendant and a waitress at your station, and 30 minutes of double income.": "100 permata, petugas pompa dan pelayan di pom-mu, serta 30 menit penghasilan ganda.",
 };

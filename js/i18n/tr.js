@@ -348,4 +348,6 @@ export default {
   "At your pace: {0}": "Bu hızla: {0}",
   "There right away": "Hemen oradasın",
   "There in {0}": "{0} içinde oradasın",
+  "Starter Pack": "Başlangıç Paketi",
+  "100 gems, a pump attendant and a waitress at your station, and 30 minutes of double income.": "100 mücevher, istasyonuna bir pompacı ve bir garson, ve 30 dakika çift gelir.",
 };

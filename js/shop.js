@@ -16,6 +16,8 @@ export const prisInfo = (k) => prisTal[k] || null;
 export const senasteFel = () => felText;
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 let kopPagar = false;
+// produkten finns i App Store (priset har kommit), eller provköp på webben
+export const finnsIButiken = (k) => TEST || !!prices[k];
 export const priceText = (k) => prices[k] || (canBuy() ? KOP[k].usd : KOP[k].usd);
 
 function book(tx) {
