@@ -52,7 +52,7 @@ mack.planera(U.W);
 mack.nollstall();
 
 // det som bara lever medan appen är öppen
-const spel = { meddelanden: [], visMynt: S.mynt, vanner: [], vannerLaddar: false, flerSpel: [], sett: new Set(), versionsrad: '', notadeMal: new Set(), missT: 0, gickT: 0, kopT: {}, tipsKo: [], tipsT: -1e9, flyg: [], myntPuls: 0, fira: new Set() };
+const spel = { meddelanden: [], visMynt: S.mynt, vanner: [], vannerLaddar: false, flerSpel: [], sett: new Set(), versionsrad: '', notadeMal: new Set(), missT: 0, gickT: 0, kopT: {}, tipsKo: [], tipsT: -1e9, flyg: [], myntPuls: 0, fira: new Set(), stjFlyg: [], stjPuls: 0 };
 // tips som förklarar något visas ett i taget och lite längre, så att en ny spelare hinner läsa
 function tipsa(s, farg) { if (!spel.tipsKo.some(([x]) => x === s)) spel.tipsKo.push([s, farg]); }
 const kam = { x: 0, y: 0, dx: 0, dy: 0 };
@@ -223,7 +223,10 @@ const api = {
     meddela(T(['{0} has started working!', '{0} har börjat jobba!'], T(PERSONAL[p].namn)), F.gron0);
   },
   taMal(id) {
+    const fran = ui.ytaMed(`mal:${id}`);
     if (!st.taMal(id)) return;
+    // stjärnan flyger från knappen till mätaren uppe i menyraden (rapporten a10)
+    if (fran) spel.stjFlyg.push({ x: fran.x + fran.w / 2, y: fran.y + fran.h / 2, t: 0 });
     ljud('stjarna'); mat(`mal_${id}`);
     meddela(T(['A new star! +{0} gems', 'En ny stjärna! +{0} ädelstenar'], D.MAL_GEMS), F.gul0);
     happyMoment('stjarna', st.forstaDag());
@@ -423,6 +426,20 @@ function ritaFlyg(dt) {
   });
   spel.myntPuls = Math.max(0, spel.myntPuls - dt);
 }
+function ritaStjFlyg(dt) {
+  spel.stjPuls = Math.max(0, spel.stjPuls - dt);
+  if (!spel.stjFlyg.length) return;
+  const tx = U.bx + 3 + 112 + 6, ty = U.uppe + 8 + 5;
+  spel.stjFlyg = spel.stjFlyg.filter((f) => {
+    f.t += dt;
+    const k = Math.min(1, f.t / 0.7), e = k * k * (3 - 2 * k);
+    const x = f.x + (tx - f.x) * e + Math.sin(k * Math.PI) * 30, y = f.y + (ty - f.y) * e;
+    for (let i = 1; i <= 3; i++) { const kk = Math.max(0, k - i * 0.06), ee = kk * kk * (3 - 2 * kk); fyll(Math.round(f.x + (tx - f.x) * ee + Math.sin(kk * Math.PI) * 30), Math.round(f.y + (ty - f.y) * ee), 2, 2, i === 1 ? F.gul0 : F.gul1); }
+    rita(G.ikon('stjarna', 12), Math.round(x - 6), Math.round(y - 6));
+    if (k >= 1) { spel.stjPuls = 0.35; return false; }
+    return true;
+  });
+}
 function ritaHud() {
   const y = U.uppe, x0 = U.bx + 3, py = y + 8;
   fyll(0, 0, U.W, y + HUD_H, F.natt3);
@@ -439,10 +456,10 @@ function ritaHud() {
   piller(x0, 66, 'mynt', tal(spel.visMynt), 'hud:mynt', () => ark.visa('butik'));
   piller(x0 + 69, 40, 'gem', tal(S.gems), 'hud:gems', () => ark.visa('butik', { fokus: 'gems' }));
   // stjärnmätaren: det riktiga antalet (fler än tio när macken är klar)
-  const sx = x0 + 112, m = M(), K = D.STJARNOR_KRAV;
-  rita(G.ikon('stjarna', 12), sx, py - 1);
-  skriv(m.stjarnor < K ? `${m.stjarnor}/${K}` : `${m.stjarnor}`, sx + 14, py, { color: F.gul0 });
-  matare(sx, py + 12, 34, 4, m.stjarnor / K, F.gul1, F.natt4);
+  const sx = x0 + 112, m = M(), K = D.STJARNOR_KRAV, visa = m.stjarnor - spel.stjFlyg.length, puls = spel.stjPuls > 0 ? Math.round(Math.sin((0.35 - spel.stjPuls) / 0.35 * Math.PI) * 2) : 0;
+  rita(G.ikon('stjarna', 12), sx, py - 1 - puls);
+  skriv(visa < K ? `${visa}/${K}` : `${visa}`, sx + 14, py - puls, { color: puls ? F.vit : F.gul0 });
+  matare(sx, py + 12, 34, 4, visa / K, puls ? F.gul0 : F.gul1, F.natt4);
   yta('hud:stjarnor', sx, py - 4, 36, 24, () => ark.visa('mal'), { marg: 2 });
   const bw = 28, bx = U.bx + U.bw - 2 * bw - 5;
   hudKnapp('hud:butik', bx, y + 2, bw, HUD_H - 5, 'butik', T(['Shop', 'Butik']), 'tur', () => ark.visa('butik'));
@@ -620,6 +637,7 @@ function ruta(nu) {
   ritaPlaceringsText();
   ritaMeddelanden();
   ark.ritaArk(t);
+  ritaStjFlyg(dt);
   guide.rita(t);
   ui.ytorKlara();
   requestAnimationFrame(ruta);

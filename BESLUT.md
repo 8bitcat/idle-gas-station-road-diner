@@ -48,3 +48,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - a7 Medan en bil tankar hänger en slang från pumpen till bilen, och vid laddaren en kabel med grön kontakt.
 - a8 Luftstationen får en röd slang till bilen och ett litet däck vid hjulet som växer i takt med mätaren.
 - a9 Bygge och uppgradering firas: stationen studsar, damm vid foten och stjärnor som stiger. Vid uppgradering studsar nivån i rutan direkt, och firningen i macken (med en «Nivå N»-lapp per sort) kommer när rutan stängs, så att den inte flyter bakom rutan.
+- a10 När ett mål hämtas flyger stjärnan i en båge med ett litet spår från knappen till stjärnmätaren. Mätaren räknar den först när den kommer fram och studsar då.
