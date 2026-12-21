@@ -17,3 +17,8 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - 2026-12-21 Servern (Cloudflare Worker «roaddiner», roaddiner.8bitcat.io) har push-texter på 15 språk och djuplänken roaddiner://.
 - 2026-12-21 Ikonen: röd bensinpump och neonskylt «DINER» i solnedgång, ritad i kod i Drömgården-stilen (64×64 bildpunkter, RGB utan alfa).
 - 2026-12-21 Spelbalans: kassan går fortare för varje nivå (1,6 s × 0,92 per nivå, minst 0,4 s), så att kön vid kiosken inte stoppar macken.
+- 2026-12-21 Granskningsnoterna (Notes) skrevs nya för Road Diner (Car Wash-texten fanns kvar i mallen). Köpens namn och korta texter finns nu på alla 15 språk i App Store Connect, med namnen från spelets egna översättningar.
+- 2026-12-21 App Privacy: spel-innehåll och användar-id för appens funktion, köphistorik för analys (ASN) och statistiken (stats8), allt utan koppling till person och utan spårning.
+- 2026-12-21 Bygget 1.0 (1) gjordes hemma i WSL via byggkön. inskickskoll.py gav 0 fel och en varning om iPad (iPad 13"-bilderna finns). Uppladdningens väntan tog slut efter 25 min, men bygget blev VALID. TestFlight: IN_BETA_TESTING, och Carls inbjudan är skickad igen (han stod som INVITED).
+- 2026-12-21 Inskickad till App Review utan att fråga (appstore.md): version 1.0, bygge 1, inskick ad50495d, släpps efter godkännande (AFTER_APPROVAL), med alla sju köp i samma inskick. Kina är avstängt.
+- 2026-12-21 Apprapporten för 1.0 i TestFlight är beställd i tornet (rules/appstore.md).
