@@ -642,9 +642,10 @@ export function ritaObjekt(obj, ox, oy, t, add, spoke = false) {
       break;
     case 'lastbil': rita(G.lastbilsplan(), x, y); break;
     case 'bensin': case 'diesel':
-      add(bot - 4, alfa(() => { rita(G.ofarligOn(14), x + 1, bot - 8); rita(G.pump(obj.k, niva(obj.k), S.guldpump, jobbar ? 1 : 0), x + 3, bot - 26); })); break;
-    case 'ladd': add(bot - 4, alfa(() => rita(G.laddstolpe(jobbar), x + 4, bot - 22))); break;
-    case 'luft': add(bot - 4, alfa(() => rita(G.luftstation(jobbar), x + 3, bot - 22))); break;
+      add(bot - 4, alfa(() => { rita(G.ofarligOn(14), x + 1, bot - 8); rita(G.pump(obj.k, niva(obj.k), S.guldpump, jobbar ? 1 : 0), x + 3, bot - 26); }));
+      if (jobbar && !spoke) slang(add, x, bot, b, ox, oy, 'slang'); break;
+    case 'ladd': add(bot - 4, alfa(() => rita(G.laddstolpe(jobbar), x + 4, bot - 22))); if (jobbar && !spoke) slang(add, x, bot, b, ox, oy, 'kabel'); break;
+    case 'luft': add(bot - 4, alfa(() => rita(G.luftstation(jobbar), x + 3, bot - 22))); if (jobbar && !spoke) slang(add, x, bot, b, ox, oy, 'luft'); break;
     case 'dekor': add(bot - 2, alfa(() => { const c = dekorBild(obj.d); rita(c, x + ((RUTA - c.width) >> 1), bot - c.height - 1); })); break;
     default: break;
   }
@@ -683,6 +684,32 @@ function dinerGaster(dx, dy, t) {
   rita(G.figur('servitris', 0, 'n', Math.floor(t * 2) % 2 ? 0 : 2), dx + hem, dy + 42);
 }
 let servering = null;
+// slangen från pumpen, laddkabeln eller luftslangen till bilen medan den jobbar (rapporten a7/a8): en hängande båge
+// i 1 bildpunkt. Luftslangen slutar i ett litet däck som pumpas upp i takt med mätaren.
+function slang(add, x, bot, b, ox, oy, sort) {
+  if (!b || b.typ === 'lastbil') return;
+  const [w, h] = G.fordonMatt(b.typ, b.vy), bx = ox + b.x, by = oy + b.y, mitt = x + RUTA / 2, vanster = bx < mitt;
+  const x0 = vanster ? x + 3 : x + 13, y0 = bot - (sort === 'luft' ? 14 : 19);
+  const x1 = Math.round(bx + (vanster ? 1 : -1) * (b.vy === 'h' ? w / 2 - 7 : w / 2 - 5)), y1 = Math.round(sort === 'luft' ? by - 1 : by - 4);
+  const farg = sort === 'kabel' ? '#3a3a44' : sort === 'luft' ? '#c8403a' : '#2a1c1e', ljus = sort === 'kabel' ? '#6a6a78' : sort === 'luft' ? '#e8604c' : '#4a4240';
+  add(Math.max(bot, by + h / 2) + 1, () => {
+    const n = Math.max(6, Math.abs(x1 - x0) + Math.abs(y1 - y0)), hang = 8;
+    let fore = null;
+    for (let i = 0; i <= n; i++) {
+      const k = i / n, px = Math.round(x0 + (x1 - x0) * k), py = Math.round(y0 + (y1 - y0) * k + Math.sin(k * Math.PI) * hang);
+      if (fore && fore[0] === px && fore[1] === py) continue;
+      fyll(px, py, 1, 1, farg); if (i % 3 === 0) fyll(px, py - 1, 1, 1, ljus);
+      fore = [px, py];
+    }
+    if (sort === 'kabel') { fyll(x1 - 1, y1 - 1, 3, 3, '#2a1c1e'); fyll(x1, y1, 1, 1, '#7ad070'); }
+    else if (sort === 'slang') { fyll(x1 - 1, y1 - 1, 3, 2, '#776e68'); }
+    else {
+      const r = 2 + Math.round(Math.min(1, b.tank || 0) * 2), dx = x1 + (vanster ? -4 : 4), dy = y1 + 3;
+      for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r + 1) fyll(dx + xx, dy + yy, 1, 1, xx * xx + yy * yy >= (r - 1) * (r - 1) ? '#302828' : '#4a4240');
+      fyll(dx, dy, 1, 1, '#a39a90');
+    }
+  });
+}
 // mekanikern och tvättaren vid sin station (rapporten a6). När en bil är inne jobbar de i tre bilder: mekanikern
 // vänd mot porten med skiftnyckeln som blänker, tvättaren med en svamp som går upp och ner.
 function personalVid(roll, x, bot, jobbar, t) {
