@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "title": "The station is open",
-  "zip": "app-paket/roaddiner-1.0.0.zip",
-  "sha256": ""
+  "version": "1.0.1",
+  "title": "Away income is paid after a restart",
+  "zip": "app-paket/roaddiner-1.0.1.zip",
+  "sha256": "91a9e84b47b357331bc2db47e9e5e6245370377329ae79aa4a9c25728328d07b"
 }
