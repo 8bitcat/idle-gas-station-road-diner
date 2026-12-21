@@ -24,7 +24,7 @@ const persistN = () => { try { localStorage.setItem(KEY, JSON.stringify(N)); } c
 export const DAGTEXT = [
   ['The coffee is on at the diner, and your daily gift is waiting!', 'Kaffet är på i dinern, och dagens gåva väntar!'],
   ['A dusty pickup just rolled in from the desert. Your daily gift is waiting too!', 'En dammig pickup rullade just in från öknen. Dagens gåva väntar också!'],
-  ['Aunt Majken saved you a stack of pancakes. Come and get your gift!', 'Faster Majken har sparat en hög pannkakor åt dig. Kom och hämta gåvan!'],
+  ['Aunt Rosie saved you a stack of pancakes. Come and get your gift!', 'Faster Rosie har sparat en hög pannkakor åt dig. Kom och hämta gåvan!'],
   ['The sun is up over the desert road, and the first cars are queuing.', 'Solen är uppe över ökenvägen, och de första bilarna köar redan.'],
   ['Truckers are asking for the best diner on the road. Your gift is waiting!', 'Chaufförerna frågar efter vägens bästa diner. Gåvan väntar!'],
 ];

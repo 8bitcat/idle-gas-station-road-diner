@@ -1,4 +1,4 @@
-// Road Diner – guiden. Majken, som drev macken förut, visar de första stegen. Varje steg pekar på en riktig knapp
+// Road Diner – guiden. Rosie, som drev macken förut, visar de första stegen. Varje steg pekar på en riktig knapp
 // i spelet: resten av skärmen tonas ner, knappen lyser, och guiden går vidare först när spelaren trycker på just den
 // (ingen «Nästa» på steg som pekar på något). Guiden kan hoppas över och visas igen från inställningarna.
 import { S, spara } from './state.js';
@@ -8,7 +8,7 @@ import { g, U, F, fyll, kakel, kort, stycke, hojdFor, knapp, ritadYta, baraDessa
 
 // mal: tryckytan steget pekar på (* = början av id:t) · redo: när steget kan visas (annars väntar guiden)
 const STEG = [
-  { id: 'tanka', mal: 'st:bensin:*', text: ['Hi, I\'m Majken! This old station is yours now. A car is at the pump: tap the pump to fill it up.', 'Hej, jag heter Majken! Den här gamla macken är din nu. En bil står vid pumpen: tryck på pumpen för att tanka den.'], venta: ['Here comes your first customer...', 'Här kommer din första kund...'] },
+  { id: 'tanka', mal: 'st:bensin:*', text: ['Hi, I\'m Rosie! This old station is yours now. A car is at the pump: tap the pump to fill it up.', 'Hej, jag heter Rosie! Den här gamla macken är din nu. En bil står vid pumpen: tryck på pumpen för att tanka den.'], venta: ['Here comes your first customer...', 'Här kommer din första kund...'] },
   { id: 'kassa', mal: 'hus:kiosk', text: ['The driver pays inside the shop. Tap the shop to ring it up faster!', 'Föraren betalar inne i kiosken. Tryck på kiosken så går det fortare!'], venta: ['Now the driver walks to the till...', 'Nu går föraren till kassan...'] },
   { id: 'bygg', mal: 'bar:bygg', text: ['Here are some coins from me. Let\'s build a second pump: open Build.', 'Här får du lite mynt av mig. Nu bygger vi en pump till: öppna Bygg.'] },
   { id: 'pump', mal: 'bygg:bensin', text: ['Pick a petrol pump.', 'Välj en bensinpump.'] },
@@ -57,7 +57,7 @@ export function rita(t) {
     fyll(px - 3, py - 1, 7, 1, F.kontur); fyll(px - 2, py, 5, 1, F.kontur); fyll(px - 1, py + 1, 3, 1, F.kontur);
     fyll(px - 2, py - 1, 5, 1, F.gul0); fyll(px - 1, py, 3, 1, F.gul0); fyll(px, py + 1, 1, 1, F.gul0);
   }
-  // Majkens pratbubbla: över eller under den utpekade knappen
+  // Rosies pratbubbla: över eller under den utpekade knappen
   const text = T(klar ? s.text : s.venta || s.text);
   const bw = Math.min(U.bw - 12, 220), bx = Math.round((U.W - bw) / 2), th = hojdFor(text, bw - 36);
   const bh = Math.max(40, th + 30);

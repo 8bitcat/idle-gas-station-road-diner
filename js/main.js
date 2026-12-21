@@ -1,4 +1,4 @@
-// Road Diner – spelets nav. Du tar över Majkens gamla mack vid ökenvägen och bygger den till en vägkrog:
+// Road Diner – spelets nav. Du tar över Rosies gamla mack vid ökenvägen och bygger den till en vägkrog:
 // bensin, diesel, el, luft, biltvätt, verkstad, kiosk och diner. Allt ställs ut fritt på tomten, och bilarna hittar
 // själva vägen dit. Skärmen: instrumentbrädan överst (mynt, ädelstenar, stjärnor, butik, inställningar), macken i
 // mitten och fem knappar längst ner (Bygg, Personal, Mål, Kartan, Gåvan).

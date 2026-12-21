@@ -1,0 +1,1070 @@
+[
+ {
+  "en": "Cactus Corner",
+  "sv": "Kaktushörnet"
+ },
+ {
+  "en": "Mountain Pass",
+  "sv": "Bergspasset"
+ },
+ {
+  "en": "Coast Road",
+  "sv": "Kustvägen"
+ },
+ {
+  "en": "Big City",
+  "sv": "Storstaden"
+ },
+ {
+  "en": "Petrol Pump",
+  "sv": "Bensinpump"
+ },
+ {
+  "en": "Cars and motorbikes fill up with petrol here.",
+  "sv": "Bilar och motorcyklar tankar bensin här."
+ },
+ {
+  "en": "Diesel Pump",
+  "sv": "Dieselpump"
+ },
+ {
+  "en": "Pickups, campers and big rigs fill up with diesel.",
+  "sv": "Pickuper, husbilar och långtradare tankar diesel."
+ },
+ {
+  "en": "EV Charger",
+  "sv": "Laddstolpe"
+ },
+ {
+  "en": "Electric cars charge here, and their drivers love the diner.",
+  "sv": "Elbilar laddar här, och förarna älskar dinern."
+ },
+ {
+  "en": "Air Station",
+  "sv": "Luftstation"
+ },
+ {
+  "en": "Soft tyres get pumped up. Quick coins!",
+  "sv": "Mjuka däck pumpas upp. Snabba mynt!"
+ },
+ {
+  "en": "Car Wash",
+  "sv": "Biltvätt"
+ },
+ {
+  "en": "Dusty cars drive in for foam and brushes.",
+  "sv": "Dammiga bilar kör in för skum och borstar."
+ },
+ {
+  "en": "Garage",
+  "sv": "Verkstad"
+ },
+ {
+  "en": "Smoking engines get fixed, and repairs pay well.",
+  "sv": "Rykande motorer lagas, och lagningar betalar bra."
+ },
+ {
+  "en": "Shop & Till",
+  "sv": "Kiosk och kassa"
+ },
+ {
+  "en": "Drivers pay here, tip more and grab snacks.",
+  "sv": "Förarna betalar här, ger mer dricks och köper godis."
+ },
+ {
+  "en": "Diner",
+  "sv": "Diner"
+ },
+ {
+  "en": "Hungry drivers order pancakes and coffee. More tables and better food.",
+  "sv": "Hungriga förare beställer pannkakor och kaffe. Fler bord och godare mat."
+ },
+ {
+  "en": "Truck Stop",
+  "sv": "Lastbilsparkering"
+ },
+ {
+  "en": "Big rigs park here and the truckers eat a lot.",
+  "sv": "Långtradare parkerar här och chaufförerna äter mycket."
+ },
+ {
+  "en": "Cactus",
+  "sv": "Kaktus"
+ },
+ {
+  "en": "Flower Box",
+  "sv": "Blomlåda"
+ },
+ {
+  "en": "Bench",
+  "sv": "Bänk"
+ },
+ {
+  "en": "Street Lamp",
+  "sv": "Gatlykta"
+ },
+ {
+  "en": "Route Sign",
+  "sv": "Vägskylt"
+ },
+ {
+  "en": "Palm Tree",
+  "sv": "Palm"
+ },
+ {
+  "en": "car",
+  "sv": "bil"
+ },
+ {
+  "en": "motorbike",
+  "sv": "motorcykel"
+ },
+ {
+  "en": "camper",
+  "sv": "husbil"
+ },
+ {
+  "en": "pickup",
+  "sv": "pickup"
+ },
+ {
+  "en": "jeep",
+  "sv": "jeep"
+ },
+ {
+  "en": "surf van",
+  "sv": "surfbuss"
+ },
+ {
+  "en": "taxi",
+  "sv": "taxi"
+ },
+ {
+  "en": "electric car",
+  "sv": "elbil"
+ },
+ {
+  "en": "big rig",
+  "sv": "långtradare"
+ },
+ {
+  "en": "vintage car",
+  "sv": "veteranbil"
+ },
+ {
+  "en": "Pump Attendant",
+  "sv": "Pumpskötare"
+ },
+ {
+  "en": "Starts every tank and pumps up the tyres by herself.",
+  "sv": "Startar varje tankning och pumpar däcken själv."
+ },
+ {
+  "en": "Waitress",
+  "sv": "Servitris"
+ },
+ {
+  "en": "Serves pancakes and coffee without a tap.",
+  "sv": "Serverar pannkakor och kaffe utan att du trycker."
+ },
+ {
+  "en": "Mechanic",
+  "sv": "Mekaniker"
+ },
+ {
+  "en": "Fixes smoking engines by himself.",
+  "sv": "Lagar rykande motorer själv."
+ },
+ {
+  "en": "Washer",
+  "sv": "Tvättare"
+ },
+ {
+  "en": "Washes twice as fast with a sponge and a hose.",
+  "sv": "Tvättar dubbelt så fort med svamp och slang."
+ },
+ {
+  "en": "Station Manager",
+  "sv": "Föreståndare"
+ },
+ {
+  "en": "Runs the station while you are away: up to 8 hours of income.",
+  "sv": "Sköter macken när du är borta: upp till 8 timmars intäkt."
+ },
+ {
+  "en": "Fill up {0} vehicles",
+  "sv": "Tanka {0} fordon"
+ },
+ {
+  "en": "Place a second petrol pump",
+  "sv": "Ställ ut en andra bensinpump"
+ },
+ {
+  "en": "Open the diner",
+  "sv": "Öppna dinern"
+ },
+ {
+  "en": "Serve {0} meals",
+  "sv": "Servera {0} måltider"
+ },
+ {
+  "en": "Build an air station",
+  "sv": "Bygg en luftstation"
+ },
+ {
+  "en": "Hire a pump attendant",
+  "sv": "Anställ en pumpskötare"
+ },
+ {
+  "en": "Build a diesel pump",
+  "sv": "Bygg en dieselpump"
+ },
+ {
+  "en": "Fill up {0} campers",
+  "sv": "Tanka {0} husbilar"
+ },
+ {
+  "en": "Decorate with {0} things",
+  "sv": "Pynta med {0} saker"
+ },
+ {
+  "en": "Upgrade the petrol pumps to level {0}",
+  "sv": "Uppgradera bensinpumparna till nivå {0}"
+ },
+ {
+  "en": "Build the car wash",
+  "sv": "Bygg biltvätten"
+ },
+ {
+  "en": "Hire a station manager",
+  "sv": "Anställ en föreståndare"
+ },
+ {
+  "en": "Wash {0} cars",
+  "sv": "Tvätta {0} bilar"
+ },
+ {
+  "en": "Open the garage",
+  "sv": "Öppna verkstaden"
+ },
+ {
+  "en": "Fix {0} cars",
+  "sv": "Laga {0} bilar"
+ },
+ {
+  "en": "Earn {0} coins",
+  "sv": "Tjäna {0} mynt"
+ },
+ {
+  "en": "Build an EV charger",
+  "sv": "Bygg en laddstolpe"
+ },
+ {
+  "en": "Charge {0} electric cars",
+  "sv": "Ladda {0} elbilar"
+ },
+ {
+  "en": "Build the truck stop",
+  "sv": "Bygg lastbilsparkeringen"
+ },
+ {
+  "en": "Fill up {0} big rigs",
+  "sv": "Tanka {0} långtradare"
+ },
+ {
+  "en": "Have 4 petrol pumps",
+  "sv": "Ha 4 bensinpumpar"
+ },
+ {
+  "en": "Upgrade the diner to level {0}",
+  "sv": "Uppgradera dinern till nivå {0}"
+ },
+ {
+  "en": "Fill up {0} vehicles today",
+  "sv": "Tanka {0} fordon i dag"
+ },
+ {
+  "en": "Fill up {0} campers today",
+  "sv": "Tanka {0} husbilar i dag"
+ },
+ {
+  "en": "Fill up {0} motorbikes today",
+  "sv": "Tanka {0} motorcyklar i dag"
+ },
+ {
+  "en": "Serve {0} meals today",
+  "sv": "Servera {0} måltider i dag"
+ },
+ {
+  "en": "Pour {0} cups of coffee today",
+  "sv": "Häll upp {0} koppar kaffe i dag"
+ },
+ {
+  "en": "Serve {0} pancakes today",
+  "sv": "Servera {0} pannkakor i dag"
+ },
+ {
+  "en": "Help out {0} times by hand",
+  "sv": "Hjälp till {0} gånger för hand"
+ },
+ {
+  "en": "Make {0} upgrades today",
+  "sv": "Gör {0} uppgraderingar i dag"
+ },
+ {
+  "en": "Wash {0} cars today",
+  "sv": "Tvätta {0} bilar i dag"
+ },
+ {
+  "en": "Pump up {0} tyres today",
+  "sv": "Pumpa {0} däck i dag"
+ },
+ {
+  "en": "Camper Caravan",
+  "sv": "Husbilskaravanen"
+ },
+ {
+  "en": "Campers everywhere, and they tip double!",
+  "sv": "Husbilar överallt, och de ger dubbel dricks!"
+ },
+ {
+  "en": "Vintage Car Rally",
+  "sv": "Veteranbilsrallyt"
+ },
+ {
+  "en": "Shiny vintage cars roll in and pay triple!",
+  "sv": "Blanka veteranbilar rullar in och betalar trefaldigt!"
+ },
+ {
+  "en": "Truck Convoy",
+  "sv": "Lastbilskonvojen"
+ },
+ {
+  "en": "A convoy of hungry truckers. The diner pays double!",
+  "sv": "En konvoj hungriga chaufförer. Dinern betalar dubbelt!"
+ },
+ {
+  "en": "Road Trip Pack",
+  "sv": "Roadtrip-paketet"
+ },
+ {
+  "en": "50 gems, a golden pump that fuels twice as fast and 2 hours of double income.",
+  "sv": "50 ädelstenar, en guldpump som tankar dubbelt så snabbt och 2 timmar dubbel intäkt."
+ },
+ {
+  "en": "Double Till",
+  "sv": "Dubbel kassa"
+ },
+ {
+  "en": "All income doubled, forever.",
+  "sv": "All intäkt dubblas, för alltid."
+ },
+ {
+  "en": "Night Shift",
+  "sv": "Nattskiftet"
+ },
+ {
+  "en": "Your manager earns for 24 hours while you are away instead of 8.",
+  "sv": "Föreståndaren tjänar i 24 timmar när du är borta i stället för 8."
+ },
+ {
+  "en": "Handful of Gems",
+  "sv": "Näve ädelstenar"
+ },
+ {
+  "en": "80 gems.",
+  "sv": "80 ädelstenar."
+ },
+ {
+  "en": "Bag of Gems",
+  "sv": "Påse ädelstenar"
+ },
+ {
+  "en": "250 gems.",
+  "sv": "250 ädelstenar."
+ },
+ {
+  "en": "Chest of Gems",
+  "sv": "Kista ädelstenar"
+ },
+ {
+  "en": "1,300 gems.",
+  "sv": "1 300 ädelstenar."
+ },
+ {
+  "en": "The Whole Road",
+  "sv": "Hela vägen"
+ },
+ {
+  "en": "Double Till, Night Shift, 3,000 gems, neon signs and vintage cars as customers.",
+  "sv": "Dubbel kassa, Nattskiftet, 3 000 ädelstenar, neonskyltar och veteranbilar som kunder."
+ },
+ {
+  "en": "Hi, I'm Rosie! This old station is yours now. A car is at the pump: tap the pump to fill it up.",
+  "sv": "Hej, jag heter Rosie! Den här gamla macken är din nu. En bil står vid pumpen: tryck på pumpen för att tanka den."
+ },
+ {
+  "en": "Here comes your first customer...",
+  "sv": "Här kommer din första kund..."
+ },
+ {
+  "en": "The driver pays inside the shop. Tap the shop to ring it up faster!",
+  "sv": "Föraren betalar inne i kiosken. Tryck på kiosken så går det fortare!"
+ },
+ {
+  "en": "Now the driver walks to the till...",
+  "sv": "Nu går föraren till kassan..."
+ },
+ {
+  "en": "Here are some coins from me. Let's build a second pump: open Build.",
+  "sv": "Här får du lite mynt av mig. Nu bygger vi en pump till: öppna Bygg."
+ },
+ {
+  "en": "Pick a petrol pump.",
+  "sv": "Välj en bensinpump."
+ },
+ {
+  "en": "Drag it where you like. The cars find their own way to it. Then tap Place.",
+  "sv": "Dra den dit du vill. Bilarna hittar själva dit. Tryck sedan på Placera."
+ },
+ {
+  "en": "Goals give stars. Ten stars open the next station down the road. Open Goals!",
+  "sv": "Mål ger stjärnor. Tio stjärnor öppnar nästa mack längs vägen. Öppna Mål!"
+ },
+ {
+  "en": "Skip guide",
+  "sv": "Hoppa över"
+ },
+ {
+  "en": "Cars are queuing on the road! More pumps bring more customers.",
+  "sv": "Bilarna köar på vägen! Fler pumpar ger fler kunder."
+ },
+ {
+  "en": "A guest got tired of waiting. Tap the orders, or hire a waitress!",
+  "sv": "En gäst tröttnade på att vänta. Tryck på beställningarna, eller anställ en servitris!"
+ },
+ {
+  "en": "No room left! Move things to make space.",
+  "sv": "Ingen plats kvar! Flytta saker för att få plats."
+ },
+ {
+  "en": "Built!",
+  "sv": "Byggd!"
+ },
+ {
+  "en": "Thank you!",
+  "sv": "Tack!"
+ },
+ {
+  "en": "Double income for {0} minutes!",
+  "sv": "Dubbel intäkt i {0} minuter!"
+ },
+ {
+  "en": "A camper caravan is on its way!",
+  "sv": "En husbilskaravan är på väg!"
+ },
+ {
+  "en": "Purchases are in the App Store version.",
+  "sv": "Köpen finns i App Store-versionen."
+ },
+ {
+  "en": "You already own it.",
+  "sv": "Du har det redan."
+ },
+ {
+  "en": "The purchase did not go through. Try again later.",
+  "sv": "Köpet gick inte igenom. Försök igen senare."
+ },
+ {
+  "en": "Purchases restored!",
+  "sv": "Köpen är återställda!"
+ },
+ {
+  "en": "Nothing to restore.",
+  "sv": "Inget att återställa."
+ },
+ {
+  "en": "Level {0}",
+  "sv": "Nivå {0}"
+ },
+ {
+  "en": "{0} has started working!",
+  "sv": "{0} har börjat jobba!"
+ },
+ {
+  "en": "A new star! +{0} gems",
+  "sv": "En ny stjärna! +{0} ädelstenar"
+ },
+ {
+  "en": "{0} is open on the map!",
+  "sv": "{0} har öppnat på kartan!"
+ },
+ {
+  "en": "A new station down the road! Everything here pays x{0}. Your old stations keep earning if they have a manager.",
+  "sv": "En ny mack längs vägen! Allt här betalar x{0}. De gamla mackarna tjänar vidare om de har en föreståndare."
+ },
+ {
+  "en": "{0} gems!",
+  "sv": "{0} ädelstenar!"
+ },
+ {
+  "en": "{0} coins!",
+  "sv": "{0} mynt!"
+ },
+ {
+  "en": "(Your streak was saved this week.)",
+  "sv": "(Din svit räddades den här veckan.)"
+ },
+ {
+  "en": "Day {0}",
+  "sv": "Dag {0}"
+ },
+ {
+  "en": "No connection right now.",
+  "sv": "Ingen uppkoppling just nu."
+ },
+ {
+  "en": "Friend added!",
+  "sv": "Kompisen är tillagd!"
+ },
+ {
+  "en": "That is your own code.",
+  "sv": "Det är din egen kod."
+ },
+ {
+  "en": "No player has that code.",
+  "sv": "Ingen spelare har den koden."
+ },
+ {
+  "en": "Good luck out on the road!",
+  "sv": "Lycka till ute på vägen!"
+ },
+ {
+  "en": "Build",
+  "sv": "Bygg"
+ },
+ {
+  "en": "Staff",
+  "sv": "Folk"
+ },
+ {
+  "en": "Goals",
+  "sv": "Mål"
+ },
+ {
+  "en": "Map",
+  "sv": "Karta"
+ },
+ {
+  "en": "Gift",
+  "sv": "Gåva"
+ },
+ {
+  "en": "Cancel",
+  "sv": "Avbryt"
+ },
+ {
+  "en": "Place",
+  "sv": "Placera"
+ },
+ {
+  "en": "Move here",
+  "sv": "Flytta hit"
+ },
+ {
+  "en": "Done moving",
+  "sv": "Klar med flytten"
+ },
+ {
+  "en": "Drag to choose a spot",
+  "sv": "Dra för att välja plats"
+ },
+ {
+  "en": "The cars can't get there",
+  "sv": "Bilarna kommer inte dit"
+ },
+ {
+  "en": "Tap something to move it",
+  "sv": "Tryck på något för att flytta det"
+ },
+ {
+  "en": "A new day on the road! New daily goals.",
+  "sv": "En ny dag på vägen! Nya dagsmål."
+ },
+ {
+  "en": "Goal done! Collect your star in Goals.",
+  "sv": "Målet klart! Hämta stjärnan under Mål."
+ },
+ {
+  "en": "Hire a manager to earn while you are away!",
+  "sv": "Anställ en föreståndare så tjänar du även när du är borta!"
+ },
+ {
+  "en": "update ready",
+  "sv": "uppdatering klar"
+ },
+ {
+  "en": "Welcome back!",
+  "sv": "Välkommen tillbaka!"
+ },
+ {
+  "en": "The truckers missed you! A welcome-back gift: {0} coins.",
+  "sv": "Chaufförerna har saknat dig! En välkommen tillbaka-gåva: {0} mynt."
+ },
+ {
+  "en": "The coffee is on at the diner, and your daily gift is waiting!",
+  "sv": "Kaffet är på i dinern, och dagens gåva väntar!"
+ },
+ {
+  "en": "A dusty pickup just rolled in from the desert. Your daily gift is waiting too!",
+  "sv": "En dammig pickup rullade just in från öknen. Dagens gåva väntar också!"
+ },
+ {
+  "en": "Aunt Rosie saved you a stack of pancakes. Come and get your gift!",
+  "sv": "Faster Rosie har sparat en hög pannkakor åt dig. Kom och hämta gåvan!"
+ },
+ {
+  "en": "The sun is up over the desert road, and the first cars are queuing.",
+  "sv": "Solen är uppe över ökenvägen, och de första bilarna köar redan."
+ },
+ {
+  "en": "Truckers are asking for the best diner on the road. Your gift is waiting!",
+  "sv": "Chaufförerna frågar efter vägens bästa diner. Gåvan väntar!"
+ },
+ {
+  "en": "The till is full! {0} hours of income are waiting at {1}: {2} coins.",
+  "sv": "Kassan är full! {0} timmars intäkt väntar vid {1}: {2} mynt."
+ },
+ {
+  "en": "{0} is coming down the road! {1}",
+  "sv": "{0} kommer längs vägen! {1}"
+ },
+ {
+  "en": "The queue at the pumps is getting long. A welcome-back gift is waiting!",
+  "sv": "Kön vid pumparna börjar bli lång. En välkommen-tillbaka-gåva väntar!"
+ },
+ {
+  "en": "Hungry drivers all along the desert road! Time to open the diner again?",
+  "sv": "Hungriga förare längs hela ökenvägen! Dags att öppna dinern igen?"
+ },
+ {
+  "en": "Road Map",
+  "sv": "Vägkartan"
+ },
+ {
+  "en": "Daily Gift",
+  "sv": "Dagens gåva"
+ },
+ {
+  "en": "Shop",
+  "sv": "Butik"
+ },
+ {
+  "en": "Settings",
+  "sv": "Inställningar"
+ },
+ {
+  "en": "Language",
+  "sv": "Språk"
+ },
+ {
+  "en": "Friends",
+  "sv": "Kompisar"
+ },
+ {
+  "en": "More Games",
+  "sv": "Fler spel"
+ },
+ {
+  "en": "Stay in the loop?",
+  "sv": "Vill du veta?"
+ },
+ {
+  "en": "Not enough coins",
+  "sv": "Mynten räcker inte"
+ },
+ {
+  "en": "Friend code",
+  "sv": "Kompiskod"
+ },
+ {
+  "en": "Move things around",
+  "sv": "Flytta saker"
+ },
+ {
+  "en": "Stations and buildings",
+  "sv": "Stationer och hus"
+ },
+ {
+  "en": "Full",
+  "sv": "Fullt"
+ },
+ {
+  "en": "Decorations (+1% tips each)",
+  "sv": "Pynt (+1 % dricks var)"
+ },
+ {
+  "en": "Fill-up time",
+  "sv": "Tanktid"
+ },
+ {
+  "en": "Charge time",
+  "sv": "Laddtid"
+ },
+ {
+  "en": "Pump time",
+  "sv": "Pumptid"
+ },
+ {
+  "en": "Wash time",
+  "sv": "Tvättid"
+ },
+ {
+  "en": "Repair time",
+  "sv": "Lagningstid"
+ },
+ {
+  "en": "Till time",
+  "sv": "Kassatid"
+ },
+ {
+  "en": "Tips",
+  "sv": "Dricks"
+ },
+ {
+  "en": "Tables",
+  "sv": "Bord"
+ },
+ {
+  "en": "Pays",
+  "sv": "Betalar"
+ },
+ {
+  "en": "Upgrade to level {0}",
+  "sv": "Uppgradera till nivå {0}"
+ },
+ {
+  "en": "Top level!",
+  "sv": "Högsta nivån!"
+ },
+ {
+  "en": "Build another ({0}/{1})",
+  "sv": "Bygg en till ({0}/{1})"
+ },
+ {
+  "en": "Move it",
+  "sv": "Flytta den"
+ },
+ {
+  "en": "Hired",
+  "sv": "Anställd"
+ },
+ {
+  "en": "Build the {0} first",
+  "sv": "Bygg {0} först"
+ },
+ {
+  "en": "Staff work by themselves, so you do not have to tap.",
+  "sv": "Personalen jobbar själv, så du slipper trycka."
+ },
+ {
+  "en": "Stars {0}/{1}",
+  "sv": "Stjärnor {0}/{1}"
+ },
+ {
+  "en": "{0} more opens {1}",
+  "sv": "{0} till öppnar {1}"
+ },
+ {
+  "en": "{0} is ready on the map!",
+  "sv": "{0} väntar på kartan!"
+ },
+ {
+  "en": "The whole road is yours!",
+  "sv": "Hela vägen är din!"
+ },
+ {
+  "en": "Station goals",
+  "sv": "Mackens mål"
+ },
+ {
+  "en": "All goals done here. Drive on down the road!",
+  "sv": "Alla mål klara här. Kör vidare längs vägen!"
+ },
+ {
+  "en": "Collect",
+  "sv": "Hämta"
+ },
+ {
+  "en": "Today",
+  "sv": "I dag"
+ },
+ {
+  "en": "Weekend event",
+  "sv": "Helgens händelse"
+ },
+ {
+  "en": "Next: {0} in {1} days (Thursday to Sunday).",
+  "sv": "Nästa: {0} om {1} dagar (torsdag till söndag)."
+ },
+ {
+  "en": "Every station down the road pays more. Stations with a manager keep earning while you are elsewhere.",
+  "sv": "Varje mack längre bort betalar mer. Mackar med föreståndare tjänar vidare medan du är någon annanstans."
+ },
+ {
+  "en": "Pays x{0}",
+  "sv": "Betalar x{0}"
+ },
+ {
+  "en": "You are here",
+  "sv": "Du är här"
+ },
+ {
+  "en": "Drive",
+  "sv": "Åk dit"
+ },
+ {
+  "en": "Needs {0} stars at {1}",
+  "sv": "Kräver {0} stjärnor vid {1}"
+ },
+ {
+  "en": "Get down the road twice as fast: all income x2, forever.",
+  "sv": "Kom längs vägen dubbelt så fort: all intäkt x2, för alltid."
+ },
+ {
+  "en": "A gift every day. Come back tomorrow for the next one!",
+  "sv": "En gåva varje dag. Kom tillbaka i morgon för nästa!"
+ },
+ {
+  "en": "{0} day streak: +{1}% bonus",
+  "sv": "{0} dagar i rad: +{1} % bonus"
+ },
+ {
+  "en": "Come back tomorrow",
+  "sv": "Kom tillbaka i morgon"
+ },
+ {
+  "en": "Use gems",
+  "sv": "Använd ädelstenar"
+ },
+ {
+  "en": "You have {0}",
+  "sv": "Du har {0}"
+ },
+ {
+  "en": "Double income for {0} min",
+  "sv": "Dubbel intäkt i {0} min"
+ },
+ {
+  "en": "A bag of {0} coins",
+  "sv": "En säck med {0} mynt"
+ },
+ {
+  "en": "A camper caravan arrives now",
+  "sv": "En husbilskaravan kommer nu"
+ },
+ {
+  "en": "Needs diesel",
+  "sv": "Kräver diesel"
+ },
+ {
+  "en": "Road shop",
+  "sv": "Vägbutiken"
+ },
+ {
+  "en": "Gems help you build faster.",
+  "sv": "Ädelstenar hjälper dig att bygga fortare."
+ },
+ {
+  "en": "Best deal",
+  "sv": "Bästa köpet"
+ },
+ {
+  "en": "Most popular",
+  "sv": "Populärast"
+ },
+ {
+  "en": "Best value",
+  "sv": "Bäst värde"
+ },
+ {
+  "en": "Owned",
+  "sv": "Köpt"
+ },
+ {
+  "en": "Restore purchases",
+  "sv": "Återställ köp"
+ },
+ {
+  "en": "One-time purchases are yours forever and can be restored on a new phone. No ads, ever.",
+  "sv": "Engångsköp är dina för alltid och kan återställas på en ny telefon. Aldrig reklam."
+ },
+ {
+  "en": "Music",
+  "sv": "Musik"
+ },
+ {
+  "en": "Sound",
+  "sv": "Ljud"
+ },
+ {
+  "en": "Notifications",
+  "sv": "Notiser"
+ },
+ {
+  "en": "On",
+  "sv": "På"
+ },
+ {
+  "en": "Off",
+  "sv": "Av"
+ },
+ {
+  "en": "More games",
+  "sv": "Fler spel"
+ },
+ {
+  "en": "Show the guide again",
+  "sv": "Visa guiden igen"
+ },
+ {
+  "en": "Rate the game",
+  "sv": "Betygsätt spelet"
+ },
+ {
+  "en": "Privacy",
+  "sv": "Integritet"
+ },
+ {
+  "en": "Support",
+  "sv": "Support"
+ },
+ {
+  "en": "Share your code with friends. You see each other's stations, stars and streaks here.",
+  "sv": "Dela din kod med kompisar. Här ser ni varandras mackar, stjärnor och svitter."
+ },
+ {
+  "en": "Your code",
+  "sv": "Din kod"
+ },
+ {
+  "en": "Invite",
+  "sv": "Bjud in"
+ },
+ {
+  "en": "Add a friend code",
+  "sv": "Lägg till en kompiskod"
+ },
+ {
+  "en": "Loading...",
+  "sv": "Laddar..."
+ },
+ {
+  "en": "No friends yet.",
+  "sv": "Inga kompisar än."
+ },
+ {
+  "en": "More games from 8bitcat.",
+  "sv": "Fler spel från 8bitcat."
+ },
+ {
+  "en": "Great!",
+  "sv": "Toppen!"
+ },
+ {
+  "en": "Your manager ran the station for {0}h {1}m and earned:",
+  "sv": "Föreståndaren skötte macken i {0} h {1} min och tjänade:"
+ },
+ {
+  "en": "You were away longer than {0} hours. Night Shift lets your manager work for 24.",
+  "sv": "Du var borta längre än {0} timmar. Med Nattskiftet jobbar föreståndaren i 24."
+ },
+ {
+  "en": "Double it",
+  "sv": "Dubbla"
+ },
+ {
+  "en": "Only for {0} more",
+  "sv": "Bara i {0} till"
+ },
+ {
+  "en": "Not now",
+  "sv": "Inte nu"
+ },
+ {
+  "en": "Can I tell you when the till is full, your daily gift is ready or a convoy is on its way?",
+  "sv": "Får jag säga till när kassan är full, dagens gåva väntar eller en konvoj är på väg?"
+ },
+ {
+  "en": "Yes please",
+  "sv": "Ja tack"
+ },
+ {
+  "en": "You need {0} more coins. Use {1} gems instead?",
+  "sv": "Du behöver {0} mynt till. Vill du använda {1} ädelstenar?"
+ },
+ {
+  "en": "Build a road stop with me in Idle Gas Station: Road Diner! Add my friend code {0} and let's see whose station earns the most.",
+  "sv": "Bygg en vägkrog med mig i Idle Gas Station: Road Diner! Lägg till min kompiskod {0}, så ser vi vems mack som tjänar mest."
+ },
+ {
+  "en": "en",
+  "sv": "English"
+ },
+ {
+  "en": "sv",
+  "sv": "Svenska"
+ },
+ {
+  "en": "de",
+  "sv": "Deutsch"
+ },
+ {
+  "en": "fr",
+  "sv": "Français"
+ },
+ {
+  "en": "es",
+  "sv": "Español"
+ },
+ {
+  "en": "it",
+  "sv": "Italiano"
+ },
+ {
+  "en": "pt",
+  "sv": "Português"
+ },
+ {
+  "en": "nl",
+  "sv": "Nederlands"
+ },
+ {
+  "en": "da",
+  "sv": "Dansk"
+ },
+ {
+  "en": "nb",
+  "sv": "Norsk"
+ },
+ {
+  "en": "fi",
+  "sv": "Suomi"
+ },
+ {
+  "en": "pl",
+  "sv": "Polski"
+ },
+ {
+  "en": "tr",
+  "sv": "Türkçe"
+ },
+ {
+  "en": "id",
+  "sv": "Bahasa Indonesia"
+ },
+ {
+  "en": "ms",
+  "sv": "Bahasa Melayu"
+ }
+]
