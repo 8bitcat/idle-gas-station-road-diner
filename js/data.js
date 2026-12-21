@@ -53,7 +53,7 @@ export const byggPris = (k, antal, mult) => Math.round((antal === 0 ? BYGG[k].by
 
 // ---------- vad en nivå ger ----------
 export const tankTid = (n) => Math.max(1.4, 5.5 * Math.pow(0.93, n - 1));            // sekunder per tank
-export const betalTid = (n) => Math.max(0.6, 2.2 * Math.pow(0.92, n - 1));           // sekunder i kassan
+export const betalTid = (n) => Math.max(0.4, 1.6 * Math.pow(0.92, n - 1));           // sekunder i kassan
 export const lagaTid = (n) => Math.max(1.2, 4.5 * Math.pow(0.93, n - 1));
 export const laddTid = (n) => Math.max(3, 10 * Math.pow(0.94, n - 1));
 export const luftTid = (n) => Math.max(0.8, 2.6 * Math.pow(0.93, n - 1));

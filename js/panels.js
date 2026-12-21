@@ -301,13 +301,15 @@ function kartRuta(x, y, w) {
   });
   if (!S.kop.own.dubbel) {
     y += 4;
-    rad(x, y, w, 44, F.gul0);
+    const dt = T(['Get down the road twice as fast: all income x2, forever.', 'Kom längs vägen dubbelt så fort: all intäkt x2, för alltid.']);
+    const dh = Math.max(44, 22 + hojdFor(dt, w - 92));
+    rad(x, y, w, dh, F.gul0);
     rita(ik('mynt'), x + 5, y + 5);
     skriv(T(KOP.dubbel.namn), x + 21, y + 5, { color: F.rod3 });
-    stycke(T(['Get down the road twice as fast: all income x2, forever.', 'Kom längs vägen dubbelt så fort: all intäkt x2, för alltid.']), x + 21, y + 17, w - 92, { color: F.blak2 });
-    knapp('kop:dubbel', x + w - 66, y + 12, 62, 20, api.pris('dubbel'), () => api.kop('dubbel'), { farg: 'rod', ljud: null });
+    stycke(dt, x + 21, y + 17, w - 92, { color: F.blak2 });
+    knapp('kop:dubbel', x + w - 66, y + (dh >> 1) - 10, 62, 20, api.pris('dubbel'), () => api.kop('dubbel'), { farg: 'rod', ljud: null });
     api.sett?.('dubbel');
-    y += 48;
+    y += dh + 4;
   }
   return y - y0;
 }
@@ -503,12 +505,14 @@ function bortaRuta(x, y, w, d) {
   skriv(tal(d.mynt), x + w / 2 + 7, y + 2, { align: 'c', color: F.rod3 });
   y += 18;
   if (d.tak && !S.kop.own.natt) {
-    rad(x, y, w, 50, F.gul0);
+    const nt = T(['You were away longer than {0} hours. Night Shift lets your manager work for 24.', 'Du var borta längre än {0} timmar. Med Nattskiftet jobbar föreståndaren i 24.'], 8);
+    const nh = Math.max(50, 20 + hojdFor(nt, w - 76));
+    rad(x, y, w, nh, F.gul0);
     skriv(T(KOP.natt.namn), x + 6, y + 4, { color: F.rod3 });
-    stycke(T(['You were away longer than {0} hours. Night Shift lets your manager work for 24.', 'Du var borta längre än {0} timmar. Med Nattskiftet jobbar föreståndaren i 24.'], 8), x + 6, y + 16, w - 76, { color: F.blak2 });
-    knapp('kop:natt', x + w - 64, y + 15, 60, 20, api.pris('natt'), () => api.kop('natt'), { farg: 'rod', ljud: null });
+    stycke(nt, x + 6, y + 16, w - 76, { color: F.blak2 });
+    knapp('kop:natt', x + w - 64, y + (nh >> 1) - 8, 60, 20, api.pris('natt'), () => api.kop('natt'), { farg: 'rod', ljud: null });
     api.sett?.('natt');
-    y += 56;
+    y += nh + 6;
   }
   const dubbelGems = Math.max(5, Math.ceil(d.mynt / Math.max(1, takt() * 60) / 3));
   if (d.mynt > 0) {

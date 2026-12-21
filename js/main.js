@@ -55,7 +55,7 @@ let P = null;          // placering: { obj, ny, pris, c, r, ok }
 let flyttlage = false;
 Object.assign(window, { __S: S, __M: M, __mack: mack, __L: L, __ark: ark, __guide: guide, __P: () => P, __U: U });
 
-function meddela(s, farg = F.vit) { spel.meddelanden.push({ s, farg, t: performance.now() }); if (spel.meddelanden.length > 3) spel.meddelanden.shift(); }
+function meddela(s, farg = F.vit) { if (spel.meddelanden.some((m) => m.s === s)) return; spel.meddelanden.push({ s, farg, t: performance.now() }); if (spel.meddelanden.length > 3) spel.meddelanden.shift(); }
 function oppnaLank(url) {
   const B = window.Capacitor?.Plugins?.Browser;
   if (B?.open) { B.open({ url }).catch(() => window.open(url, '_blank')); return; }
