@@ -302,7 +302,13 @@ function stegBil(b, dt) {
   }
   if (b.lage === 'lamnar') { if (ga(b, dt)) { b.lage = 'vag'; b.kund = false; b.rikt = 1; b.vy = 'h'; b.fil = 'ovre'; b.fart = 46; b.y = L.ovre; } return; }
   const slag = b.behov[0], st = b.station;
-  if (b.lage === 'vantar') { b.vantT = (b.vantT || 0) + dt; if (pumpisGor(slag) && b.vantT > 9) starta(b, true); return; }
+  if (b.lage === 'vantar') {
+    b.vantT = (b.vantT || 0) + dt;
+    if (pumpisGor(slag) && b.vantT > 9) starta(b, true);
+    // självbetjäning: utan tryck tankar kunden själv efter en stund, tre gånger så långsamt (rapporten m4). Inte i guidens första steg.
+    else if (b.vantT > SJALV_EFTER && (S.guide?.klar || (S.guide?.steg ?? 0) >= 2)) { b.sjalv = true; starta(b, true); }
+    return;
+  }
   if (b.lage === 'jobbar') {
     const tid = tidFor(b, slag);
     b.tank += dt / tid;
@@ -317,12 +323,14 @@ function stegBil(b, dt) {
 const pumpisGor = (slag) => anstalld('pumpis') && (slag === 'bensin' || slag === 'diesel' || slag === 'luft');
 function framme(b) {
   const slag = b.behov[0];
-  b.lage = 'vantar'; b.vantT = 0; b.tank = 0;
+  b.lage = 'vantar'; b.vantT = 0; b.tank = 0; b.sjalv = false;
   // utan personal väntar bilen på ett tryck; laddning och lastbilsparkering går av sig själv
   if (slag === 'ladd' || slag === 'lastbil' || slag === 'tvatt' || (slag === 'verkstad' && anstalld('mekaniker'))) starta(b, true);
   lyssnare('framme', b);
 }
-function tidFor(b, slag) {
+const SJALV_EFTER = 6, SJALV_LANGSAM = 3;
+const tidFor = (b, slag) => tidBas(b, slag) * (b.sjalv ? SJALV_LANGSAM : 1);
+function tidBas(b, slag) {
   const f = FORDON[b.typ].tank ** 0.5;
   if (slag === 'bensin') return tankTid(niva('bensin')) * f / (S.guldpump ? 2 : 1);
   if (slag === 'diesel') return tankTid(niva('diesel')) * f;
@@ -337,7 +345,7 @@ function tidFor(b, slag) {
 export function starta(b, auto = false) {
   if (!b) return false;
   if (b.lage === 'vantar') { b.lage = 'jobbar'; b.tank = 0; if (!auto) raknaUpp('tryck'); lyssnare('start', { b, auto }); return true; }
-  if (b.lage === 'jobbar' && !auto && b.behov[0] !== 'lastbil') { b.tank = Math.min(0.999, b.tank + 0.16); raknaUpp('tryck'); lyssnare('puff', b); return true; }
+  if (b.lage === 'jobbar' && !auto && b.behov[0] !== 'lastbil') { b.sjalv = false; b.tank = Math.min(0.999, b.tank + 0.16); raknaUpp('tryck'); lyssnare('puff', b); return true; }
   return false;
 }
 function klarMed(b, slag) {

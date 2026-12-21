@@ -35,3 +35,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - m1 Dagsmål som kräver något spelaren inte har byggt väljs inte, och två nya dagsmål finns (kassan, bygg något).
 - m3 Tips en gång: «En grön lapp betyder att du kan uppgradera».
 - m2 Andra pumpen föreslås bredvid den första på samma rad (bilarna ställer sig på var sin sida), i stället för ovanför.
+- m4 En bil som väntar tankar själv efter 6 s, tre gånger så långsamt. Ett tryck ger full fart igen. Gäller inte guidens två första steg.
