@@ -289,4 +289,5 @@ export default {
   "The number by a pump is how many cars are waiting in line for it.": "Het getal bij een pomp is hoeveel auto's ervoor in de rij staan.",
   "A guest has ordered! Tap the bubble to serve the food.": "Een gast heeft besteld! Tik op de ballon om het eten te serveren.",
   "Got it": "Begrepen",
+  "On the way to {0}: +{1} gems!": "Op weg naar {0}: +{1} edelstenen!",
 };

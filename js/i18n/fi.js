@@ -289,4 +289,5 @@ export default {
   "The number by a pump is how many cars are waiting in line for it.": "Pumpun vieressä oleva luku kertoo, montako autoa jonottaa siihen.",
   "A guest has ordered! Tap the bubble to serve the food.": "Asiakas tilasi! Napauta kuplaa tarjoillaksesi ruoan.",
   "Got it": "Selvä",
+  "On the way to {0}: +{1} gems!": "Matkalla kohteeseen {0}: +{1} jalokiveä!",
 };

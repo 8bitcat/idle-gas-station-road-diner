@@ -77,7 +77,7 @@ mack.lyssna((typ, d) => {
     if (!S.erbj.forstaVinst) { S.erbj.forstaVinst = true; mat('forsta_vinst'); }
   } else if (typ === 'missad') {
     // de första gångerna: «Kunden körde vidare» vid bilen och ett tips om vad som hjälper (rapporten m5)
-    const forsta = (S.tips?.missade || 0) < 3 && (S.guide.klar || S.guide.steg >= 2);
+    const forsta = (S.tips?.missade || 0) < 3 && allaStjarnor() < 5 && (S.guide.klar || S.guide.steg >= 2);
     if (forsta && d.x != null) mack.lagg({ typ: 'text', x: d.x, y: d.y - 14, text: T(['Drove on', 'Körde vidare']), farg: F.rod0, liv: 2.2 });
     if (forsta || (performance.now() - spel.missT > 45000 && S.guide.klar)) {
       if (forsta) { S.tips = { ...S.tips, missade: (S.tips?.missade || 0) + 1 }; st.spara(true); }
@@ -448,7 +448,10 @@ function ritaNasta() {
   skriv(`${Math.min(forra.stjarnor, mk.stjarnor)}/${mk.stjarnor}`, x + halv, y + 15, { color: sOk ? F.gron0 : F.gul0, align: 'r' });
   rita(G.ikon('mynt', 12), x + halv + 8, y + 13);
   const mt = `${kortTal(S.mynt)}/${kortTal(mk.pris)}`;
-  matare(x + halv + 22, y + 18, Math.max(8, w - halv - 30 - textW(mt) - 4), 4, S.mynt / mk.pris, mOk ? F.gron1 : F.gul1, F.natt4);
+  const mw = Math.max(8, w - halv - 30 - textW(mt) - 4);
+  matare(x + halv + 22, y + 18, mw, 4, S.mynt / mk.pris, mOk ? F.gron1 : F.gul1, F.natt4);
+  // delbelöningarna som små streck på mätaren när stjärnorna är klara (turkos = kvar, mörk = hämtad)
+  if (sOk) D.DELMAL.forEach(([andel], j) => { const tx = x + halv + 22 + Math.round(andel * mw); fyll(tx, y + 16, 1, 8, S.mackar[i].delmal?.[j] ? F.natt1 : F.tur0); });
   skriv(mt, x + w - 5, y + 15, { color: mOk ? F.gron0 : F.gul0, align: 'r' });
   yta('nasta:karta', x, y, w, NASTA_H - 2, () => ark.visa('karta'));
 }
@@ -540,6 +543,16 @@ function ruta(nu) {
     S.tips = { ...S.tips, uppgr: true }; st.spara(true);
     tipsa(T(['A green tag means you can upgrade. Tap the station to make it faster!', 'En grön lapp betyder att du kan uppgradera. Tryck på stationen för att göra den snabbare!']), F.gron0);
   }
+  // delbelöningar på vägen mot nästa mack (rapporten m9)
+  { const i = nastaMack();
+    if (i > 0 && S.mackar[i - 1].stjarnor >= MACKAR[i].stjarnor) {
+      const nm = S.mackar[i]; nm.delmal = nm.delmal || [];
+      D.DELMAL.forEach(([andel, gems], j) => {
+        if (nm.delmal[j] || S.mynt < Math.round(andel * MACKAR[i].pris)) return;
+        nm.delmal[j] = true; S.gems += gems; st.spara(true); ljud('gava'); mat(`delmal_${MACKAR[i].id}_${j + 1}`);
+        meddela(T(['On the way to {0}: +{1} gems!', 'På väg mot {0}: +{1} ädelstenar!'], T(MACKAR[i].namn), gems), F.tur0);
+      });
+    } }
   // första gången det står en kö vid en station: förklara siffran en gång (rapporten m5)
   if (!S.tips?.ko && (S.guide.klar || S.guide.steg >= 2) && [...mack.varld.stationer.values()].some((x) => x.ko.length > 1)) {
     S.tips = { ...S.tips, ko: true }; st.spara(true);

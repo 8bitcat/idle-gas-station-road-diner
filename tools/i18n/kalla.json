@@ -660,6 +660,10 @@
   "sv": "En grön lapp betyder att du kan uppgradera. Tryck på stationen för att göra den snabbare!"
  },
  {
+  "en": "On the way to {0}: +{1} gems!",
+  "sv": "På väg mot {0}: +{1} ädelstenar!"
+ },
+ {
   "en": "The number by a pump is how many cars are waiting in line for it.",
   "sv": "Siffran vid en pump är hur många bilar som står i kö till den."
  },

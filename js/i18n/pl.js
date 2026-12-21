@@ -289,4 +289,5 @@ export default {
   "The number by a pump is how many cars are waiting in line for it.": "Liczba przy dystrybutorze to liczba aut czekających w kolejce.",
   "A guest has ordered! Tap the bubble to serve the food.": "Gość zamówił! Dotknij dymka, aby podać jedzenie.",
   "Got it": "Jasne",
+  "On the way to {0}: +{1} gems!": "W drodze do {0}: +{1} klejnotów!",
 };

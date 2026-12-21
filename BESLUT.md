@@ -38,3 +38,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-21: «fråga inte
 - m4 En bil som väntar tankar själv efter 6 s, tre gånger så långsamt. Ett tryck ger full fart igen. Gäller inte guidens två första steg.
 - m5 Första gången det står kö förklaras siffran vid pumpen. De tre första kunderna som kör vidare får «Körde vidare» vid bilen och ett tips (pumpskötaren eller en pump till). Tips visas nu ett i taget i 5 s.
 - m6 Första gången en gäst beställer i dinern pekar Rosie på bubblan («Tryck på bubblan för att servera»). Visas inte med servitris eller för den som redan har serverat tre gånger. Guiden har nu engångspekare för sådant som kommer senare i spelet.
+- m9 När de tio stjärnorna är klara ger mynten mot nästa mack delbelöningar: +5 ädelstenar vid 25 000 och +10 vid 45 000 (andelar av priset, så samma gäller längre fram). Strecken syns på myntmätaren i Nästa-remsan. Tipset om missade kunder visas bara för nya spelare (färre än 5 stjärnor).

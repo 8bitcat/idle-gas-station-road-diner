@@ -289,4 +289,5 @@ export default {
   "The number by a pump is how many cars are waiting in line for it.": "Nombor di tepi pam ialah bilangan kereta yang beratur.",
   "A guest has ordered! Tap the bubble to serve the food.": "Tetamu sudah memesan! Ketik gelembung untuk hidangkan makanan.",
   "Got it": "Faham",
+  "On the way to {0}: +{1} gems!": "Menuju {0}: +{1} permata!",
 };

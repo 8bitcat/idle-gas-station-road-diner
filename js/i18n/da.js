@@ -289,4 +289,5 @@ export default {
   "The number by a pump is how many cars are waiting in line for it.": "Tallet ved en standere er, hvor mange biler der står i kø til den.",
   "A guest has ordered! Tap the bubble to serve the food.": "En gæst har bestilt! Tryk på boblen for at servere maden.",
   "Got it": "Forstået",
+  "On the way to {0}: +{1} gems!": "På vej mod {0}: +{1} ædelsten!",
 };

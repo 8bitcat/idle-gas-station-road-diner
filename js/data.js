@@ -47,6 +47,8 @@ export const DEKORORDNING = ['kaktus', 'blommor', 'bank', 'lykta', 'skylt', 'pal
 export const RUTA = 16, KOLS = 13, RADER = 13;
 
 export const MAXNIVA = 40;
+// delbelöningar på vägen mot nästa mack, när stjärnorna är klara: [andel av priset, ädelstenar] (rapporten m9: 25 000 och 45 000 av 60 000)
+export const DELMAL = [[25 / 60, 5], [45 / 60, 10]];
 // nivåns pris (× mult). n = nuvarande nivå (1 = byggd)
 export const nivaPris = (k, n, mult) => Math.round(BYGG[k].niva * Math.pow(BYGG[k].steg, n - 1) * mult);
 // priset för nästa av samma slag (antal = hur många som redan står)

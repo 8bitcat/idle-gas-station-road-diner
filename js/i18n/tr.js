@@ -289,4 +289,5 @@ export default {
   "The number by a pump is how many cars are waiting in line for it.": "Pompanın yanındaki sayı, kaç arabanın sırada beklediğini gösterir.",
   "A guest has ordered! Tap the bubble to serve the food.": "Bir misafir sipariş verdi! Yemeği servis etmek için balona dokun.",
   "Got it": "Anladım",
+  "On the way to {0}: +{1} gems!": "{0} yolunda: +{1} mücevher!",
 };
