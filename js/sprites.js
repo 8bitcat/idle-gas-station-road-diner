@@ -72,6 +72,33 @@ export function fordon(typ, farg, vy, ram = 0) {
     if (vy === 'h') sida(P, typ, c, ram); else if (vy === 'n') fram(P, typ, c, ram); else bak(P, typ, c, ram);
   });
 }
+// snett, mitt i en sväng (rapporten a2): en gemensam kaross i bilens egna färger, nosen ner till höger (ner) eller upp
+// till höger (!ner). Spegla vågrätt för vänster. a = längs bilen, b = tvärs; ljuset uppifrån vänster.
+export const SNETT = [24, 22];
+export function fordonSnett(typ, farg, ner, ram = 0) {
+  const [W, H] = SNETT;
+  return bild(`fs/${typ}/${farg}/${ner ? 1 : 0}/${ram}`, W, H, (P) => {
+    const c = ramp(MAT(typ, farg)), glas = R.glas, lang = typ === 'husbil' ? 17 : 15;
+    const pt = (a, b) => { const x = (a + b) / 2, y = (a - b) / 2; return [Math.round(11.5 + x), Math.round(10.5 + (ner ? y : -y))]; };
+    // hjulen först (karossen täcker det mesta av dem); de två på den nedre sidan syns
+    for (const a of [-lang + 5, lang - 5]) for (const b of [-8, 8]) { const [x, y] = pt(a, b); P.rect(x - 1, y - 1, 3, 3, R.dack[1]); P.px(x, y, R.krom[2 + ram]); }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const dx = x - 11.5, dy = (ner ? 1 : -1) * (y - 10.5), a = dx + dy, b = dx - dy;
+      if (Math.abs(a) > lang || Math.abs(b) > 7) continue;
+      let col = c[2];
+      if (b > 4.5) col = ner ? c[1] : c[3]; else if (b < -4.5) col = ner ? c[3] : c[1];
+      if (Math.abs(b) <= 4.5) {
+        if (a > 3 && a <= 6) col = glas[ner ? 1 : 2];                 // vindrutan
+        else if (a >= -6 && a <= 3) col = c[1];                     // taket
+        else if (a >= -9 && a < -6) col = glas[ner ? 2 : 1];        // bakrutan
+        else if (a > 6 && Math.abs(b) <= 1.5) col = c[1];           // en ljus rand på motorhuven
+      }
+      if (typ === 'husbil' && a < 3 && Math.abs(b) <= 6) col = a >= -6 && Math.abs(b) <= 4.5 ? 0xf0e4cc : 0xd8c8a8;
+      P.px(x, y, col);
+    }
+    for (const b of [-5, 5]) { P.px(...pt(lang - 1, b), 0xfff8ec); P.px(...pt(-lang + 1, b), R.rod[1]); }   // lyktor fram och bak
+  });
+}
 export function fordonMatt(typ, vy) {
   if (vy === 'h') return typ === 'lastbil' ? [50, 24] : typ === 'mc' ? [18, 16] : typ === 'husbil' ? [34, 22] : typ === 'surf' ? [30, 20] : [28, 16];
   return typ === 'lastbil' ? [20, 34] : typ === 'mc' ? [8, 18] : typ === 'husbil' ? [18, 30] : [16, 24];

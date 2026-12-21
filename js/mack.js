@@ -169,6 +169,7 @@ function ga(e, dt) {
   let kvar = e.fart * dt;
   while (kvar > 0 && e.vag.length) {
     const [tx, ty] = e.vag[0], dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy);
+    if (d > 0.01) { e.mdx = dx; e.mdy = dy; }
     if (d > 0.01) { if (Math.abs(dx) >= Math.abs(dy)) { e.vy = 'h'; e.rikt = dx > 0 ? 1 : -1; } else e.vy = dy > 0 ? 'n' : 'u'; }
     if (d <= kvar) { e.x = tx; e.y = ty; kvar -= d; e.vag.shift(); } else { e.x += dx / d * kvar; e.y += dy / d * kvar; kvar = 0; }
   }
@@ -188,7 +189,22 @@ function vagTillStation(b) {
   b.rutor = rutor;
   b.vag = rutor.slice(1, stopp).map(([c, r]) => punktFor(b, st, c, r, rutor));
   if (stopp <= 1 && plats === 0) b.vag = [punktFor(b, st, ...st.plats, rutor)];
+  b.vag = runda([b.x, b.y], b.vag);
   b.koPlats = plats;
+}
+// svängar skärs av: hörnpunkten byts mot två punkter 6 bildpunkter före och efter, så bilen kör snett en kort bit
+// i stället för att vända på stället (rapporten a2)
+function runda(fran, vag) {
+  const alla = [fran, ...vag], ut = [];
+  for (let i = 1; i < alla.length; i++) {
+    const p = alla[i], f = alla[i - 1], n = alla[i + 1];
+    if (!n) { ut.push(p); continue; }
+    const d1 = [Math.sign(p[0] - f[0]), Math.sign(p[1] - f[1])], d2 = [Math.sign(n[0] - p[0]), Math.sign(n[1] - p[1])];
+    const rak = d1[0] === d2[0] && d1[1] === d2[1], k = Math.min(6, Math.hypot(p[0] - f[0], p[1] - f[1]) / 2, Math.hypot(n[0] - p[0], n[1] - p[1]) / 2);
+    if (rak || !(d1[0] || d1[1]) || !(d2[0] || d2[1]) || (d1[0] && d1[1]) || (d2[0] && d2[1])) { ut.push(p); continue; }
+    ut.push([p[0] - d1[0] * k, p[1] - d1[1] * k], [p[0] + d2[0] * k, p[1] + d2[1] * k]);
+  }
+  return ut;
 }
 // var i vägen bilen nummer `plats` i kön stannar (index i rutor, -1 = ingen plats): två rutor mellan bilarna, eftersom en
 // bil är längre än en ruta, och aldrig på rutan rakt ovanför ett hus, där taket ritas (rapporten a1)
@@ -217,7 +233,7 @@ function punktFor(b, st, c, r) {
 function vagTillUtfart(b) {
   const u = utfartO(), [c0, r0] = rutaAv(b.x, b.y);
   const rutor = vagFran(bfs(karta, c0, r0, [u.c, u.r]), [u.c, u.r]) || [[u.c, u.r]];
-  b.vag = [...rutor.slice(1).map(([c, r]) => [cx(c), cy(r)]), [cx(u.c), L.ovre], [cx(u.c) + 26, L.ovre]];
+  b.vag = runda([b.x, b.y], [...rutor.slice(1).map(([c, r]) => [cx(c), cy(r)]), [cx(u.c), L.ovre], [cx(u.c) + 26, L.ovre]]);
 }
 function gangVag(p, mal) {
   const [c0, r0] = rutaAv(p.x, p.y);
@@ -321,7 +337,11 @@ function stegBil(b, dt) {
     if (ga(b, dt) && b.station && b.station.ko[0] === b) framme(b);
     return;
   }
-  if (b.lage === 'lamnar') { if (ga(b, dt)) { b.lage = 'vag'; b.kund = false; b.rikt = 1; b.vy = 'h'; b.fil = 'ovre'; b.fart = 46; b.y = L.ovre; } return; }
+  if (b.lage === 'lamnar') {
+    // vid utfarten: vänta på en lucka i filen (högst 4 s, så att inget kan låsa sig) (rapporten a2)
+    const u = utfartO(), ut = u && b.vag?.[0] && b.y <= cy(u.r) + 1 && b.vag[0][1] > cy(u.r) + 1;
+    if (ut && (b.luckaT = (b.luckaT || 0) + dt) < 4 && fordon.some((o) => o !== b && o.lage === 'vag' && o.fil === 'ovre' && o.x > cx(u.c) - 70 && o.x < cx(u.c) + 34)) return;
+    if (ga(b, dt)) { b.lage = 'vag'; b.kund = false; b.rikt = 1; b.vy = 'h'; b.fil = 'ovre'; b.fart = 46; b.y = L.ovre; } return; }
   const slag = b.behov[0], st = b.station;
   if (b.lage === 'vantar') {
     b.vantT = (b.vantT || 0) + dt;
@@ -550,6 +570,16 @@ export function ritaVarld(cam, t, o = {}) {
   }
   // bilarna
   for (const b of fordon) {
+    // mitt i en avskuren sväng: den sneda bilden (inte lastbil och mc)
+    const rorlig = b.vag?.length && b.mdx != null, kvot = rorlig ? Math.abs(b.mdx) / (Math.abs(b.mdy) || 0.001) : 0;
+    if (rorlig && kvot > 0.5 && kvot < 2 && b.typ !== 'lastbil' && b.typ !== 'mc') {
+      const [w, h] = G.SNETT, ner = b.mdy > 0, ram = Math.floor((b.gang || 0) * 8) % 2;
+      add(oy + b.y + h / 2 - 2, () => {
+        markskugga(ox + b.x, oy + b.y + h / 2 - 3, 9, 2);
+        rita(G.fordonSnett(b.typ, b.farg, ner, ram), ox + Math.round(b.x - w / 2), oy + Math.round(b.y - h / 2), b.mdx < 0);
+      });
+      continue;
+    }
     const vy = b.vy, [w, h] = G.fordonMatt(b.typ, vy);
     const ram = (b.lage === 'vag' || b.vag?.length) ? (Math.floor((b.gang || 0) * 8) % 2) : 0;
     const iHall = b.station?.o.k === 'tvatt' && b.lage !== 'kor';
