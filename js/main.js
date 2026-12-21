@@ -40,7 +40,10 @@ if (!S.nick) {
   const v = (l) => l[(Math.random() * l.length) | 0];
   S.nick = `${v(a)} ${v(b)} ${10 + ((Math.random() * 90) | 0)}`;
 }
+// spara() sätter S.sedd = nu; förra besöket behövs för borta-intäkten i forstaBilden() (annars blir den alltid 0 vid kallstart)
+const seddVidStart = S.sedd;
 st.spara(true);
+S.sedd = seddVidStart;
 try { window.stats8?.start(APPNAMN, { version: VERSION, befintlig: false, forsta: st.datum(S.forst) }); } catch { /* ok */ }
 if (nySpelare) mat('ny_spelare');
 
