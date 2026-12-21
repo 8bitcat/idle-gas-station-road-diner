@@ -1,6 +1,17 @@
-.vscode/
-node_modules/
-dist/
-build/
+# skärmbilderna till App Store görs om med tools/storebilder.mjs och behövs inte på Pages
 *.ipa
+*.log
 .secrets/
+.vscode/
+__pycache__/
+app/ios/App/App/public/
+app/ios/App/build/
+app/node_modules/
+app/out/
+app/store/skarmbilder/
+app/www/
+build/
+dist/
+node_modules/
+shots/
+test-results/
