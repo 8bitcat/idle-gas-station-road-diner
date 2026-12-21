@@ -305,4 +305,5 @@ export default {
   "Car Album {0}/{1}": "Álbum {0}/{1}",
   "New in your car album: {0}!": "Novo no seu álbum: {0}!",
   "Album page done! +{0} gems": "Página do álbum completa! +{0} gemas",
+  "Evening on the road! The neon is on, and night drivers pay 25% more.": "Noite na estrada! O neon está aceso e quem dirige à noite paga 25% a mais.",
 };

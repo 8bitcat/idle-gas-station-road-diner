@@ -305,4 +305,5 @@ export default {
   "Car Album {0}/{1}": "Autoalbumi {0}/{1}",
   "New in your car album: {0}!": "Uutta autoalbumissa: {0}!",
   "Album page done! +{0} gems": "Albumin sivu valmis! +{0} jalokiveä",
+  "Evening on the road! The neon is on, and night drivers pay 25% more.": "Ilta tiellä! Neonvalot palavat, ja yöllä ajavat maksavat 25 % enemmän.",
 };

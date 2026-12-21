@@ -305,4 +305,5 @@ export default {
   "Car Album {0}/{1}": "Bilalbum {0}/{1}",
   "New in your car album: {0}!": "Nytt i bilalbumet: {0}!",
   "Album page done! +{0} gems": "Albumsiden er ferdig! +{0} edelsteiner",
+  "Evening on the road! The neon is on, and night drivers pay 25% more.": "Kveld på veien! Neonskiltene lyser, og nattbilister betaler 25 % mer.",
 };

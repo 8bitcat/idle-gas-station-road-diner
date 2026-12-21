@@ -448,7 +448,8 @@ function betalaKassa(p) {
   const b = p.bil;
   let sum = b.typ === 'elbil' ? PRIS.ladd * prisF(niva('ladd')) : (FORDON[b.typ].bransle === 'diesel' ? PRIS.diesel * prisF(niva('diesel')) : PRIS.tank * prisF(niva('bensin'))) * FORDON[b.typ].tank;
   if (b.typ === 'veteran') sum *= 3;
-  if (b.vip) sum *= b.vipTryck ? VIP_F : 2;   // VIP: tio gånger om du tryckte i tid, annars dubbelt (rapporten s2)
+  if (b.vip) sum *= b.vipTryck ? VIP_F : 2;
+  if (natt()) sum *= NATT_F;   // VIP: tio gånger om du tryckte i tid, annars dubbelt (rapporten s2)
   const h = handelseNu();
   sum *= mult() * dricksF(niva('kiosk')) * intaktF() * pyntF() * (h?.typ === 'husbil' && b.typ === 'husbil' ? 2 : 1);
   let godis = 0;
@@ -502,7 +503,7 @@ function lamnaBord(p, nojd) {
   bord[p.bord] = null;
   const o = husO('diner');
   if (nojd && o) {
-    let sum = (p.ratt === 'pannkaka' ? PRIS.maltid : PRIS.kaffe) * prisF(niva('diner')) * mult() * intaktF() * pyntF() * (p.roll === 'chauffor' ? 2 : 1);
+    let sum = (p.ratt === 'pannkaka' ? PRIS.maltid : PRIS.kaffe) * prisF(niva('diner')) * mult() * intaktF() * pyntF() * (p.roll === 'chauffor' ? 2 : 1) * (natt() ? NATT_F : 1);
     if (handelseNu()?.typ === 'lastbil' && p.roll === 'chauffor') sum *= 2;
     const n = tjana(sum), [fx0, fy0] = G.DINER.fonster[p.bord];
     lyssnare('maltid', { n, x: L.lx + o.c * RUTA + fx0, y: L.ly + o.r * RUTA - 18 + fy0 });
@@ -618,6 +619,8 @@ export function ritaVarld(cam, t, o = {}) {
     });
   }
   lista.sort((a, b) => a[0] - b[0]).forEach(([, f]) => f());
+  const nl = nattNiva();
+  if (nl > 0) ritaNatt(ox, oy, t, nl);
   ritaOvanpa(ox, oy, t, o);
   for (const f of fx) ritaFx(f, ox, oy);
 }
@@ -705,6 +708,57 @@ function dinerGaster(dx, dy, t) {
   rita(G.figur('servitris', 0, 'n', Math.floor(t * 2) % 2 ? 0 : 2), dx + hem, dy + 42);
 }
 let servering = null;
+// dag och natt efter telefonens klocka (rapporten s4): skymning 18–19, natt 19–06, gryning 06–07.
+// På natten tonas macken mörkblå, neonskyltarna lyser, bilarna har strålkastare och nattkunderna betalar 25 % mer.
+export const NATT_F = 1.25;
+export function nattNiva() {
+  if (typeof globalThis.__natt === 'number') return globalThis.__natt;
+  const d = new Date(), h = d.getHours() + d.getMinutes() / 60;
+  if (h >= 19 || h < 6) return 1;
+  if (h >= 18) return h - 18;
+  if (h < 7) return 1 - (h - 6);
+  return 0;
+}
+export const natt = () => nattNiva() >= 0.5;
+// neonskenet: skyltens form i neonfärg, utvidgad 3 bildpunkter åt alla håll (byggs en gång per skylt)
+const sken = new Map();
+function skenBild(sp, sh, farg) {
+  const nyckel = `${sp.width}/${sh}/${farg}/${sp.dataset?.k || ''}`;
+  let c = sken.get(sp)?.[nyckel]; if (c) return c;
+  const form = document.createElement('canvas'); form.width = sp.width; form.height = sh;
+  const f = form.getContext('2d'); f.drawImage(sp, 0, 0, sp.width, sh, 0, 0, sp.width, sh); f.globalCompositeOperation = 'source-in'; f.fillStyle = farg; f.fillRect(0, 0, sp.width, sh);
+  c = document.createElement('canvas'); c.width = sp.width + 6; c.height = sh + 6;
+  const x = c.getContext('2d');
+  for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (dx * dx + dy * dy <= 10) { x.globalAlpha = dx * dx + dy * dy <= 2 ? 0.5 : 0.22; x.drawImage(form, 3 + dx, 3 + dy); }
+  sken.set(sp, { ...(sken.get(sp) || {}), [nyckel]: c });
+  return c;
+}
+function ritaNatt(ox, oy, t, nl) {
+  g.globalAlpha = 0.45 * nl; fyll(0, 0, g.canvas.width, g.canvas.height, '#1c1640'); g.globalAlpha = 1;
+  const flimmer = Math.floor(t * 7) % 23 === 0 ? 0.5 : 1;
+  for (const obj of M().objekt) {
+    const [, h] = fot(obj), x = ox + L.lx + obj.c * RUTA, bot = oy + L.ly + (obj.r + h) * RUTA;
+    if (obj.k === 'diner' || obj.k === 'kiosk') {
+      const sp = obj.k === 'diner' ? G.diner(niva('diner')) : G.kiosk(niva('kiosk')), top = obj.k === 'diner' ? bot - G.DINER.h + 4 : bot - G.KIOSK.h + 2, sh = obj.k === 'diner' ? 20 : 13;
+      const sken = skenBild(sp, sh, obj.k === 'diner' ? '#ff6ad5' : '#6ae0ff');
+      g.globalAlpha = 0.45 * nl * flimmer; g.drawImage(sken, x - 3, top - 3);
+      g.globalAlpha = nl * flimmer; g.drawImage(sp, 0, 0, sp.width, sh, x, top, sp.width, sh); g.globalAlpha = 1;
+    } else if (obj.k === 'dekor' && obj.d === 'lykta') {
+      const lx = x + ((RUTA - 8) >> 1) + 4, ly = bot - 31 + 4;
+      g.globalAlpha = 0.2 * nl; fyll(lx - 8, ly - 3, 16, 10, '#fff0a0'); fyll(lx - 12, bot - 6, 24, 5, '#fff0a0');
+      g.globalAlpha = nl; fyll(lx - 2, ly - 1, 4, 3, '#fff0a0'); g.globalAlpha = 1;
+    }
+  }
+  // strålkastare framför bilarna
+  g.globalAlpha = 0.5 * nl;
+  for (const b of fordon) {
+    const [w, h] = G.fordonMatt(b.typ, b.vy), x = ox + b.x, y = oy + b.y;
+    if (b.vy === 'h') { const fx0 = b.rikt > 0 ? x + w / 2 : x - w / 2 - 10; fyll(fx0, y + h / 2 - 6, 10, 3, '#fff0a0'); }
+    else if (b.vy === 'n') fyll(x - 5, y + h / 2, 10, 8, '#fff0a0');
+    else fyll(x - 5, y - h / 2 - 8, 10, 8, '#fff0a0');
+  }
+  g.globalAlpha = 1;
+}
 // bilalbumet: räkna varje fordonstyp som tankat; första gången säger macken till (rapporten s3)
 function albumet(typ) {
   S.album = S.album || {};

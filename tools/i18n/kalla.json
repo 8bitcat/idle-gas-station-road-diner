@@ -692,6 +692,10 @@
   "sv": "Milstolpe! {0} betalar nu dubbelt!"
  },
  {
+  "en": "Evening on the road! The neon is on, and night drivers pay 25% more.",
+  "sv": "Kväll på vägen! Neonskyltarna lyser och nattbilisterna betalar 25 % mer."
+ },
+ {
   "en": "On the way to {0}: +{1} gems!",
   "sv": "På väg mot {0}: +{1} ädelstenar!"
  },

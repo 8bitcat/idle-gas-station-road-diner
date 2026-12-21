@@ -52,6 +52,8 @@ mack.planera(U.W);
 mack.nollstall();
 
 // det som bara lever medan appen är öppen
+// bilalbumet för den som spelat före albumet: fyll det från tankningarna som redan är räknade (rapporten s3)
+if (!S.album) { S.album = {}; for (const m of S.mackar) for (const [k, v] of Object.entries(m.rakn || {})) if (k.startsWith('tank:')) S.album[k.slice(5)] = (S.album[k.slice(5)] || 0) + v; }
 const spel = { meddelanden: [], visMynt: S.mynt, vanner: [], vannerLaddar: false, flerSpel: [], sett: new Set(), versionsrad: '', notadeMal: new Set(), missT: 0, gickT: 0, kopT: {}, tipsKo: [], tipsT: -1e9, flyg: [], myntPuls: 0, fira: new Set(), stjFlyg: [], stjPuls: 0 };
 // tips som förklarar något visas ett i taget och lite längre, så att en ny spelare hinner läsa
 function tipsa(s, farg) { if (!spel.tipsKo.some(([x]) => x === s)) spel.tipsKo.push([s, farg]); }
@@ -613,6 +615,11 @@ function ruta(nu) {
       setTimeout(() => ljud('gava'), 350);
       meddela(T(['Milestone! {0} now pays double!', 'Milstolpe! {0} betalar nu dubbelt!'], T(BYGG[k].namn)), F.gul0, 4200);
     }
+  }
+  // första kvällen: säg vad natten ger (rapporten s4)
+  if (!S.tips?.natt && S.guide.klar && mack.natt()) {
+    S.tips = { ...S.tips, natt: true }; st.spara(true);
+    tipsa(T(['Evening on the road! The neon is on, and night drivers pay 25% more.', 'Kväll på vägen! Neonskyltarna lyser och nattbilisterna betalar 25 % mer.']), F.tur0);
   }
   // delbelöningar på vägen mot nästa mack (rapporten m9)
   { const i = nastaMack();

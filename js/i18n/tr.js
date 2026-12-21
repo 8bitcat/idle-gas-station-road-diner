@@ -305,4 +305,5 @@ export default {
   "Car Album {0}/{1}": "Araba albümü {0}/{1}",
   "New in your car album: {0}!": "Albümünde yeni: {0}!",
   "Album page done! +{0} gems": "Albüm sayfası tamam! +{0} mücevher",
+  "Evening on the road! The neon is on, and night drivers pay 25% more.": "Yolda akşam! Neonlar yandı ve gece sürücüleri %25 daha fazla ödüyor.",
 };
