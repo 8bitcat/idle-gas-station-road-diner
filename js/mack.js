@@ -485,6 +485,7 @@ export function serveraBord(i, auto = false) {
   const p = bord[i];
   if (!p || p.lage !== 'bestall') return false;
   p.lage = 'ater'; p.t = 0;
+  servering = { i, t: 0 };
   raknaUpp(p.ratt); raknaUpp('mat');
   if (!auto) raknaUpp('tryck');
   lyssnare('serverat', { p, auto });
@@ -530,6 +531,7 @@ function stegPumpis(dt) {
 }
 
 export function steg(dt) {
+  if (servering) servering.t += dt;
   spawna(dt);
   for (const b of fordon) stegBil(b, dt);
   for (const p of folk) stegPerson(p, dt);
@@ -661,10 +663,22 @@ function dinerGaster(dx, dy, t) {
   G.DINER.fonster.forEach(([fx0, fy0], i) => {
     const p = bord[i]; if (!p || i >= max) return;
     rita(G.figur(p.roll, p.v, 'n', 0), dx + fx0 - 5, dy + fy0 + 1 - (p.lage === 'ater' ? (Math.floor(t * 4) % 2) : 0));
-    if (p.lage === 'ater') rita(G.ikon(p.ratt, 12), dx + fx0 - 6, dy + fy0 + 6);
+    if (p.lage === 'ater' && !(servering?.i === i && servering.t < 0.35 && anstalld('servitris'))) rita(G.ikon(p.ratt, 12), dx + fx0 - 6, dy + fy0 + 6);
   });
-  if (anstalld('servitris')) rita(G.figur('servitris', 0, 'n', Math.floor(t * 2) % 2 ? 0 : 2), dx + 41, dy + 42);
+  if (!anstalld('servitris')) return;
+  // servitrisen går till bordet med tallriken och tillbaka (rapporten a5): 0–0,35 s dit, sedan står hon kvar, 0,8–1,15 s tillbaka
+  const sv = servering, hem = 41;
+  if (sv && sv.t < 1.15 && bord[sv.i]) {
+    const [fx0] = G.DINER.fonster[sv.i], mal = fx0 - 5 + (fx0 < hem ? 9 : -9);
+    const k = sv.t < 0.35 ? sv.t / 0.35 : sv.t < 0.8 ? 1 : 1 - (sv.t - 0.8) / 0.35;
+    const x = Math.round(hem + (mal - hem) * k), gar = sv.t < 0.35 || sv.t >= 0.8, at = (sv.t < 0.35) === (mal > hem);
+    rita(G.figur('servitris', 0, gar ? 'h' : 'n', gar ? Math.floor(t * 9) % 4 : 0), dx + x, dy + 42, gar && !at);
+    if (sv.t < 0.35) rita(G.ikon(bord[sv.i].ratt, 12), dx + x - 1, dy + 38);
+    return;
+  }
+  rita(G.figur('servitris', 0, 'n', Math.floor(t * 2) % 2 ? 0 : 2), dx + hem, dy + 42);
 }
+let servering = null;
 function ritaFx(f, ox, oy) {
   const x = ox + f.x, y = oy + f.y;
   if (f.typ === 'gnista') { rita(G.gnista(), x - 2, y - 2 - f.t * 10); return; }
