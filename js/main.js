@@ -182,7 +182,7 @@ function kopKlart(k) {
   if (performance.now() - (spel.kopT[k] || 0) < 4000) return;
   spel.kopT[k] = performance.now();
   ljud('kop'); mat(`kop_${k}`);
-  if (['erbjudande', 'borta', 'brist'].includes(ark.oppen())) ark.stang();
+  if (['erbjudande', 'borta', 'brist', 'pass'].includes(ark.oppen())) ark.stang();
   ark.visa('beloning', { titel: T(['Thank you!', 'Tack!']), ikon: KOP[k].forbruk ? 'gem' : 'krona', text: T(KOP[k].text) });
 }
 const VRED = [0, 0.3, 0.55, 0.85];
@@ -267,7 +267,7 @@ const api = {
     happyMoment('stjarna', st.forstaDag());
     if (st.nastaMackOk()) meddela(T(['{0} is open on the map!', '{0} har öppnat på kartan!'], T(MACKAR[S.mack + 1].namn)), F.gron0);
     if (allaStjarnor() === 1 && notiser.canAsk() && !S.notisVisad) { S.notisVisad = true; st.spara(true); setTimeout(() => ark.visa('notis'), 700); }
-    setTimeout(visaErbjudande, 1500);
+    setTimeout(visaErbjudande, 1500); setTimeout(passErbjudande, 1700);
   },
   taDagsmal(k) { const n = st.taDagsmal(k); if (n) { ljud('gava'); mat('dagsmal'); meddela(`+${n}`, F.tur0); } },
   taHandelse() {
@@ -300,6 +300,16 @@ const api = {
     if (r.raddad) text += ' ' + T(['(Your streak was saved this week.)', '(Din svit räddades den här veckan.)']);
     st.spara(true); ljud('gava'); mat('gava');
     ark.visa('beloning', { titel: T(['Day {0}', 'Dag {0}'], r.idx + 1), ikon: gv.typ === 'gems' ? 'gem' : gv.typ === 'boost' ? 'boost' : 'mynt', text });
+  },
+  // rapporten p4: stjärnorna till nästa mack är klara men mynten räcker inte. Hur lång tid det tar i spelarens takt,
+  // med Dubbel kassa (halva tiden) och med Hela vägen (dubbelt + 3 000 ädelstenar, som köper mynt i butikens kurs).
+  passInfo() {
+    const i = S.mack + 1;
+    if (!st.nastaMackOk() || S.mackar[i]?.open || S.kop.own.allt) return null;
+    const kvar = MACKAR[i].pris - S.mynt;
+    if (kvar <= 0) return null;
+    const v = Math.max(0.1, takt()), x2 = S.kop.own.dubbel ? 1 : 2, gemMynt = v * 30;
+    return { i, namn: T(MACKAR[i].namn), kvar, sek: kvar / v, sekDubbel: S.kop.own.dubbel ? null : kvar / (v * 2), sekAllt: Math.max(0, kvar - (D.KOP.allt.gems + S.gems) * gemMynt) / (v * x2) };
   },
   erbjudande: () => (roadtripAktiv() ? { k: 'roadtrip', slut: S.erbj.roadtrip + 72 * 3600e3 } : null),
   vred(k, d = 1) {
@@ -368,6 +378,13 @@ function muren() {
   S.erbj.roadtrip = Date.now(); st.spara(true); mat('roadtrip_muren');
   ark.visa('erbjudande', { k: 'roadtrip', slut: S.erbj.roadtrip + 72 * 3600e3, fri: true, mur: true });   // köas efter bristrutan
   api.sett('roadtrip');
+}
+function passErbjudande() {
+  if (ark.oppen() || guide.aktiv() || P) return;
+  const p = api.passInfo();
+  if (!p || p.sek < 600 || S.erbj.pass?.[p.i]) return;   // under tio minuter kvar: inget erbjudande
+  S.erbj.pass = { ...S.erbj.pass, [p.i]: Date.now() }; st.spara(true);
+  ark.visa('pass', { fri: true }); mat(`pass_visat_${p.i}`); api.sett('dubbel'); api.sett('allt');
 }
 function visaErbjudande() {
   if (ark.oppen() || guide.aktiv() || P) return;
@@ -779,7 +796,7 @@ spelaMusik(kvall() ? 'kvall' : 'dag');
     tjana(n); st.spara(true); mat('valkommen_tillbaka');
     ark.visa('beloning', { titel: T(['Welcome back!', 'Välkommen tillbaka!']), ikon: 'gava', text: T(['The truckers missed you! A welcome-back gift: {0} coins.', 'Chaufförerna har saknat dig! En välkommen tillbaka-gåva: {0} mynt.'], tal(n)) });
   }
-  setTimeout(visaErbjudande, 2500);
+  setTimeout(visaErbjudande, 2500); setTimeout(passErbjudande, 2700);
 })();
 Object.assign(window, { __yta: ui.ytaMed, __sim(sek) { for (let i = 0; i < sek * 30; i++) mack.steg(1 / 30); }, __api: api, __visa: ark.visa });
 void intaktF; void kam; void D;

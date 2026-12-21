@@ -339,4 +339,13 @@ export default {
   "Food trucks roll by on the way to the festival. Every meal pays double!": "Matbiler kjører forbi på vei til festivalen. Hvert måltid betaler dobbelt!",
   "Class lunch x4!": "Klasselunsj x4!",
   "Short on coins? This gets you going.": "Mangler du mynter? Dette får deg i gang.",
+  "Get there sooner": "Kom raskere frem",
+  "At your pace you reach {0} in {1}. With Double Till: {2}.": "I ditt tempo når du {0} om {1}. Med Dobbel kasse: {2}.",
+  "right away": "med en gang",
+  "{0}h {1}m": "{0} t {1} min",
+  "{0} min": "{0} min",
+  "You have the stars for {0}! Now it needs {1} more coins.": "Du har stjernene til {0}! Nå trengs {1} mynter til.",
+  "At your pace: {0}": "I ditt tempo: {0}",
+  "There right away": "Fremme med en gang",
+  "There in {0}": "Fremme om {0}",
 };

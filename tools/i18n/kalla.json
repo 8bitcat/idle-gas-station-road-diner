@@ -884,6 +884,10 @@
   "sv": "På besök"
  },
  {
+  "en": "Get there sooner",
+  "sv": "Kom fram fortare"
+ },
+ {
   "en": "Move things around",
   "sv": "Flytta saker"
  },
@@ -1062,6 +1066,10 @@
  {
   "en": "Needs {0} stars at {1}",
   "sv": "Kräver {0} stjärnor vid {1}"
+ },
+ {
+  "en": "At your pace you reach {0} in {1}. With Double Till: {2}.",
+  "sv": "I din takt når du {0} om {1}. Med Dubbel kassa: {2}."
  },
  {
   "en": "Get down the road twice as fast: all income x2, forever.",
@@ -1266,6 +1274,34 @@
  {
   "en": "Not now",
   "sv": "Inte nu"
+ },
+ {
+  "en": "right away",
+  "sv": "direkt"
+ },
+ {
+  "en": "{0}h {1}m",
+  "sv": "{0} h {1} min"
+ },
+ {
+  "en": "{0} min",
+  "sv": "{0} min"
+ },
+ {
+  "en": "You have the stars for {0}! Now it needs {1} more coins.",
+  "sv": "Du har stjärnorna till {0}! Nu behövs {1} mynt till."
+ },
+ {
+  "en": "At your pace: {0}",
+  "sv": "I din takt: {0}"
+ },
+ {
+  "en": "There right away",
+  "sv": "Framme direkt"
+ },
+ {
+  "en": "There in {0}",
+  "sv": "Framme om {0}"
  },
  {
   "en": "Can I tell you when the till is full, your daily gift is ready or a convoy is on its way?",

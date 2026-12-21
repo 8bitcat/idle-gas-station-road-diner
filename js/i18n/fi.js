@@ -339,4 +339,13 @@ export default {
   "Food trucks roll by on the way to the festival. Every meal pays double!": "Ruokarekat ajavat ohi matkalla festivaalille. Jokainen ateria maksaa tuplasti!",
   "Class lunch x4!": "Luokan lounas x4!",
   "Short on coins? This gets you going.": "Kolikot loppu? Tällä pääset vauhtiin.",
+  "Get there sooner": "Perille nopeammin",
+  "At your pace you reach {0} in {1}. With Double Till: {2}.": "Omaa tahtiasi pääset kohteeseen {0} ajassa {1}. Tuplakassalla: {2}.",
+  "right away": "heti",
+  "{0}h {1}m": "{0} h {1} min",
+  "{0} min": "{0} min",
+  "You have the stars for {0}! Now it needs {1} more coins.": "Sinulla on tähdet kohteeseen {0}! Nyt tarvitaan vielä {1} kolikkoa.",
+  "At your pace: {0}": "Omaa tahtiasi: {0}",
+  "There right away": "Perillä heti",
+  "There in {0}": "Perillä ajassa {0}",
 };

@@ -339,4 +339,13 @@ export default {
   "Food trucks roll by on the way to the festival. Every meal pays double!": "Yemek kamyonları festivale giderken uğruyor. Her yemek iki kat öder!",
   "Class lunch x4!": "Sınıf yemeği x4!",
   "Short on coins? This gets you going.": "Jeton mu yetmedi? Bu seni harekete geçirir.",
+  "Get there sooner": "Daha çabuk var",
+  "At your pace you reach {0} in {1}. With Double Till: {2}.": "Bu hızla {0} yerine {1} içinde varırsın. Çift Kasa ile: {2}.",
+  "right away": "hemen",
+  "{0}h {1}m": "{0} sa {1} dk",
+  "{0} min": "{0} dk",
+  "You have the stars for {0}! Now it needs {1} more coins.": "{0} için yıldızların tamam! Şimdi {1} jeton daha lazım.",
+  "At your pace: {0}": "Bu hızla: {0}",
+  "There right away": "Hemen oradasın",
+  "There in {0}": "{0} içinde oradasın",
 };

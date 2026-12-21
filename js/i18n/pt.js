@@ -339,4 +339,13 @@ export default {
   "Food trucks roll by on the way to the festival. Every meal pays double!": "Os food trucks passam a caminho do festival. Cada refeição paga o dobro!",
   "Class lunch x4!": "Almoço da turma x4!",
   "Short on coins? This gets you going.": "Faltam moedas? Isso te dá um empurrão.",
+  "Get there sooner": "Chegue mais cedo",
+  "At your pace you reach {0} in {1}. With Double Till: {2}.": "No seu ritmo, você chega a {0} em {1}. Com Caixa dupla: {2}.",
+  "right away": "na hora",
+  "{0}h {1}m": "{0} h {1} min",
+  "{0} min": "{0} min",
+  "You have the stars for {0}! Now it needs {1} more coins.": "Você tem as estrelas para {0}! Agora faltam {1} moedas.",
+  "At your pace: {0}": "No seu ritmo: {0}",
+  "There right away": "Chega na hora",
+  "There in {0}": "Chega em {0}",
 };

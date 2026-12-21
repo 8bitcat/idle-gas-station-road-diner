@@ -339,4 +339,13 @@ export default {
   "Food trucks roll by on the way to the festival. Every meal pays double!": "Trak makanan lalu dalam perjalanan ke pesta. Setiap hidangan bayar dua kali ganda!",
   "Class lunch x4!": "Makan tengah hari kelas x4!",
   "Short on coins? This gets you going.": "Syiling tak cukup? Ini buat anda bergerak.",
+  "Get there sooner": "Sampai lebih cepat",
+  "At your pace you reach {0} in {1}. With Double Till: {2}.": "Pada kadar anda, anda sampai ke {0} dalam {1}. Dengan Kaunter Ganda: {2}.",
+  "right away": "serta-merta",
+  "{0}h {1}m": "{0} j {1} m",
+  "{0} min": "{0} min",
+  "You have the stars for {0}! Now it needs {1} more coins.": "Bintang untuk {0} sudah cukup! Kini perlu {1} syiling lagi.",
+  "At your pace: {0}": "Pada kadar anda: {0}",
+  "There right away": "Terus sampai",
+  "There in {0}": "Sampai dalam {0}",
 };

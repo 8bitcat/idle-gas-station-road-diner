@@ -43,7 +43,7 @@ export function rulla(dy) {
   A.rull = Math.max(0, Math.min(Math.max(0, A.innehall - A.fonster), A.rull - dy));
   if (Math.abs(dy) > 0.5) finger.rull = true;
 }
-const SMA = new Set(['beloning', 'borta', 'erbjudande', 'notis', 'brist', 'kod']);
+const SMA = new Set(['beloning', 'borta', 'erbjudande', 'notis', 'brist', 'kod', 'pass']);
 
 // ---------- små ritverktyg ----------
 const ik = (n) => G.ikon(n, 12);
@@ -84,6 +84,7 @@ const RUTOR = {
   kod: { titel: () => T(['Friend code', 'Kompiskod']), rita: kodRuta },
   album: { titel: () => T(['Car Album', 'Bilalbumet']), rita: albumRuta },
   besok: { titel: () => T(['Visiting', 'På besök']), rita: besokRuta },
+  pass: { titel: () => T(['Get there sooner', 'Kom fram fortare']), rita: passRuta },
 };
 
 export function ritaArk(t) {
@@ -390,7 +391,9 @@ function kartRuta(x, y, w) {
   });
   if (!S.kop.own.dubbel) {
     y += 4;
-    const dt = T(['Get down the road twice as fast: all income x2, forever.', 'Kom längs vägen dubbelt så fort: all intäkt x2, för alltid.']);
+    const pi = api.passInfo?.();   // rapporten p4: med tiden till nästa mack när stjärnorna är klara
+    const dt = pi?.sekDubbel != null ? T(['At your pace you reach {0} in {1}. With Double Till: {2}.', 'I din takt når du {0} om {1}. Med Dubbel kassa: {2}.'], pi.namn, hm(pi.sek), hm(pi.sekDubbel))
+      : T(['Get down the road twice as fast: all income x2, forever.', 'Kom längs vägen dubbelt så fort: all intäkt x2, för alltid.']);
     const dh = Math.max(44, 22 + hojdFor(dt, w - 92));
     rad(x, y, w, dh, F.gul0);
     rita(ik('mynt'), x + 5, y + 5);
@@ -690,6 +693,26 @@ function erbRuta(x, y, w, d) {
   y += 28;
   knapp('erb:nej', x + 30, y, w - 60, 26, T(['Not now', 'Inte nu']), stang, { farg: 'krom', ljud: 'close' });
   return y + 30 - y0;
+}
+// tid i timmar och minuter (eller «nu»)
+const hm = (s) => (s < 60 ? T(['right away', 'direkt']) : s >= 3600 ? T(['{0}h {1}m', '{0} h {1} min'], Math.floor(s / 3600), Math.floor((s % 3600) / 60)) : T(['{0} min', '{0} min'], Math.ceil(s / 60)));
+// rapporten p4: stjärnorna är klara men mynten räcker inte till nästa mack
+function passRuta(x, y, w) {
+  const y0 = y, p = api.passInfo();
+  if (!p) { knapp('pass:ok', x + 30, y, w - 60, 24, T(['Great!', 'Toppen!']), stang, { farg: 'gron' }); return 28; }
+  y += stycke(T(['You have the stars for {0}! Now it needs {1} more coins.', 'Du har stjärnorna till {0}! Nu behövs {1} mynt till.'], p.namn, tal(p.kvar)), x, y, w, { color: F.blak, align: 'c' }) + 4;
+  y += stycke(T(['At your pace: {0}', 'I din takt: {0}'], hm(p.sek)), x, y, w, { color: F.blak2, align: 'c' }) + 6;
+  const rader = [p.sekDubbel != null && ['dubbel', 'mynt', p.sekDubbel], ['allt', 'krona', p.sekAllt]].filter(Boolean);
+  for (const [k, ikn, sek] of rader) {
+    rad(x, y, w, 32, k === 'allt' ? F.gul0 : F.kram0);
+    rita(ik(ikn), x + 5, y + 6);
+    skriv(T(KOP[k].namn), x + 21, y + 5, { color: F.rod3 });
+    stycke(sek < 60 ? T(['There right away', 'Framme direkt']) : T(['There in {0}', 'Framme om {0}'], hm(sek)), x + 21, y + 17, w - 92, { color: F.gron3 });
+    knapp(`pass:${k}`, x + w - 66, y + 6, 62, 20, api.pris(k), () => api.kop(k), { farg: 'rod', ljud: null });
+    y += 36;
+  }
+  knapp('pass:nej', x + 30, y + 2, w - 60, 26, T(['Not now', 'Inte nu']), stang, { farg: 'krom', ljud: 'close' });
+  return y + 32 - y0;
 }
 function notisRuta(x, y, w) {
   const y0 = y;

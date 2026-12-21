@@ -339,4 +339,13 @@ export default {
   "Food trucks roll by on the way to the festival. Every meal pays double!": "Truk makanan lewat menuju festival. Setiap hidangan bayar dua kali lipat!",
   "Class lunch x4!": "Makan siang kelas x4!",
   "Short on coins? This gets you going.": "Koin kurang? Ini bikin kamu melaju.",
+  "Get there sooner": "Sampai lebih cepat",
+  "At your pace you reach {0} in {1}. With Double Till: {2}.": "Dengan kecepatanmu, kamu sampai di {0} dalam {1}. Dengan Kasir Dobel: {2}.",
+  "right away": "langsung",
+  "{0}h {1}m": "{0} j {1} m",
+  "{0} min": "{0} mnt",
+  "You have the stars for {0}! Now it needs {1} more coins.": "Bintang untuk {0} sudah cukup! Sekarang butuh {1} koin lagi.",
+  "At your pace: {0}": "Dengan kecepatanmu: {0}",
+  "There right away": "Langsung sampai",
+  "There in {0}": "Sampai dalam {0}",
 };

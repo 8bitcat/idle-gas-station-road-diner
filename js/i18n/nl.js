@@ -339,4 +339,13 @@ export default {
   "Food trucks roll by on the way to the festival. Every meal pays double!": "Foodtrucks rijden langs op weg naar het festival. Elke maaltijd betaalt dubbel!",
   "Class lunch x4!": "Klassenlunch x4!",
   "Short on coins? This gets you going.": "Te weinig munten? Hiermee kom je op gang.",
+  "Get there sooner": "Kom er sneller",
+  "At your pace you reach {0} in {1}. With Double Till: {2}.": "In jouw tempo bereik je {0} in {1}. Met Dubbele Kassa: {2}.",
+  "right away": "meteen",
+  "{0}h {1}m": "{0} u {1} min",
+  "{0} min": "{0} min",
+  "You have the stars for {0}! Now it needs {1} more coins.": "Je hebt de sterren voor {0}! Nu zijn er nog {1} munten nodig.",
+  "At your pace: {0}": "In jouw tempo: {0}",
+  "There right away": "Meteen daar",
+  "There in {0}": "Daar over {0}",
 };
