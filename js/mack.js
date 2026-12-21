@@ -624,8 +624,22 @@ function ritaRutnat(ox, oy, lage) {
     g.globalAlpha = 0.5; fyll(ox + L.lx + c * RUTA, oy + L.ly + r * RUTA, w * RUTA, h * RUTA, ok ? F.gron1 : F.rod1); g.globalAlpha = 1;
   }
 }
+// firning vid bygge och uppgradering (rapporten a9): stationen studsar, damm vid foten och stjärnor som stiger
+const studsar = new Map();
+export function fira(obj) {
+  studsar.set(obj, performance.now());
+  const [w, h] = fot(obj), x0 = L.lx + obj.c * RUTA, y1 = L.ly + (obj.r + h) * RUTA;
+  for (let i = 0; i < 5; i++) fx.push({ typ: 'bubbla', x: x0 + 2 + ((w * RUTA - 4) * i) / 4, y: y1 - 2, t: -i * 0.03, liv: 0.7 });
+  for (let i = 0; i < 6; i++) fx.push({ typ: 'stjarna', x: x0 + w * RUTA / 2, y: y1 - h * RUTA / 2 - 6, vx: Math.cos(i * 1.05) * 26, vy: -20 - Math.abs(Math.sin(i * 1.05)) * 22, t: 0, liv: 0.9 });
+}
+function studsY(obj) {
+  const s = studsar.get(obj); if (s == null) return 0;
+  const d = (performance.now() - s) / 1000;
+  if (d > 0.5) { studsar.delete(obj); return 0; }
+  return Math.round(Math.abs(Math.sin(d / 0.5 * Math.PI * 2)) * (1 - d / 0.5) * 5);
+}
 export function ritaObjekt(obj, ox, oy, t, add, spoke = false) {
-  const [w, h] = fot(obj), x = ox + L.lx + obj.c * RUTA, y = oy + L.ly + obj.r * RUTA, bot = y + h * RUTA;
+  const [w, h] = fot(obj), x = ox + L.lx + obj.c * RUTA, y = oy + L.ly + obj.r * RUTA - studsY(obj), bot = y + h * RUTA;
   const st = stationer.get(obj), b = st?.ko[0], jobbar = b && b.lage === 'jobbar' && b.station === st;
   const alfa = (f) => () => { if (spoke) g.globalAlpha = 0.75; f(); g.globalAlpha = 1; };
   switch (obj.k) {
@@ -732,6 +746,12 @@ function ritaFx(f, ox, oy) {
     const yy = y - f.t * 16, s = `+${f.text}`, w = textW(s) + 14;
     rita(G.ikon('mynt', 12), x - w / 2, yy - 1);
     skriv(s, x - w / 2 + 14, yy + 1, { color: F.gul0, outline: F.kontur });
+  }
+  if (f.typ === 'stjarna') {
+    if (f.t < 0) return;
+    const sx = Math.round(x + f.vx * f.t), sy = Math.round(y + f.vy * f.t + 40 * f.t * f.t), c = Math.floor(f.t * 10) % 2 ? F.gul0 : F.vit;
+    fyll(sx - 1, sy, 3, 1, c); fyll(sx, sy - 1, 1, 3, c); fyll(sx, sy, 1, 1, F.gul1);
+    return;
   }
   if (f.typ === 'text') skriv(f.text, x, y - f.t * 10, { align: 'c', color: f.farg || F.vit, outline: F.kontur });
 }

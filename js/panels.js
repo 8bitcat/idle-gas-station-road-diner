@@ -168,11 +168,16 @@ function nivaRader(k, n) {
   r.push([T(['Pays', 'Betalar']), p(prisF(n)), p(prisF(n + 1))]);
   return r;
 }
+let firadNiva = -1e9;
+export function firaNiva() { firadNiva = performance.now(); }
 function stationRuta(x, y, w, d) {
   const y0 = y, k = d.k, b = BYGG[k], n = niva(k);
   rad(x, y, w, 34);
   rita(ik(b.ikon), x + 5, y + 5);
-  skriv(T(['Level {0}', 'Nivå {0}'], n), x + 21, y + 5, { color: F.blak });
+  // just uppgraderad: nivån studsar och lyser, med några stjärnor runt (rapporten a9)
+  const fd = (performance.now() - firadNiva) / 1000, studs = fd < 0.6 ? Math.round(Math.abs(Math.sin(fd / 0.6 * Math.PI * 2)) * (1 - fd / 0.6) * 4) : 0;
+  skriv(T(['Level {0}', 'Nivå {0}'], n), x + 21, y + 5 - studs, { color: fd < 0.6 ? F.gron3 : F.blak });
+  if (fd < 0.6) for (let i = 0; i < 4; i++) { const a = i * 1.57 + fd * 4, r = 6 + fd * 16; fyll(Math.round(x + 13 + Math.cos(a) * r), Math.round(y + 12 + Math.sin(a) * r * 0.6), 2, 2, i % 2 ? F.gul1 : F.gul0); }
   matare(x + 21, y + 18, w - 30, 6, n / MAXNIVA, F.gul1, F.kram2);
   y += 38;
   y += brodtext(T(b.text), x, y, w) + 4;

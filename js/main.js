@@ -52,7 +52,7 @@ mack.planera(U.W);
 mack.nollstall();
 
 // det som bara lever medan appen är öppen
-const spel = { meddelanden: [], visMynt: S.mynt, vanner: [], vannerLaddar: false, flerSpel: [], sett: new Set(), versionsrad: '', notadeMal: new Set(), missT: 0, gickT: 0, kopT: {}, tipsKo: [], tipsT: -1e9, flyg: [], myntPuls: 0 };
+const spel = { meddelanden: [], visMynt: S.mynt, vanner: [], vannerLaddar: false, flerSpel: [], sett: new Set(), versionsrad: '', notadeMal: new Set(), missT: 0, gickT: 0, kopT: {}, tipsKo: [], tipsT: -1e9, flyg: [], myntPuls: 0, fira: new Set() };
 // tips som förklarar något visas ett i taget och lite längre, så att en ny spelare hinner läsa
 function tipsa(s, farg) { if (!spel.tipsKo.some(([x]) => x === s)) spel.tipsKo.push([s, farg]); }
 const kam = { x: 0, y: 0, dx: 0, dy: 0 };
@@ -117,6 +117,7 @@ function placera() {
     mat(`bygg_${o.k === 'dekor' ? 'dekor' : o.k}`);
     if (o.k !== 'dekor' && antal(o.k) === 1) happyMoment('bygg', st.forstaDag());
     mack.lagg({ typ: 'text', x: mack.cx(P.c) + 8, y: mack.cy(P.r) - 12, text: T(['Built!', 'Byggd!']), farg: F.gul0, liv: 1.2 });
+    mack.fira(o);
   } else { P.obj.c = P.c; P.obj.r = P.r; }
   ljud('bygg');
   mack.ordna();
@@ -213,7 +214,8 @@ const api = {
     const p = nivaPris(k, niva(k), mult());
     if (niva(k) >= ark.MAXNIVA || !betala(p)) return;
     M().niva[k]++; raknaUpp('uppgr'); ljud('upp'); st.spara(true);
-    for (const o of M().objekt) if (o.k === k) mack.lagg({ typ: 'text', x: mack.cx(o.c), y: mack.cy(o.r) - 14, text: T(['Level {0}', 'Nivå {0}'], niva(k)), farg: F.gul0, liv: 1 });
+    // rutan ligger över macken: firningen i världen väntar tills den stängs (rapporten a9); i rutan studsar nivån
+    spel.fira.add(k); ark.firaNiva();
   },
   anstall(p) {
     if (!betala(Math.round(PERSONAL[p].pris * mult()))) return;
@@ -562,6 +564,14 @@ function ruta(nu) {
   if (S.guide.klar && !S.tips?.uppgr && !P && D.BYGGORDNING.some((k) => har(k) && niva(k) < D.MAXNIVA && S.mynt >= nivaPris(k, niva(k), mult()))) {
     S.tips = { ...S.tips, uppgr: true }; st.spara(true);
     tipsa(T(['A green tag means you can upgrade. Tap the station to make it faster!', 'En grön lapp betyder att du kan uppgradera. Tryck på stationen för att göra den snabbare!']), F.gron0);
+  }
+  // uppgraderingar som väntar på att rutan stängs: studs, damm och stjärnor, och «Nivå N» över stationen
+  if (spel.fira.size && !ark.oppen()) {
+    for (const k of spel.fira) M().objekt.filter((o) => o.k === k).forEach((o, i) => {
+      mack.fira(o);
+      if (!i) mack.lagg({ typ: 'text', x: mack.cx(o.c), y: mack.cy(o.r) - 16, text: T(['Level {0}', 'Nivå {0}'], niva(k)), farg: F.gul0, liv: 1.2 });
+    });
+    spel.fira.clear(); ljud('stjarna');
   }
   // delbelöningar på vägen mot nästa mack (rapporten m9)
   { const i = nastaMack();
