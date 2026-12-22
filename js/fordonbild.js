@@ -14,7 +14,7 @@ const MAT = (typ, farg) => {
 };
 // måtten: längd, bredd och höjd i bildpunkter
 const MATT = { bil: [26, 13, 12], taxi: [26, 13, 14], elbil: [26, 13, 11], veteran: [27, 13, 12], pickup: [28, 13, 13], jeep: [24, 13, 13], surf: [28, 13, 16],
-  husbil: [32, 14, 18], buss: [33, 14, 17], mattruck: [32, 14, 19], mc: [17, 6, 14], lastbil: [48, 15, 20] };
+  husbil: [32, 14, 18], buss: [33, 14, 17], mattruck: [32, 14, 19], mc: [17, 8, 14], lastbil: [48, 15, 20] };
 const DJUP = 0.6;   // hur mycket marken trycks ihop på höjden
 export function fordonMatt(typ, vy) {
   const [l, b, h] = MATT[typ] || MATT.bil;
@@ -213,11 +213,11 @@ const MODELL = {
     const ab = Math.abs(b);
     for (const ax of [-5.4, 5.6]) { const d = (a - ax) ** 2 + (z - 2.9) ** 2; if (ab < 1.1 && d < 9.4) return d < 1.4 ? [R.krom, 0, ram ? 1 : 0] : d > 3.2 ? [R.dack, 0, z > 3.6 ? 1 : 2] : [R.krom, 0, 3]; }
     // föraren: hjälm, jacka, ben
-    if ((a + 0.4) ** 2 / 6.6 + b * b / 6 + (z - 12.4) ** 2 / 5.4 < 1) return a > 0.9 && inom(z, 11.4, 13.2) ? [R.glas, 0, z > 12.4 ? 1 : 3] : ab < 0.6 && z > 12 ? [R.kram, 0, 0] : [c, -0.3];
-    if (inom(z, 6.4, 10.6) && ab < 2.9 && a > -4 + (z - 6.4) * 0.3 && a < -0.2 + (z - 6.4) * 0.3) return [R.bla, ab > 2 ? 1.4 : 1];
-    if (inom(z, 7.6, 9.4) && ab > 1.7 && ab < 3 && a >= -0.4 && a < 4) return a > 2.8 ? [R.tra, 0, 1] : [R.bla, 1];
+    if ((a + 0.4) ** 2 / 6.6 + b * b / 6 + (z - 12.6) ** 2 / 4.6 < 1) return a > 0.9 && inom(z, 11.4, 13.2) ? [R.glas, 0, z > 12.4 ? 1 : 3] : ab < 0.6 && z > 12 ? [R.kram, 0, 0] : [c, -0.3];
+    if (inom(z, 6.4, 10.6) && ab < (z > 8 ? 3.6 : 2.6) && a > -4 + (z - 6.4) * 0.3 && a < -0.2 + (z - 6.4) * 0.3) return [R.bla, ab > 2.6 ? 1.4 : z > 9.6 ? 0 : 1];
+    if (inom(z, 7.6, 9.4) && ab > 2 && ab < 3.6 && a >= -0.4 && a < 4) return a > 2.8 ? [R.tra, 0, 1] : [R.bla, 1];
     if (inom(z, 3.4, 6.8) && ab > 1.3 && ab < 2.8 && inom(a, -2.4, 1.6)) return z < 4.4 ? [R.dack, 0, 1] : [R.bla, 1.6];
-    if (inom(z, 7, 9.4) && inom(a, 3.4, 4.6) && ab < 3) return [R.krom, 0, 0];
+    if (inom(z, 7, 9.4) && inom(a, 3.4, 4.6) && ab < 3.8) return [R.krom, 0, 0];
     if (inom(z, 6, 8.4) && inom(a, 4.6, 6.4) && ab < 1.3) return [R.gul, 0, 0];
     if (inom(z, 3, 6.6) && inom(a, -7.4, 4.4) && ab < 1.8) return a < -6.4 ? [R.rod, 0, 1] : z < 4.4 ? [R.krom, 0, 2] : a < -3 ? [R.dack, 0, 1] : [c, 0];
     if (inom(z, 2.4, 3.6) && inom(a, -7, -1) && ab > 1 && ab < 2.3) return [R.krom, 0, 0];

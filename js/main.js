@@ -625,7 +625,7 @@ function ritaMeddelanden() {
   const nu = performance.now();
   spel.meddelanden = spel.meddelanden.filter((m) => nu - m.t < m.liv);
   if (spel.tipsKo.length && nu - spel.tipsT > 5500) { const [s, f] = spel.tipsKo.shift(); spel.tipsT = nu; meddela(s, f, 5200); }
-  let y = U.H - U.nere - BAR_H - 6 - (visaNasta() ? NASTA_H : 0);
+  let y = U.H - U.nere - BAR_H - 6 - (visaNasta() ? NASTA_H : 0) - (P || flyttlage ? 18 : 0);
   for (let i = spel.meddelanden.length - 1; i >= 0; i--) {
     const m = spel.meddelanden[i], rader = ui.wrap(m.s, U.bw - 30).slice(0, 2);
     const w = Math.min(U.bw - 12, Math.max(...rader.map((r) => textW(r))) + 16), h = 6 + rader.length * 11;
@@ -730,7 +730,7 @@ function ruta(nu) {
   kamera();
   const [himmel, mark] = kanter();
   fyll(0, 0, U.W, U.H, mark);
-  fyll(0, 0, U.W, kam.y + 2, himmel);
+  fyll(0, 0, U.W, kam.y + 2, himmel); if (mack.nattNiva() > 0) { g.globalAlpha = mack.nattNiva(); fyll(0, 0, U.W, kam.y + 2, '#181338'); g.globalAlpha = 1; }
   const bygg = !!P || flyttlage;
   mack.ritaVarld(kam, t, {
     rutnat: bygg ? { ghost: P ? { obj: P.obj, c: P.c, r: P.r, ok: P.ok } : null } : null,

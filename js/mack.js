@@ -590,6 +590,7 @@ const NYCKEL = (st) => st.o.k;
 export function ritaVarld(cam, t, o = {}) {
   const m = M(), ox = cam.x, oy = cam.y;
   rita(G.himmel(S.mack, L.W), ox, oy + L.himmel - G.HIMMEL_H);
+  { const n0 = nattNiva(); if (n0 > 0) { g.globalAlpha = n0; rita(G.himmel(S.mack, L.W, true), ox, oy + L.himmel - G.HIMMEL_H); g.globalAlpha = 1; } }
   rita(G.mark(S.mack, L), ox, oy);
   if (o.rutnat) ritaRutnat(ox, oy, o.rutnat);
   const lista = [];
@@ -750,9 +751,13 @@ function skenBild(sp, sh, farg) {
   sken.set(sp, { ...(sken.get(sp) || {}), [nyckel]: c });
   return c;
 }
+const NATTFARG = [0x7a, 0x70, 0xc4];
+function lysa(c, x, y, a = 1, vand = false) { g.globalAlpha = a; g.globalCompositeOperation = 'lighter'; rita(c, x, y, vand); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
 function ritaNatt(ox, oy, t, nl) {
-  g.globalAlpha = 0.45 * nl; fyll(0, 0, g.canvas.width, g.canvas.height, '#1c1640');
-  g.globalAlpha = nl; g.save(); g.beginPath(); g.rect(0, 0, g.canvas.width, oy + L.himmel); g.clip(); rita(G.stjarnor(L.W), ox, oy + L.himmel - G.HIMMEL_H); g.restore(); g.globalAlpha = 1;
+  // allt multipliceras med månljusets blålila; himlen har redan sin egen nattbild
+  g.globalCompositeOperation = 'multiply';
+  const c = NATTFARG.map((v) => Math.round(255 + (v - 255) * nl)), y0 = Math.max(0, oy + L.himmel);
+  fyll(0, y0, g.canvas.width, g.canvas.height - y0, `rgb(${c[0]},${c[1]},${c[2]})`); g.globalCompositeOperation = 'source-over';
   const flimmer = Math.floor(t * 7) % 23 === 0 ? 0.5 : 1;
   for (const obj of M().objekt) {
     const [, h] = fot(obj), x = ox + L.lx + obj.c * RUTA, bot = oy + L.ly + (obj.r + h) * RUTA;
@@ -761,21 +766,23 @@ function ritaNatt(ox, oy, t, nl) {
       const sken = skenBild(sp, sh, obj.k === 'diner' ? '#ff6ad5' : '#6ae0ff');
       g.globalAlpha = 0.45 * nl * flimmer; g.drawImage(sken, x - 3, top - 3);
       g.globalAlpha = nl * flimmer; g.drawImage(sp, 0, 0, sp.width, sh, x, top, sp.width, sh); g.globalAlpha = 1;
+      // ljuset inifrån: fönstren glöder och lägger en ljuspöl på marken
+      const [px, pw, py, ph] = obj.k === 'diner' ? [4, 88, G.DINER.bandY - 1, 13] : [6, 54, 31, 14];
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * nl; fyll(x + px, top + py, pw, ph, '#6a4a1c'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      lysa(G.ljuspol(obj.k === 'diner' ? 46 : 30, 9), x + sp.width / 2 - (obj.k === 'diner' ? 46 : 30), bot - 6, 0.8 * nl);
     } else if (obj.k === 'dekor' && obj.d === 'lykta') {
       const lx = x + ((RUTA - G.LYKTA.w) >> 1) + G.LYKTA.ljus[0], ly = bot - G.LYKTA.h - 1 + G.LYKTA.ljus[1];
-      g.globalAlpha = 0.2 * nl; fyll(lx - 8, ly - 3, 16, 10, '#fff0a0'); fyll(lx - 12, bot - 6, 24, 5, '#fff0a0');
+      lysa(G.ljuspol(16, 6), lx - 16, bot - 9, nl); lysa(G.ljuspol(8, 6), lx - 8, ly - 5, nl);
       g.globalAlpha = nl; fyll(lx - 3, ly, 6, 2, '#fff0a0'); g.globalAlpha = 1;
-    }
+    } else if (BYGG[obj.k]?.typ === 'pump') lysa(G.ljuspol(9, 5), x - 1, bot - 28, 0.8 * nl);
   }
-  // strålkastare framför bilarna
-  g.globalAlpha = 0.5 * nl;
+  // strålkastarna
   for (const b of fordon) {
     const [w, h] = G.fordonMatt(b.typ, b.vy), x = ox + b.x, y = oy + b.y;
-    if (b.vy === 'h') { const fx0 = b.rikt > 0 ? x + w / 2 : x - w / 2 - 10; fyll(fx0, y + h / 2 - 6, 10, 3, '#fff0a0'); }
-    else if (b.vy === 'n') fyll(x - 5, y + h / 2, 10, 8, '#fff0a0');
-    else fyll(x - 5, y - h / 2 - 8, 10, 8, '#fff0a0');
+    if (b.lage === 'jobbar' || b.lage === 'tankad') continue;
+    if (b.vy === 'h') { const k = G.kagla(), hoger = b.rikt > 0; lysa(k, hoger ? x + w / 2 - 1 : x - w / 2 + 1 - k.width, y + h / 2 - 13, nl, !hoger); }
+    else if (b.vy === 'n') lysa(G.kaglaNed(), x - 7, y + h / 2 - 2, nl);
   }
-  g.globalAlpha = 1;
 }
 // bilalbumet: räkna varje fordonstyp som tankat; första gången säger macken till (rapporten s3)
 function albumet(typ) {
@@ -826,8 +833,8 @@ function personalVid(roll, x, bot, jobbar, t) {
 }
 function ritaFx(f, ox, oy) {
   const x = ox + f.x, y = oy + f.y;
-  if (f.typ === 'gnista') { rita(G.gnista(), x - 2, y - 2 - f.t * 10); return; }
-  if (f.typ === 'bubbla') { rita(G.rokpuff(Math.min(2, (f.t * 3) | 0)), x - 4, y - 4 - f.t * 6); return; }
+  if (f.typ === 'gnista') { rita(G.gnista(), x - 3, y - 3 - f.t * 10); return; }
+  if (f.typ === 'bubbla') { rita(G.rokpuff(Math.min(2, (f.t * 3) | 0)), x - 5, y - 5 - f.t * 6); return; }
   if (f.typ === 'mynt') {
     const yy = y - f.t * 16, s = `+${f.text}`, w = textW(s) + 14;
     rita(G.ikon('mynt', 12), x - w / 2, yy - 1);
@@ -857,7 +864,7 @@ function ritaOvanpa(ox, oy, t, o) {
   for (const st of stationer.values()) {
     const obj = st.o, [w, h] = fot(obj), x = ox + L.lx + obj.c * RUTA, y = oy + L.ly + obj.r * RUTA;
     const b = st.ko[0], framme = b && b.lage !== 'kor' && b.station === st;
-    if (framme && b.lage === 'vantar' && (!pumpisGor(b.behov[0]) || (b.vip && (b.vantT || 0) < VIP_TID))) rita(G.bubbla(BUBBLA[b.behov[0]] || 'droppe'), ox + b.x - 9, oy + b.y - 30 - gupp);
+    if (framme && b.lage === 'vantar' && (!pumpisGor(b.behov[0]) || (b.vip && (b.vantT || 0) < VIP_TID))) rita(G.bubbla(BUBBLA[b.behov[0]] || 'droppe'), ox + b.x - 10, oy + b.y - 33 - gupp);
     if (framme && b.lage === 'jobbar') matare(ox + b.x - 9, oy + b.y - 18, 18, 4, b.tank, b.behov[0] === 'tvatt' ? F.tur1 : b.behov[0] === 'ladd' ? F.gron1 : F.gul1);
     if (framme && b.lage === 'tankad' && b.forare && !b.forare.klar && b.behov[0] !== 'lastbil') rita(G.ikon('klocka', 12), ox + b.x - 6, oy + b.y - 26);
     if (st.ko.length > 1) skriv(`${st.ko.length - 1}`, x + w * RUTA - 4, y - 2, { color: F.gul0, outline: F.kontur });
@@ -908,8 +915,8 @@ function ritaOvanpa(ox, oy, t, o) {
   if (d) G.DINER.fonster.forEach(([fx0, fy0], i) => {
     const p = bord[i]; if (!p || p.lage !== 'bestall') return;
     const x = ox + L.lx + d.c * RUTA + fx0, y = oy + L.ly + (d.r + 3) * RUTA - G.DINER.h + 4 + fy0;
-    rita(G.bubbla(p.ratt), x - 9, y - 18 - gupp);
-    if (p.t > 25) matare(x - 6, y - 21, 12, 2, 1 - (p.t - 25) / 15, F.rod1);
+    rita(G.bubbla(p.ratt), x - 10, y - 20 - gupp);
+    if (p.t > 25) matare(x - 6, y - 24, 12, 3, 1 - (p.t - 25) / 15, F.rod1);
     if (!o.bygglage) yta(`bord:${i}`, x - 10, y - 20, 20, 34, () => { if (serveraBord(i)) o.ljud?.('klocka'); }, { ljud: null });
   });
   for (const [id, x, y, w, h, gor] of bilYtor) yta(id, x, y, w, h, gor, { ljud: null });

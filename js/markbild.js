@@ -17,17 +17,24 @@ function moln(P, x, y, w, c) {
     const R0 = Math.round(r); for (let j = -R0; j <= R0; j++) for (let i = -R0; i <= R0; i++) if (i * i + j * j <= R0 * R0 + 1 && y + dy + j <= y + b * 0.7) P.px(Math.round(x + dx + i), Math.round(y + dy + j), j < -R0 * 0.35 && i < R0 * 0.5 ? c[0] : j > R0 * 0.35 ? c[2] : c[1]);
   }
 }
-export function himmel(mack, W) {
-  return bild(`him/${mack}/${W}`, W, HIMMEL_H, (P) => {
-    const H = HIMMEL_H, pl = PLATS[mack] || PLATS[0], b = pl.himmel, n = b.length;
+const NATTHIMMEL = [0x181338, 0x211a48, 0x2d2358, 0x3e2e6a, 0x553c7a], LYSER = new Set([0xfbd8a0, 0xffe89a, 0xfff0a0]);
+let ljusDag = true;
+export function himmel(mack, W, natt = false) {
+  return bild(`him/${mack}/${W}/${natt ? 1 : 0}`, W, HIMMEL_H, (P) => {
+    const H = HIMMEL_H, pl = PLATS[mack] || PLATS[0], b = natt ? NATTHIMMEL : pl.himmel, n = b.length;
     // banden, med en prickad rad i varje övergång
     for (let y = 0; y < H; y++) {
       const v = Math.max(0, (y - 20) / (H - 34)) * n, i = Math.min(n - 1, v | 0), d = Math.min(n - 1, i + 1);
       P.rect(0, y, W, 1, b[i]);
       const f = v - i; if (f > 0.9) for (let x = y % 2; x < W; x += 2) P.px(x, y, b[d]); else if (f > 0.8) for (let x = (y * 2) % 4; x < W; x += 4) P.px(x, y, b[d]);
     }
-    const mc = [pl.ljus, blanda(pl.ljus, b[2], 0.3), blanda(pl.ljus, b[1], 0.62)];
-    [OKEN, BERG, KUST, STAD][mack](P, W, H, b, mc);
+    ljusDag = !natt;
+    if (!natt) { [OKEN, BERG, KUST, STAD][mack](P, W, H, b, [pl.ljus, blanda(pl.ljus, b[2], 0.3), blanda(pl.ljus, b[1], 0.62)]); return; }
+    stjarnor(P, W);
+    // landskapet i månljus: samma former, mörkade; fönster och fyren lyser
+    const Q = A().Pix(W, H); [OKEN, BERG, KUST, STAD][mack](Q, W, H, b, [0x5a4a86, 0x4a3c78, 0x3a2e68]);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = Q.get(x, y); if (c < 0) continue; P.px(x, y, LYSER.has(c) || c === 0x5a4a86 || c === 0x4a3c78 || c === 0x3a2e68 ? c : blanda(A().mul(c, 0.52), 0x2a2466, 0.5)); }
+    ljusDag = true;
   }, false);
 }
 // ett mesaberg: platt topp, lodräta väggar med skikt, rasbrant nere, ljus vänstersida
@@ -47,7 +54,7 @@ function mesa(P, x0, w, h, H, r, s) {
 }
 function OKEN(P, W, H, b, mc) {
   const sx = Math.round(W * 0.64), sy = H - 46;
-  P.ellips(sx, sy, 24, 24, blanda(b[3], 0xfff0b0, 0.35)); P.ellips(sx, sy, 17, 17, 0xffe89a); P.ellips(sx - 1, sy - 1, 14, 14, 0xfff4c4);
+  if (ljusDag) { P.ellips(sx, sy, 24, 24, blanda(b[3], 0xfff0b0, 0.35)); P.ellips(sx, sy, 17, 17, 0xffe89a); P.ellips(sx - 1, sy - 1, 14, 14, 0xfff4c4); }
   moln(P, W * 0.22, 62, 46, mc); moln(P, W * 0.86, 48, 34, mc); moln(P, W * 0.55, 88, 26, mc);
   const fjarr = [0xf4bc94, 0xeaa884, 0xe09a7c, 0xd48c76, 0xc47e70], mellan = [0xf4a878, 0xdc8658, 0xc8704a, 0xac5a42, 0x8c4638];
   mesa(P, Math.round(W * 0.3), 34, 30, H, fjarr, 1); mesa(P, Math.round(W * 0.84), 40, 36, H, fjarr, 2); mesa(P, -6, 26, 34, H, fjarr, 5);
@@ -68,7 +75,7 @@ function kam(P, W, H, bas, amp, s, r, sno) {   // en bergskam med ljusa och mör
   }
 }
 function BERG(P, W, H, b, mc) {
-  P.ellips(Math.round(W * 0.2), 74, 11, 11, 0xfffbe4); P.ellips(Math.round(W * 0.2), 74, 9, 9, 0xfff4b8);
+  if (ljusDag) { P.ellips(Math.round(W * 0.2), 74, 11, 11, 0xfffbe4); P.ellips(Math.round(W * 0.2), 74, 9, 9, 0xfff4b8); }
   moln(P, W * 0.66, 56, 48, mc); moln(P, W * 0.1, 98, 30, mc);
   kam(P, W, H, 20, 42, 2, [0xd4e0f0, 0xb4c8e0, 0, 0x9cb4d4], 38);
   kam(P, W, H, 10, 34, 5, [0xb8b8c8, 0x9498b0, 0, 0x767c9a], 32);
@@ -77,7 +84,7 @@ function BERG(P, W, H, b, mc) {
   for (let i = 0; i < W / 5; i++) { const x = i * 5 + ((slump(i, 1, 4) * 4) | 0), h = 8 + ((slump(i, 2, 4) * 10) | 0); for (let k = 0; k < h; k++) { const w = Math.round(k * 0.34 + (k % 3 ? 0 : 0.8)); for (let q = -w; q <= w; q++) P.px(x + q, H - 1 - h + k, q < 0 ? g[1] : g[2]); P.px(x - w, H - 1 - h + k, g[k % 3 ? 1 : 0]); } P.rect(x, H - 2, 1, 2, 0x5a4030); }
 }
 function KUST(P, W, H, b, mc) {
-  P.ellips(Math.round(W * 0.76), 66, 13, 13, 0xfffbe0); P.ellips(Math.round(W * 0.76), 66, 10, 10, 0xfff2a8);
+  if (ljusDag) { P.ellips(Math.round(W * 0.76), 66, 13, 13, 0xfffbe0); P.ellips(Math.round(W * 0.76), 66, 10, 10, 0xfff2a8); }
   moln(P, W * 0.28, 70, 52, mc); moln(P, W * 0.92, 96, 30, mc); moln(P, W * 0.6, 108, 22, mc);
   const v = R.vatten, y0 = H - 36;
   // ön med fyr
@@ -85,7 +92,7 @@ function KUST(P, W, H, b, mc) {
   for (let k = 0; k < 22; k++) { const w = k < 4 ? 2 : 3, c = k < 4 ? (k === 0 ? R.rod[3] : k < 3 ? 0xfff0a0 : R.rod[2]) : Math.floor((k - 4) / 5) % 2 ? VIT : R.rod[1]; P.rect(ox + 8 - (w >> 1), y0 - 28 + k, w, 1, c); P.px(ox + 8 + (w >> 1), y0 - 28 + k, blanda(c, 0x3a2420, 0.3)); }
   P.rect(0, y0, W, 36, v[2]); P.rect(0, y0, W, 1, v[0]); P.rect(0, y0 + 1, W, 2, v[3]);
   for (let y = y0 + 3; y < H - 6; y++) for (let x = 0; x < W; x += 4) { const q = slump(x, y, 6); if (q > 0.9) P.rect(x, y, 4 + ((q * 40) % 3 | 0), 1, v[1]); else if (q < 0.07) P.rect(x, y, 5, 1, v[3]); }
-  for (let y = y0 + 2; y < H - 8; y += 3) P.rect(Math.round(W * 0.76) - 6 + ((y * 5) % 7), y, 9 - (y % 4), 1, 0xfff2c8);
+  for (let y = y0 + 2; y < H - 8; y += 3) P.rect(Math.round(W * 0.76) - 6 + ((y * 5) % 7), y, 9 - (y % 4), 1, ljusDag ? 0xfff2c8 : v[1]);
   // segelbåtarna
   for (const [x, y, s] of [[W * 0.2, y0 + 9, 1], [W * 0.88, y0 + 5, 0]]) { const bx = Math.round(x); for (let k = 0; k < 10; k++) { P.rect(bx + 1, y - 12 + k, Math.round(k * 0.7), 1, VIT); P.rect(bx - Math.round(k * 0.45), y - 11 + k, Math.round(k * 0.45), 1, s ? R.rod[1] : R.gul[1]); } P.rect(bx, y - 13, 1, 12, 0x7c4a2a); P.rect(bx - 6, y - 1, 14, 2, VIT); P.rect(bx - 5, y + 1, 12, 1, R.rod[2]); P.rect(bx - 7, y + 2, 16, 1, v[1]); }
   for (const [x, y] of [[0.4, 92], [0.46, 86], [0.13, 104]]) { const mx = Math.round(W * x); P.px(mx, y, 0x5c6c80); P.px(mx - 1, y - 1, 0x5c6c80); P.px(mx - 2, y - 1, 0x5c6c80); P.px(mx + 1, y - 1, 0x5c6c80); P.px(mx + 2, y - 1, 0x5c6c80); }
@@ -93,7 +100,7 @@ function KUST(P, W, H, b, mc) {
   P.rect(0, H - 6, W, 2, v[1]); for (let x = 0; x < W; x++) { const h = 4 + Math.round(Math.sin(x / 9) * 1.4); P.rect(x, H - h, 1, h, 0xecd098); P.px(x, H - h, VIT); P.px(x, H - h + 1, 0xd8b880); }
 }
 function STAD(P, W, H, b, mc) {
-  P.ellips(Math.round(W * 0.38), H - 52, 19, 19, blanda(b[3], 0xfff0b0, 0.4)); P.ellips(Math.round(W * 0.38), H - 52, 14, 14, 0xfff0b8);
+  if (ljusDag) { P.ellips(Math.round(W * 0.38), H - 52, 19, 19, blanda(b[3], 0xfff0b0, 0.4)); P.ellips(Math.round(W * 0.38), H - 52, 14, 14, 0xfff0b8); }
   moln(P, W * 0.8, 50, 46, mc); moln(P, W * 0.16, 66, 36, mc);
   const rad = (s, minH, varH, c, ljus) => {
     let x = -4, i = 0;
@@ -112,13 +119,12 @@ function STAD(P, W, H, b, mc) {
   rad(37, 14, 22, [0x9478a0, 0x785e8c, 0x604a78], 0xffe89a);
   P.rect(0, H - 3, W, 3, 0x7a7088);
 }
-// stjärnorna och månen på natten: ritas ovanpå den mörkade himlen
-export function stjarnor(W) {
-  return bild(`him/natt/${W}`, W, HIMMEL_H, (P) => {
-    for (let i = 0; i < 90; i++) { const x = (slump(i, 1, 50) * W) | 0, y = (slump(i, 2, 50) * (HIMMEL_H - 92)) | 0, l = slump(i, 3, 50); P.px(x, y, l > 0.7 ? VIT : l > 0.3 ? 0xb8b0e0 : 0x8078b8); if (l > 0.94) { P.px(x - 1, y, 0x9890d0); P.px(x + 1, y, 0x9890d0); P.px(x, y - 1, 0x9890d0); P.px(x, y + 1, 0x9890d0); } }
-    const mx = Math.round(W * 0.82), my = 70;
-    for (let y = -10; y <= 10; y++) for (let x = -10; x <= 10; x++) if (x * x + y * y <= 104 && (x + 5) ** 2 + (y + 3) ** 2 > 84) P.px(mx + x, my + y, x > 6 ? 0xfff8dc : 0xf0e4bc);
-  }, false);
+// stjärnorna och månen
+function stjarnor(P, W) {
+  for (let i = 0; i < 90; i++) { const x = (slump(i, 1, 50) * W) | 0, y = (slump(i, 2, 50) * (HIMMEL_H - 40)) | 0, l = slump(i, 3, 50); P.px(x, y, l > 0.7 ? VIT : l > 0.3 ? 0xb8b0e0 : 0x8078b8); if (l > 0.94) { P.px(x - 1, y, 0x9890d0); P.px(x + 1, y, 0x9890d0); P.px(x, y - 1, 0x9890d0); P.px(x, y + 1, 0x9890d0); } }
+  const mx = Math.round(W * 0.44), my = HIMMEL_H - 66;
+  P.ellips(mx, my, 16, 16, 0x4a3a78); P.ellips(mx, my, 10, 10, 0xf4e8c0); P.ellips(mx - 1, my - 1, 8, 8, 0xfff8dc);
+  for (const [x, y, r] of [[-3, -3, 2], [3, 2, 2], [-2, 4, 1], [4, -4, 1]]) P.ellips(mx + x, my + y, r, r, 0xe4d4a8);
 }
 
 // ---------- marken, tomten och vägen ----------
