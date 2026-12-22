@@ -65,7 +65,7 @@ const br = await chromium.launch({ args: ['--use-angle=d3d11'] });
 const ko = Object.entries(SCENER).filter(([n]) => RE.test(n)), fel = [];
 async function jobb() {
   for (let e; (e = ko.shift());) {
-    const [namn, gor] = e;
+    const [namn, gor] = e, t0 = Date.now();
     const p = await br.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: namn.startsWith('ark') ? 1 : 2, bypassCSP: true });
     p.on('pageerror', (x) => fel.push(`${namn}: ${x.message}`)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) fel.push(`${namn}: ${m.text()}`); });
     await p.route(/8bitcat\.io|github\.io/, (r) => r.fulfill({ status: 503, body: '' }));
@@ -75,12 +75,12 @@ async function jobb() {
       await p.goto(`http://127.0.0.1:${PORT}/?lang=sv${namn.startsWith('ark') ? '' : '&notch=1'}`);
       await p.waitForFunction(() => !!window.__api && !!window.__yta, null, { timeout: 20000 });
       await p.waitForTimeout(500); if (namn !== 'guide-start') await p.evaluate(() => window.__ark.stangAlla());
-      await gor(p); await p.screenshot({ path: path.join(UT, `${namn}-${LAGE}.png`) }); console.log('✓', namn);
+      await gor(p); await p.screenshot({ path: path.join(UT, `${namn}-${LAGE}.png`) }); console.log('✓', namn, `${((Date.now() - t0) / 1000).toFixed(1)} s`);
     } catch (x) { fel.push(`${namn}: ${x.message.split('\n')[0]}`); }
     await p.close();
   }
 }
 await Promise.all(Array.from({ length: 6 }, jobb));
-await br.close(); srv.close();
+await Promise.race([br.close(), new Promise((k) => setTimeout(k, 400))]); srv.close();   // br.close() kan ta 30 s; process.exit stänger resten
 if (fel.length) console.log('FEL:\n' + fel.join('\n'));
 process.exit(fel.length ? 1 : 0);
