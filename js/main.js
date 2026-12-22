@@ -544,12 +544,11 @@ function ritaStjFlyg(dt) {
 }
 function ritaHud() {
   const y = U.uppe, x0 = U.bx + 3, py = y + 8;
-  fyll(0, 0, U.W, y + HUD_H, F.natt3);
-  fyll(0, y + HUD_H - 2, U.W, 1, F.natt1); fyll(0, y + HUD_H - 1, U.W, 1, F.kontur);
+  ui.disk(0, y + HUD_H + 4, true);
   // mynten räknar upp mjukt
   spel.visMynt += (S.mynt - spel.visMynt) * 0.2; if (Math.abs(S.mynt - spel.visMynt) < 1) spel.visMynt = S.mynt;
   const piller = (px, w, ikn, s, id, gor) => {
-    kakel(px, py, w, 16, 3, F.kontur); kakel(px + 1, py + 1, w - 2, 14, 2, F.natt4);
+    kakel(px, py - 1, w, 18, 3, F.natt1); kakel(px, py - 1, w, 17, 3, F.kontur); kakel(px + 1, py, w - 2, 15, 2, F.natt4);
     const puls = ikn === 'mynt' && spel.myntPuls > 0 ? 1 : 0;
     rita(G.ikon(ikn, 12), px + 3, py + 2 - puls);
     skriv(s, px + 17, py + 4, { color: F.kram0 });
@@ -579,7 +578,7 @@ function visaNasta() {
 function ritaNasta() {
   if (!visaNasta()) return;
   const i = nastaMack(), mk = MACKAR[i], forra = S.mackar[i - 1];
-  const w = U.bw - 8, x = U.bx + 4, y = U.H - U.nere - BAR_H - NASTA_H - 1;
+  const w = U.bw - 8, x = U.bx + 4, y = U.H - U.nere - BAR_H - NASTA_H - 4;
   kort(x, y, w, NASTA_H - 2, 'remsa');
   skriv(T(['Next: {0}', 'Nästa: {0}'], T(mk.namn)), x + 5, y + 3, { color: F.kram0 });
   skriv(`${T(['Map', 'Karta'])} >`, x + w - 5, y + 3, { color: F.tur0, align: 'r' });
@@ -598,7 +597,7 @@ function ritaNasta() {
 }
 function ritaBar() {
   const y = U.H - U.nere - BAR_H;
-  fyll(0, y, U.W, U.H - y, F.natt3); fyll(0, y, U.W, 1, F.kontur); fyll(0, y + 1, U.W, 1, F.natt1);
+  ui.disk(y - 4, U.H - y + 4, false);
   if (P) {
     const w = (U.bw - 12) / 2;
     knapp('placera:nej', U.bx + 4, y + 8, w, 26, T(['Cancel', 'Avbryt']), () => { P = null; ljud('close'); }, { farg: 'krom', ljud: null });
@@ -625,7 +624,7 @@ function ritaMeddelanden() {
   const nu = performance.now();
   spel.meddelanden = spel.meddelanden.filter((m) => nu - m.t < m.liv);
   if (spel.tipsKo.length && nu - spel.tipsT > 5500) { const [s, f] = spel.tipsKo.shift(); spel.tipsT = nu; meddela(s, f, 5200); }
-  let y = U.H - U.nere - BAR_H - 6 - (visaNasta() ? NASTA_H : 0) - (P || flyttlage ? 18 : 0);
+  let y = U.H - U.nere - BAR_H - 9 - (visaNasta() ? NASTA_H : 0) - (P || flyttlage ? 18 : 0);
   for (let i = spel.meddelanden.length - 1; i >= 0; i--) {
     const m = spel.meddelanden[i], rader = ui.wrap(m.s, U.bw - 30).slice(0, 2);
     const w = Math.min(U.bw - 12, Math.max(...rader.map((r) => textW(r))) + 16), h = 6 + rader.length * 11;
@@ -638,7 +637,7 @@ function ritaMeddelanden() {
 // små brickor i himlen: boost och helgens händelse
 function ritaBrickor() {
   let x = U.bx + 4;
-  const y = U.uppe + HUD_H + 3;
+  const y = U.uppe + HUD_H + 7;
   const bricka = (ikn, s, id, gor, c = F.kram0) => {
     const w = textW(s) + 20;
     kort(x, y, w, 15, 'remsa'); rita(G.ikon(ikn, 12), x + 3, y + 1); skriv(s, x + 16, y + 3, { color: c });
@@ -654,7 +653,7 @@ function ritaBrickor() {
 function ritaPlaceringsText() {
   if (!P && !flyttlage) return;
   const s = P ? (P.ok ? T(['Drag to choose a spot', 'Dra för att välja plats']) : T(['The cars can\'t get there', 'Bilarna kommer inte dit'])) : T(['Tap something to move it', 'Tryck på något för att flytta det']);
-  const w = textW(s) + 16, x = (U.W - w) >> 1, y = U.H - U.nere - BAR_H - 20;
+  const w = textW(s) + 16, x = (U.W - w) >> 1, y = U.H - U.nere - BAR_H - 23;
   kort(x, y, w, 16, 'remsa');
   skriv(s, U.W / 2, y + 4, { align: 'c', color: P && !P.ok ? F.rod0 : F.kram0 });
 }

@@ -751,13 +751,30 @@ function skenBild(sp, sh, farg) {
   sken.set(sp, { ...(sken.get(sp) || {}), [nyckel]: c });
   return c;
 }
-const NATTFARG = [0x7a, 0x70, 0xc4];
+const NATTFARG = [0x7a, 0x70, 0xc4], nattBilder = new Map();
+function nattBild(c) {
+  let n = nattBilder.get(c); if (n) return n;
+  n = document.createElement('canvas'); n.width = c.width; n.height = c.height;
+  const x = n.getContext('2d'); x.drawImage(c, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgb(${NATTFARG})`; x.fillRect(0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'destination-in'; x.drawImage(c, 0, 0); nattBilder.set(c, n); return n;
+}
 function lysa(c, x, y, a = 1, vand = false) { g.globalAlpha = a; g.globalCompositeOperation = 'lighter'; rita(c, x, y, vand); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
 function ritaNatt(ox, oy, t, nl) {
   // allt multipliceras med månljusets blålila; himlen har redan sin egen nattbild
   g.globalCompositeOperation = 'multiply';
   const c = NATTFARG.map((v) => Math.round(255 + (v - 255) * nl)), y0 = Math.max(0, oy + L.himmel);
   fyll(0, y0, g.canvas.width, g.canvas.height - y0, `rgb(${c[0]},${c[1]},${c[2]})`); g.globalCompositeOperation = 'source-over';
+  // det som sticker upp framför himlen (träd och tak) får samma månljus, i sin egen form
+  if (oy + L.himmel > 0) {
+    g.save(); g.beginPath(); g.rect(0, 0, g.canvas.width, oy + L.himmel); g.clip(); g.globalAlpha = nl;
+    for (const obj of M().objekt) {
+      const [w, h] = fot(obj), x = ox + L.lx + obj.c * RUTA, bot = oy + L.ly + (obj.r + h) * RUTA;
+      const [c2, dx, dy] = obj.k === 'dekor' ? [dekorBild(obj.d), 0, -1] : obj.k === 'diner' ? [G.diner(niva('diner')), 0, 4] : obj.k === 'kiosk' ? [G.kiosk(niva('kiosk')), 0, 2] : obj.k === 'verkstad' ? [G.verkstad(false), 0, 2] : obj.k === 'tvatt' ? [G.tvattFram(0, false), G.TVATT.dx, 2] : BYGG[obj.k]?.typ === 'pump' ? [G.pump(obj.k === 'diesel' ? 'diesel' : 'bensin', niva(obj.k), S.guldpump, 0), 2, -1] : [null, 0, 0];
+      if (!c2 || bot - c2.height + dy >= oy + L.himmel || obj.k === 'ladd' || obj.k === 'luft') continue;
+      rita(nattBild(c2), obj.k === 'dekor' ? x + ((w * RUTA - c2.width) >> 1) : x + dx, bot - c2.height + dy);
+    }
+    g.restore(); g.globalAlpha = 1;
+  }
   const flimmer = Math.floor(t * 7) % 23 === 0 ? 0.5 : 1;
   for (const obj of M().objekt) {
     const [, h] = fot(obj), x = ox + L.lx + obj.c * RUTA, bot = oy + L.ly + (obj.r + h) * RUTA;

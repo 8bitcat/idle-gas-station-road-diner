@@ -30,7 +30,7 @@ export function himmel(mack, W, natt = false) {
     }
     ljusDag = !natt;
     if (!natt) { [OKEN, BERG, KUST, STAD][mack](P, W, H, b, [pl.ljus, blanda(pl.ljus, b[2], 0.3), blanda(pl.ljus, b[1], 0.62)]); return; }
-    stjarnor(P, W);
+    stjarnor(P, W, mack === 3 ? 0.3 : 0.44, mack === 3 ? 84 : 66);
     // landskapet i månljus: samma former, mörkade; fönster och fyren lyser
     const Q = A().Pix(W, H); [OKEN, BERG, KUST, STAD][mack](Q, W, H, b, [0x5a4a86, 0x4a3c78, 0x3a2e68]);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = Q.get(x, y); if (c < 0) continue; P.px(x, y, LYSER.has(c) || c === 0x5a4a86 || c === 0x4a3c78 || c === 0x3a2e68 ? c : blanda(A().mul(c, 0.52), 0x2a2466, 0.5)); }
@@ -120,9 +120,9 @@ function STAD(P, W, H, b, mc) {
   P.rect(0, H - 3, W, 3, 0x7a7088);
 }
 // stjärnorna och månen
-function stjarnor(P, W) {
+function stjarnor(P, W, mk, mh) {
   for (let i = 0; i < 90; i++) { const x = (slump(i, 1, 50) * W) | 0, y = (slump(i, 2, 50) * (HIMMEL_H - 40)) | 0, l = slump(i, 3, 50); P.px(x, y, l > 0.7 ? VIT : l > 0.3 ? 0xb8b0e0 : 0x8078b8); if (l > 0.94) { P.px(x - 1, y, 0x9890d0); P.px(x + 1, y, 0x9890d0); P.px(x, y - 1, 0x9890d0); P.px(x, y + 1, 0x9890d0); } }
-  const mx = Math.round(W * 0.44), my = HIMMEL_H - 66;
+  const mx = Math.round(W * mk), my = HIMMEL_H - mh;
   P.ellips(mx, my, 16, 16, 0x4a3a78); P.ellips(mx, my, 10, 10, 0xf4e8c0); P.ellips(mx - 1, my - 1, 8, 8, 0xfff8dc);
   for (const [x, y, r] of [[-3, -3, 2], [3, 2, 2], [-2, 4, 1], [4, -4, 1]]) P.ellips(mx + x, my + y, r, r, 0xe4d4a8);
 }
@@ -146,8 +146,8 @@ export function mark(mack, L) {
     }
     // tomten: betongplattor med fogar, slitna kanter, fläckar och sprickor
     const x0 = L.lx, y0 = L.ly, w = L.kols * 16, h = L.rader * 16;
-    P.rect(x0 - 3, y0 - 3, w + 6, h + 3, p[3]); P.rect(x0 - 3, y0 - 3, w + 6, 1, p[0]); P.rect(x0 - 3, y0 - 3, 1, h + 3, p[0]); P.rect(x0 - 2, y0 - 2, w + 4, h + 2, p[1]); P.rect(x0 - 1, y0 - 1, w + 2, 1, p[3]); P.rect(x0 - 1, y0 - 1, 1, h, p[3]); P.rect(x0 + w, y0 - 1, 1, h, p[2]);
-    for (let x = x0 - 3; x < x0 + w + 3; x += 12) P.px(x, y0 - 2, p[3]); for (let y = y0; y < y0 + h; y += 12) { P.px(x0 - 2, y, p[3]); P.px(x0 + w + 1, y, p[3]); }
+    P.rect(x0 - 3, y0 - 2, w + 6, h + 2, p[3]); P.rect(x0 - 3, y0 - 2, w + 6, 1, p[0]); P.rect(x0 - 3, y0 - 2, 1, h + 2, p[0]); P.rect(x0 - 2, y0 - 1, w + 4, h + 1, p[1]); P.rect(x0 - 1, y0 - 1, w + 2, 1, p[3]); P.rect(x0 - 1, y0 - 1, 1, h, p[3]); P.rect(x0 + w, y0 - 1, 1, h, p[2]);
+    for (let x = x0 - 3; x < x0 + w + 3; x += 12) P.px(x, y0 - 1, p[0]); for (let y = y0; y < y0 + h; y += 12) { P.px(x0 - 2, y, p[3]); P.px(x0 + w + 1, y, p[3]); }
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const c = x >> 5, r = (y + 0) >> 5, v = sl(c, r, mack + 3), fx = x & 31, fy = y & 31, k = sl(x, y, mack + 61);
       let f = v < 0.3 ? blanda(p[1], p[2], 0.35) : v > 0.75 ? blanda(p[1], p[0], 0.3) : p[1];
@@ -205,5 +205,18 @@ export function infart(ut) {
     const c = R.kram[0], pil = ut ? [0, 0, 0, 0, 2, 1] : [1, 2, 0, 0, 0, 0];
     P.rect(7, 5, 2, 9, c); if (ut) { P.rect(5, 11, 6, 1, c); P.rect(6, 12, 4, 1, c); P.rect(4, 10, 2, 1, c); P.rect(10, 10, 2, 1, c); } else { P.rect(6, 6, 4, 1, c); P.rect(5, 7, 6, 1, c); P.rect(4, 8, 2, 1, c); P.rect(10, 8, 2, 1, c); }
     void pil;
+  }, false);
+}
+// en smal vy över platsen till vägkartan: landskapet, en remsa väg och en liten mack
+export function vykort(mack, w) {
+  return bild(`vy/${mack}/${w}`, w, 29, (P) => {
+    const him = A().Pix(w, HIMMEL_H), pl = PLATS[mack], b = pl.himmel; ljusDag = true;
+    him.rect(0, 0, w, HIMMEL_H, b[3]); [OKEN, BERG, KUST, STAD][mack](him, w, HIMMEL_H, b, [pl.ljus, blanda(pl.ljus, b[2], 0.3), blanda(pl.ljus, b[1], 0.62)]);
+    for (let y = 0; y < 22; y++) for (let x = 0; x < w; x++) P.px(x, y, him.get(x, HIMMEL_H - (mack === 2 ? 40 : 28) + Math.round(y * (mack === 2 ? 1.78 : 1.24))));
+    P.rect(0, 22, w, 1, pl.platt[0]); P.rect(0, 23, w, 6, R.asf[2]); P.rect(0, 23, w, 1, R.asf[4]); for (let x = 3; x < w; x += 9) P.rect(x, 26, 5, 1, R.gul[1]);
+    // macken: tak på två stolpar, pump och kiosk
+    const m = w - 48; P.rect(m, 9, 24, 4, R.rod[2]); P.rect(m, 9, 24, 1, R.rod[0]); P.rect(m, 11, 24, 1, VIT); P.rect(m, 13, 24, 1, R.krom[4]); for (const x of [m + 3, m + 19]) P.rect(x, 14, 2, 8, R.krom[1]);
+    P.rect(m + 9, 15, 4, 7, R.rod[1]); P.rect(m + 10, 16, 2, 2, VIT); P.rect(m + 12, 16, 1, 6, R.rod[3]);
+    P.rect(m + 26, 12, 16, 10, R.kram[1]); P.rect(m + 25, 10, 18, 3, R.tur[2]); P.rect(m + 25, 10, 18, 1, R.tur[0]); P.rect(m + 28, 15, 6, 4, R.varm[1]); P.rect(m + 36, 15, 4, 7, R.tur[3]); P.rect(m + 41, 13, 1, 9, R.kram[3]);
   }, false);
 }

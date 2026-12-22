@@ -47,7 +47,7 @@ const SMA = new Set(['beloning', 'borta', 'erbjudande', 'notis', 'brist', 'kod',
 
 // ---------- små ritverktyg ----------
 const ik = (n) => G.ikon(n, 12);
-function rad(x, y, w, h, bak = F.kram0) { kakel(x, y, w, h, 2, F.kram3); kakel(x + 1, y + 1, w - 2, h - 2, 1, bak); }
+function rad(x, y, w, h, bak = F.kram0) { kakel(x, y, w, h, 2, F.kram4); kakel(x + 1, y + 1, w - 2, h - 2, 1, bak); fyll(x + 2, y + 1, w - 4, 1, F.vit); fyll(x + 2, y + h - 2, w - 4, 1, F.kram3); fyll(x + w - 2, y + 2, 1, h - 4, F.kram2); }
 function rubrik(s, x, y, w) { skriv(s, x, y, { color: F.rod3 }); fyll(x + textW(s) + 4, y + 5, w - textW(s) - 4, 1, F.kram3); return 14; }
 function brodtext(s, x, y, w, c = F.blak2) { return stycke(s, x, y, w, { color: c }); }
 const kanBetala = (n) => S.mynt >= n;
@@ -244,11 +244,11 @@ function dinerMeny(x, y, w, n) {
 
 // ================= PERSONAL =================
 function personalRad(p, x, y, w) {
-  const P = PERSONAL[p], h = Math.max(50, 20 + hojdFor(T(P.text), w - 84)), hyrd = anstalld(p), pris = Math.round(P.pris * mult());
+  const P = PERSONAL[p], h = Math.max(50, 20 + hojdFor(T(P.text), w - 90)), hyrd = anstalld(p), pris = Math.round(P.pris * mult());
   rad(x, y, w, h, hyrd ? F.kram1 : F.kram0);
-  rita(G.figur(P.figur, 1, 'n', 0), x + 4, y + 5);
-  skriv(T(P.namn), x + 21, y + 5, { color: F.blak });
-  stycke(T(P.text), x + 21, y + 17, w - 84, { color: F.blak2 });
+  kakel(x + 4, y + 4, 19, 28, 2, F.tur3); kakel(x + 5, y + 5, 17, 26, 1, F.tur1); fyll(x + 6, y + 25, 15, 5, F.tur2); rita(G.figur(P.figur, 0, 'n', 0), x + 6, y + 7);
+  skriv(T(P.namn), x + 27, y + 5, { color: F.blak });
+  stycke(T(P.text), x + 27, y + 17, w - 90, { color: F.blak2 });
   if (hyrd) bock(x + w - 52, y + 28, T(['Hired', 'Anställd']));
   else if (P.bygg && !har(P.bygg)) stycke(T(['Build the {0} first', 'Bygg {0} först'], T(BYGG[P.bygg].namn).toLowerCase()), x + w - 60, y + 22, 56, { color: F.blak3 });
   else prisKnapp(`anstall:${p}`, x + w - 58, y + 24, 54, pris, () => api.anstall(p));
@@ -277,18 +277,20 @@ function albumRuta(x, y, w) {
   y += brodtext(T(['Every kind of vehicle that fills up at your station lands here. Fill a page for gems!', 'Varje sorts fordon som tankar hos dig hamnar här. Fyll en sida för ädelstenar!']), x, y, w) + 4;
   for (const sd of ALBUM) {
     y += rubrik(T(sd.namn), x, y, w);
-    const cw = Math.floor(w / 4);
-    sd.typer.forEach((typ, i) => {
-      const cx0 = x + i * cw, sett = S.album?.[typ] || 0;
+    const c1 = Math.floor(w / 4); let plats = 0;
+    sd.typer.forEach((typ) => {
+      const cw = typ === 'lastbil' ? c1 * 2 : c1, cx0 = x + plats, sett = S.album?.[typ] || 0;
       rad(cx0, y, cw - 3, 52, sett ? F.kram0 : F.kram1);
+      if (sett) { fyll(cx0 + 2, y + 2, cw - 7, 20, F.tur0); fyll(cx0 + 2, y + 17, cw - 7, 5, F.sand1); fyll(cx0 + 2, y + 22, cw - 7, 8, F.krom3); fyll(cx0 + 2, y + 22, cw - 7, 1, F.krom4); for (let q = 3; q < cw - 9; q += 8) fyll(cx0 + 2 + q, y + 28, 4, 1, F.gul1); }
       const bild = G.fordon(typ === 'vip' ? 'bil' : typ, typ === 'vip' ? 0xf6d050 : typ === 'veteran' ? 0 : 0x5a90dc, 'h', 0);
-      const bit = sett ? bild : siluett(bild), maxW = cw - 9, bw = Math.min(bild.width, maxW);   // långtradaren: bara hytten får plats
-      const bx = cx0 + Math.round((cw - 3 - bw) / 2), by = y + 29 - bild.height;
+      const bit = sett ? bild : siluett(bild), maxW = cw - 9, bw = Math.min(bild.width, maxW);   // långtradaren har två rutor
+      const bx = cx0 + Math.round((cw - 3 - bw) / 2), by = y + 30 - bild.height;
       g.drawImage(bit, bild.width - bw, 0, bw, bild.height, Math.round(bx), Math.round(by), bw, bild.height);
       if (typ === 'vip' && sett) skriv('VIP', cx0 + (cw - 3) / 2, by - 2, { align: 'c', color: F.gul0, outline: F.kontur });
       const namn = typ === 'vip' ? 'VIP' : T(FORDON[typ].namn);
       skriv(sett ? namn.charAt(0).toUpperCase() + namn.slice(1) : '?', cx0 + (cw - 3) / 2, y + 33, { align: 'c', color: sett ? F.blak : F.blak3 });
       if (sett) skriv(`x${tal(sett)}`, cx0 + (cw - 3) / 2, y + 42, { align: 'c', color: F.blak3 });
+      plats += cw;
     });
     y += 56;
     const har = sd.typer.filter((t) => S.album?.[t]).length;
@@ -373,13 +375,15 @@ function kartRuta(x, y, w) {
   const y0 = y;
   y += brodtext(T(['Every station down the road pays more. Stations with a manager keep earning while you are elsewhere.', 'Varje mack längre bort betalar mer. Mackar med föreståndare tjänar vidare medan du är någon annanstans.']), x, y, w) + 6;
   MACKAR.forEach((mk, i) => {
-    const m = S.mackar[i], har2 = i === S.mack, h = 46;
+    const m = S.mackar[i], har2 = i === S.mack, vh = 30, h = 46 + vh;
     rad(x, y, w, h, har2 ? F.gul0 : m.open ? F.kram0 : F.kram1);
+    { const v = G.vykort(i, w - 4); g.drawImage(v, x + 2, y + 2); if (!m.open) { g.globalAlpha = 0.5; fyll(x + 2, y + 2, w - 4, vh - 1, F.natt3); g.globalAlpha = 1; } fyll(x + 2, y + vh + 1, w - 4, 1, F.kram4); }
+    y += vh;
     rita(ik(m.open ? 'karta' : 'las'), x + 5, y + 5);
     skriv(T(mk.namn), x + 21, y + 5, { color: F.blak });
     skriv(T(['Pays x{0}', 'Betalar x{0}'], tal(mk.mult)), x + 21, y + 17, { color: F.blak3 });
     if (m.open) {
-      for (let s = 0; s < Math.min(STJARNOR_KRAV, m.stjarnor); s += 2) rita(ik('stjarna'), x + 21 + (s / 2) * 9, y + 29);
+      for (let s = 0; s < Math.min(STJARNOR_KRAV, m.stjarnor); s += 2) rita(ik('stjarna'), x + 20 + (s / 2) * 11, y + 29);
       if (har2) skriv(T(['You are here', 'Du är här']), x + w - 6, y + 31, { color: F.gron3, align: 'r' });
       else knapp(`mack:${i}`, x + w - 62, y + 22, 58, 20, T(['Drive', 'Åk dit']), () => api.bytMack(i), { farg: 'tur' });
     } else {
@@ -387,7 +391,7 @@ function kartRuta(x, y, w) {
       if (!ok) skriv(T(['Needs {0} stars at {1}', 'Kräver {0} stjärnor vid {1}'], mk.stjarnor, T(MACKAR[i - 1].namn)), x + 21, y + 30, { color: F.rod3 });
       else prisKnapp(`mack:${i}`, x + w - 70, y + 22, 66, mk.pris, () => api.oppnaMack(i));
     }
-    y += h + 4;
+    y += h - vh + 4;
   });
   if (!S.kop.own.dubbel) {
     y += 4;
@@ -426,7 +430,7 @@ function gavaRuta(x, y, w) {
     const [ikn, s] = gavaText(i);
     rita(ik(i === 6 ? 'gava' : ikn), tx + (tw >> 1) - 6, ty + 17);
     skriv(s, tx + tw / 2, ty + 34, { align: 'c', color: F.blak });
-    if (tagen) rita(ik('bock'), tx + tw - 14, ty + 2);
+    if (tagen) rita(ik('bock'), tx + tw - 13, ty + 15);
   }
   y += 116;
   const svit = svitNu();
