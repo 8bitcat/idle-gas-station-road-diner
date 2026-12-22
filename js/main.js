@@ -498,7 +498,8 @@ function kanter() {
   if (kantFarg.has(k)) return kantFarg.get(k);
   const c = G.mark(S.mack, L), x = c.getContext('2d');
   const f = (yy) => { const d = x.getImageData(2, yy, 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`; };
-  const v = [f(1), f(L.H - 1)]; kantFarg.set(k, v); return v;
+  const h = G.himmel(S.mack, L.W).getContext('2d').getImageData(2, 1, 1, 1).data;
+  const v = [`rgb(${h[0]},${h[1]},${h[2]})`, f(c.height - 1)]; kantFarg.set(k, v); return v;
 }
 
 // en emaljknapp med ikon och text under (instrumentbrädan, minst 44 punkter)

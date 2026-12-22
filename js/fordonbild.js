@@ -65,8 +65,8 @@ const MODELL = {
     if (z > 6 && a > 6 && ab < 0.5 && typ !== 'elbil') return [c, -1];                   // rand på huven
     return [c, z > 5.6 ? -0.4 : 0];
   },
-  taxi: (...x) => MODELL.bil(...x, 'taxi'),
-  elbil: (...x) => MODELL.bil(...x, 'elbil'),
+  taxi: (a, b, z, c, W, L) => MODELL.bil(a, b, z, c, W, L, 'taxi'),
+  elbil: (a, b, z, c, W, L) => MODELL.bil(a, b, z, c, W, L, 'elbil'),
   veteran(a, b, z, c, W, L) {
     const ab = Math.abs(b), H = L / 2, ax = [-8, 8];
     const h = hytt(a, b, z, c, [-7.6, 2.6], 7.4, 12, 4.8, { stolpar: [-2.2], lb: 0.9, lf: 0.5 }); if (h) return h;

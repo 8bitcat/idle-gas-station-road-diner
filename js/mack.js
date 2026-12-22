@@ -589,6 +589,7 @@ export const rutaVid = (x, y) => [Math.floor((x - L.lx) / RUTA), Math.floor((y -
 const NYCKEL = (st) => st.o.k;
 export function ritaVarld(cam, t, o = {}) {
   const m = M(), ox = cam.x, oy = cam.y;
+  rita(G.himmel(S.mack, L.W), ox, oy + L.himmel - G.HIMMEL_H);
   rita(G.mark(S.mack, L), ox, oy);
   if (o.rutnat) ritaRutnat(ox, oy, o.rutnat);
   const lista = [];
@@ -750,7 +751,8 @@ function skenBild(sp, sh, farg) {
   return c;
 }
 function ritaNatt(ox, oy, t, nl) {
-  g.globalAlpha = 0.45 * nl; fyll(0, 0, g.canvas.width, g.canvas.height, '#1c1640'); g.globalAlpha = 1;
+  g.globalAlpha = 0.45 * nl; fyll(0, 0, g.canvas.width, g.canvas.height, '#1c1640');
+  g.globalAlpha = nl; g.save(); g.beginPath(); g.rect(0, 0, g.canvas.width, oy + L.himmel); g.clip(); rita(G.stjarnor(L.W), ox, oy + L.himmel - G.HIMMEL_H); g.restore(); g.globalAlpha = 1;
   const flimmer = Math.floor(t * 7) % 23 === 0 ? 0.5 : 1;
   for (const obj of M().objekt) {
     const [, h] = fot(obj), x = ox + L.lx + obj.c * RUTA, bot = oy + L.ly + (obj.r + h) * RUTA;
