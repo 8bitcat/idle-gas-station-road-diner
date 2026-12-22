@@ -246,7 +246,7 @@ function dinerMeny(x, y, w, n) {
 function personalRad(p, x, y, w) {
   const P = PERSONAL[p], h = Math.max(50, 20 + hojdFor(T(P.text), w - 84)), hyrd = anstalld(p), pris = Math.round(P.pris * mult());
   rad(x, y, w, h, hyrd ? F.kram1 : F.kram0);
-  rita(G.figur(P.figur, 1, 'n', 0), x + 6, y + 6);
+  rita(G.figur(P.figur, 1, 'n', 0), x + 4, y + 5);
   skriv(T(P.namn), x + 21, y + 5, { color: F.blak });
   stycke(T(P.text), x + 21, y + 17, w - 84, { color: F.blak2 });
   if (hyrd) bock(x + w - 52, y + 28, T(['Hired', 'Anställd']));
@@ -716,8 +716,8 @@ function passRuta(x, y, w) {
 }
 function notisRuta(x, y, w) {
   const y0 = y;
-  rita(G.figur('majken', 0, 'n', 0), x + w / 2 - 5, y);
-  y += 20;
+  rita(G.figur('majken', 0, 'n', 0), x + w / 2 - G.FIGUR.mx, y);
+  y += 26;
   y += stycke(T(['Can I tell you when the till is full, your daily gift is ready or a convoy is on its way?', 'Får jag säga till när kassan är full, dagens gåva väntar eller en konvoj är på väg?']), x, y, w, { color: F.blak, align: 'c' }) + 8;
   knapp('notis:ja', x + 10, y, w - 20, 22, T(['Yes please', 'Ja tack']), () => { stang(); api.notisSvar(true); }, { farg: 'gron' });
   y += 26;
