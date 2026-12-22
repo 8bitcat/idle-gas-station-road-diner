@@ -589,6 +589,8 @@ export const rutaVid = (x, y) => [Math.floor((x - L.lx) / RUTA), Math.floor((y -
 const NYCKEL = (st) => st.o.k;
 export function ritaVarld(cam, t, o = {}) {
   const m = M(), ox = cam.x, oy = cam.y;
+  rita(G.himmel(S.mack, L.W), ox, oy + L.himmel - G.HIMMEL_H);
+  { const n0 = nattNiva(); if (n0 > 0) { g.globalAlpha = n0; rita(G.himmel(S.mack, L.W, true), ox, oy + L.himmel - G.HIMMEL_H); g.globalAlpha = 1; } }
   rita(G.mark(S.mack, L), ox, oy);
   if (o.rutnat) ritaRutnat(ox, oy, o.rutnat);
   const lista = [];
@@ -629,7 +631,7 @@ export function ritaVarld(cam, t, o = {}) {
     const st = p.stilla || !p.vag?.length ? 0 : Math.floor((p.gang || 0) * 9) % 4;
     add(oy + p.y, () => {
       markskugga(ox + p.x, oy + p.y, 4, 1);
-      rita(G.figur(p.roll, p.v, p.vy, st), ox + Math.round(p.x - 5), oy + Math.round(p.y - 15), p.vy === 'h' && p.rikt < 0);
+      rita(G.figur(p.roll, p.v, p.vy, st), ox + Math.round(p.x) - G.FIGUR.mx, oy + Math.round(p.y) - G.FIGUR.fot, p.vy === 'h' && p.rikt < 0);
     });
   }
   lista.sort((a, b) => a[0] - b[0]).forEach(([, f]) => f());
@@ -674,16 +676,16 @@ export function ritaObjekt(obj, ox, oy, t, add, spoke = false) {
       if (anstalld('mekaniker') && !spoke) add(bot + 2, () => personalVid('mekaniker', x + 43, bot, jobbar, t));
       break;
     case 'tvatt':
-      add(bot - 30, alfa(() => rita(G.tvattBak(), x + 7, bot - G.TVATT.h + 2)));
-      add(bot + 1, alfa(() => rita(G.tvattFram(Math.floor(t * 12) % 4, jobbar), x + 7, bot - G.TVATT.h + 2)));
+      add(bot - 30, alfa(() => rita(G.tvattBak(), x + G.TVATT.dx, bot - G.TVATT.h + 2)));
+      add(bot + 1, alfa(() => rita(G.tvattFram(Math.floor(t * 12) % 4, jobbar), x + G.TVATT.dx, bot - G.TVATT.h + 2)));
       if (anstalld('tvattare') && !spoke) add(bot + 2, () => personalVid('dieselkille', x + 44, bot, jobbar, t));
       break;
     case 'lastbil': rita(G.lastbilsplan(), x, y); break;
     case 'bensin': case 'diesel':
-      add(bot - 4, alfa(() => { rita(G.ofarligOn(14), x + 1, bot - 8); rita(G.pump(obj.k, niva(obj.k), S.guldpump, jobbar ? 1 : 0), x + 3, bot - 26); }));
+      add(bot - 4, alfa(() => { rita(G.ofarligOn(16), x, bot - 8); rita(G.pump(obj.k, niva(obj.k), S.guldpump, jobbar ? 1 + Math.floor(t * 6) % 2 : 0), x + 2, bot - G.PUMP.h - 1); }));
       if (jobbar && !spoke) slang(add, x, bot, b, ox, oy, 'slang'); break;
-    case 'ladd': add(bot - 4, alfa(() => rita(G.laddstolpe(jobbar), x + 4, bot - 22))); if (jobbar && !spoke) slang(add, x, bot, b, ox, oy, 'kabel'); break;
-    case 'luft': add(bot - 4, alfa(() => rita(G.luftstation(jobbar), x + 3, bot - 22))); if (jobbar && !spoke) slang(add, x, bot, b, ox, oy, 'luft'); break;
+    case 'ladd': add(bot - 4, alfa(() => rita(G.laddstolpe(jobbar), x + 2, bot - G.LADD.h - 1))); if (jobbar && !spoke) slang(add, x, bot, b, ox, oy, 'kabel'); break;
+    case 'luft': add(bot - 4, alfa(() => rita(G.luftstation(jobbar), x + 2, bot - G.LUFT.h - 1))); if (jobbar && !spoke) slang(add, x, bot, b, ox, oy, 'luft'); break;
     case 'dekor': add(bot - 2, alfa(() => { const c = dekorBild(obj.d); rita(c, x + ((RUTA - c.width) >> 1), bot - c.height - 1); })); break;
     default: break;
   }
@@ -693,33 +695,35 @@ export function dekorBild(d) {
 }
 function kioskLiv(o, x, bot) {
   const top = bot - G.KIOSK.h + 2;
-  rita(G.figur('majken', 0, 'n', 0), x + 15, top + 26);
+  rita(G.byst('majken', 0), x + G.KIOSK.kassaX - 6, top + G.KIOSK.bystY);
+  rita(G.kioskDisk(), x + 4, top + G.KIOSK.diskY); rita(G.kassan(), x + 21, top + G.KIOSK.diskY - 5);
   const p = kassaKo[0];
   if (p) {
-    rita(G.figur(p.roll, p.v, 'u', 0), x + 32, bot - 4);
-    matare(x + 9, top + 21, 20, 3, kassaT / betalTid(niva('kiosk')), F.gron1);
-    if (kassaKo.length > 1) skriv(`+${kassaKo.length - 1}`, x + 46, bot - 12, { color: F.vit, outline: F.kontur });
+    rita(G.figur(p.roll, p.v, 'u', 0), x + G.KIOSK.kassaX - G.FIGUR.mx, bot - 8);
+    matare(x + 7, top + 27, 22, 4, kassaT / betalTid(niva('kiosk')), F.gron1);
+    if (kassaKo.length > 1) skriv(`+${kassaKo.length - 1}`, x + 27, bot, { color: F.vit, outline: F.kontur });
   }
 }
 function dinerGaster(dx, dy, t) {
-  const max = borden(niva('diner'));
-  G.DINER.fonster.forEach(([fx0, fy0], i) => {
-    const p = bord[i]; if (!p || i >= max) return;
-    rita(G.figur(p.roll, p.v, 'n', 0), dx + fx0 - 5, dy + fy0 + 1 - (p.lage === 'ater' ? (Math.floor(t * 4) % 2) : 0));
-    if (p.lage === 'ater' && !(servering?.i === i && servering.t < 0.35 && anstalld('servitris'))) rita(G.ikon(p.ratt, 12), dx + fx0 - 6, dy + fy0 + 6);
-  });
-  if (!anstalld('servitris')) return;
-  // servitrisen går till bordet med tallriken och tillbaka (rapporten a5): 0–0,35 s dit, sedan står hon kvar, 0,8–1,15 s tillbaka
-  const sv = servering, hem = 41;
-  if (sv && sv.t < 1.15 && bord[sv.i]) {
-    const [fx0] = G.DINER.fonster[sv.i], mal = fx0 - 5 + (fx0 < hem ? 9 : -9);
-    const k = sv.t < 0.35 ? sv.t / 0.35 : sv.t < 0.8 ? 1 : 1 - (sv.t - 0.8) / 0.35;
+  const max = borden(niva('diner')), D = G.DINER, W2 = G.BYST.w >> 1;
+  const sv = servering, hem = D.dorrX, betjanar = anstalld('servitris') && sv && sv.t < 1.15 && bord[sv.i];
+  // servitrisen går bakom disken till bordet med tallriken och tillbaka (rapporten a5): 0–0,35 s dit, sedan står hon
+  // kvar, 0,8–1,15 s tillbaka. Annars väntar hon i dörren.
+  if (betjanar) {
+    const [fx0] = D.fonster[sv.i], mal = fx0 + (fx0 < hem ? 8 : -8), k = sv.t < 0.35 ? sv.t / 0.35 : sv.t < 0.8 ? 1 : 1 - (sv.t - 0.8) / 0.35;
     const x = Math.round(hem + (mal - hem) * k), gar = sv.t < 0.35 || sv.t >= 0.8, at = (sv.t < 0.35) === (mal > hem);
-    rita(G.figur('servitris', 0, gar ? 'h' : 'n', gar ? Math.floor(t * 9) % 4 : 0), dx + x, dy + 42, gar && !at);
-    if (sv.t < 0.35) rita(G.ikon(bord[sv.i].ratt, 12), dx + x - 1, dy + 38);
-    return;
-  }
-  rita(G.figur('servitris', 0, 'n', Math.floor(t * 2) % 2 ? 0 : 2), dx + hem, dy + 42);
+    rita(G.byst('servitris', 0, gar ? 'h' : 'n'), dx + x - W2, dy + D.bandY - 1 - (gar ? Math.floor(t * 9) % 2 : 0), gar && !at);
+    if (sv.t < 0.35) rita(G.ikon(bord[sv.i].ratt, 12), dx + x - 6, dy + D.bandY + 5);
+  } else if (anstalld('servitris')) rita(G.figur('servitris', 0, 'n', 0), dx + hem - G.FIGUR.mx, dy + 73 - G.FIGUR.fot - (Math.floor(t * 2) % 2 ? 0 : 0));
+  D.fonster.forEach(([fx0, fy0], i) => {
+    const p = bord[i]; if (!p || i >= max) return;
+    rita(G.byst(p.roll, p.v), dx + fx0 - W2, dy + fy0 - 1 + (p.lage === 'ater' ? (Math.floor(t * 4) % 2) : 0));
+  });
+  rita(G.dinerDisk(), dx, dy + D.diskY);
+  D.fonster.forEach(([fx0], i) => {
+    const p = bord[i]; if (!p || i >= max || p.lage !== 'ater' || (betjanar && sv.i === i && sv.t < 0.35)) return;
+    rita(G.ikon(p.ratt, 12), dx + fx0 - 6, dy + D.diskY - 8);
+  });
 }
 let servering = null;
 // dag och natt efter telefonens klocka (rapporten s4): skymning 18–19, natt 19–06, gryning 06–07.
@@ -747,31 +751,55 @@ function skenBild(sp, sh, farg) {
   sken.set(sp, { ...(sken.get(sp) || {}), [nyckel]: c });
   return c;
 }
+const NATTFARG = [0x7a, 0x70, 0xc4], nattBilder = new Map();
+function nattBild(c) {
+  let n = nattBilder.get(c); if (n) return n;
+  n = document.createElement('canvas'); n.width = c.width; n.height = c.height;
+  const x = n.getContext('2d'); x.drawImage(c, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgb(${NATTFARG})`; x.fillRect(0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'destination-in'; x.drawImage(c, 0, 0); nattBilder.set(c, n); return n;
+}
+function lysa(c, x, y, a = 1, vand = false) { g.globalAlpha = a; g.globalCompositeOperation = 'lighter'; rita(c, x, y, vand); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
 function ritaNatt(ox, oy, t, nl) {
-  g.globalAlpha = 0.45 * nl; fyll(0, 0, g.canvas.width, g.canvas.height, '#1c1640'); g.globalAlpha = 1;
+  // allt multipliceras med månljusets blålila; himlen har redan sin egen nattbild
+  g.globalCompositeOperation = 'multiply';
+  const c = NATTFARG.map((v) => Math.round(255 + (v - 255) * nl)), y0 = Math.max(0, oy + L.himmel);
+  fyll(0, y0, g.canvas.width, g.canvas.height - y0, `rgb(${c[0]},${c[1]},${c[2]})`); g.globalCompositeOperation = 'source-over';
+  // det som sticker upp framför himlen (träd och tak) får samma månljus, i sin egen form
+  if (oy + L.himmel > 0) {
+    g.save(); g.beginPath(); g.rect(0, 0, g.canvas.width, oy + L.himmel); g.clip(); g.globalAlpha = nl;
+    for (const obj of M().objekt) {
+      const [w, h] = fot(obj), x = ox + L.lx + obj.c * RUTA, bot = oy + L.ly + (obj.r + h) * RUTA;
+      const [c2, dx, dy] = obj.k === 'dekor' ? [dekorBild(obj.d), 0, -1] : obj.k === 'diner' ? [G.diner(niva('diner')), 0, 4] : obj.k === 'kiosk' ? [G.kiosk(niva('kiosk')), 0, 2] : obj.k === 'verkstad' ? [G.verkstad(false), 0, 2] : obj.k === 'tvatt' ? [G.tvattFram(0, false), G.TVATT.dx, 2] : BYGG[obj.k]?.typ === 'pump' ? [G.pump(obj.k === 'diesel' ? 'diesel' : 'bensin', niva(obj.k), S.guldpump, 0), 2, -1] : [null, 0, 0];
+      if (!c2 || bot - c2.height + dy >= oy + L.himmel || obj.k === 'ladd' || obj.k === 'luft') continue;
+      rita(nattBild(c2), obj.k === 'dekor' ? x + ((w * RUTA - c2.width) >> 1) : x + dx, bot - c2.height + dy);
+    }
+    g.restore(); g.globalAlpha = 1;
+  }
   const flimmer = Math.floor(t * 7) % 23 === 0 ? 0.5 : 1;
   for (const obj of M().objekt) {
     const [, h] = fot(obj), x = ox + L.lx + obj.c * RUTA, bot = oy + L.ly + (obj.r + h) * RUTA;
     if (obj.k === 'diner' || obj.k === 'kiosk') {
-      const sp = obj.k === 'diner' ? G.diner(niva('diner')) : G.kiosk(niva('kiosk')), top = obj.k === 'diner' ? bot - G.DINER.h + 4 : bot - G.KIOSK.h + 2, sh = obj.k === 'diner' ? 20 : 13;
+      const sp = obj.k === 'diner' ? G.diner(niva('diner')) : G.kiosk(niva('kiosk')), top = obj.k === 'diner' ? bot - G.DINER.h + 4 : bot - G.KIOSK.h + 2, sh = obj.k === 'diner' ? G.DINER.skylt : G.KIOSK.skylt;
       const sken = skenBild(sp, sh, obj.k === 'diner' ? '#ff6ad5' : '#6ae0ff');
       g.globalAlpha = 0.45 * nl * flimmer; g.drawImage(sken, x - 3, top - 3);
       g.globalAlpha = nl * flimmer; g.drawImage(sp, 0, 0, sp.width, sh, x, top, sp.width, sh); g.globalAlpha = 1;
+      // ljuset inifrån: fönstren glöder och lägger en ljuspöl på marken
+      const [px, pw, py, ph] = obj.k === 'diner' ? [4, 88, G.DINER.bandY - 1, 13] : [6, 54, 31, 14];
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * nl; fyll(x + px, top + py, pw, ph, '#6a4a1c'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      lysa(G.ljuspol(obj.k === 'diner' ? 46 : 30, 9), x + sp.width / 2 - (obj.k === 'diner' ? 46 : 30), bot - 6, 0.8 * nl);
     } else if (obj.k === 'dekor' && obj.d === 'lykta') {
-      const lx = x + ((RUTA - 8) >> 1) + 4, ly = bot - 31 + 4;
-      g.globalAlpha = 0.2 * nl; fyll(lx - 8, ly - 3, 16, 10, '#fff0a0'); fyll(lx - 12, bot - 6, 24, 5, '#fff0a0');
-      g.globalAlpha = nl; fyll(lx - 2, ly - 1, 4, 3, '#fff0a0'); g.globalAlpha = 1;
-    }
+      const lx = x + ((RUTA - G.LYKTA.w) >> 1) + G.LYKTA.ljus[0], ly = bot - G.LYKTA.h - 1 + G.LYKTA.ljus[1];
+      lysa(G.ljuspol(16, 6), lx - 16, bot - 9, nl); lysa(G.ljuspol(8, 6), lx - 8, ly - 5, nl);
+      g.globalAlpha = nl; fyll(lx - 3, ly, 6, 2, '#fff0a0'); g.globalAlpha = 1;
+    } else if (BYGG[obj.k]?.typ === 'pump') lysa(G.ljuspol(9, 5), x - 1, bot - 28, 0.8 * nl);
   }
-  // strålkastare framför bilarna
-  g.globalAlpha = 0.5 * nl;
+  // strålkastarna
   for (const b of fordon) {
     const [w, h] = G.fordonMatt(b.typ, b.vy), x = ox + b.x, y = oy + b.y;
-    if (b.vy === 'h') { const fx0 = b.rikt > 0 ? x + w / 2 : x - w / 2 - 10; fyll(fx0, y + h / 2 - 6, 10, 3, '#fff0a0'); }
-    else if (b.vy === 'n') fyll(x - 5, y + h / 2, 10, 8, '#fff0a0');
-    else fyll(x - 5, y - h / 2 - 8, 10, 8, '#fff0a0');
+    if (b.lage === 'jobbar' || b.lage === 'tankad') continue;
+    if (b.vy === 'h') { const k = G.kagla(), hoger = b.rikt > 0; lysa(k, hoger ? x + w / 2 - 1 : x - w / 2 + 1 - k.width, y + h / 2 - 13, nl, !hoger); }
+    else if (b.vy === 'n') lysa(G.kaglaNed(), x - 7, y + h / 2 - 2, nl);
   }
-  g.globalAlpha = 1;
 }
 // bilalbumet: räkna varje fordonstyp som tankat; första gången säger macken till (rapporten s3)
 function albumet(typ) {
@@ -785,7 +813,7 @@ function albumet(typ) {
 function slang(add, x, bot, b, ox, oy, sort) {
   if (!b || b.typ === 'lastbil') return;
   const [w, h] = G.fordonMatt(b.typ, b.vy), bx = ox + b.x, by = oy + b.y, mitt = x + RUTA / 2, vanster = bx < mitt;
-  const x0 = vanster ? x + 3 : x + 13, y0 = bot - (sort === 'luft' ? 14 : 19);
+  const x0 = vanster ? x + 3 : x + 13, y0 = bot - (sort === 'luft' ? 15 : 19);
   const x1 = Math.round(bx + (vanster ? 1 : -1) * (b.vy === 'h' ? w / 2 - 7 : w / 2 - 5)), y1 = Math.round(sort === 'luft' ? by - 1 : by - 4);
   const farg = sort === 'kabel' ? '#3a3a44' : sort === 'luft' ? '#c8403a' : '#2a1c1e', ljus = sort === 'kabel' ? '#6a6a78' : sort === 'luft' ? '#e8604c' : '#4a4240';
   add(Math.max(bot, by + h / 2) + 1, () => {
@@ -810,9 +838,9 @@ function slang(add, x, bot, b, ox, oy, sort) {
 // vänd mot porten med skiftnyckeln som blänker, tvättaren med en svamp som går upp och ner.
 function personalVid(roll, x, bot, jobbar, t) {
   markskugga(x, bot - 1, 4, 1);
-  if (!jobbar) { rita(G.figur(roll, 0, 'n', Math.floor(t * 1.5) % 2 ? 0 : 2), x - 5, bot - 16); return; }
+  if (!jobbar) { rita(G.figur(roll, 0, 'n', Math.floor(t * 1.5) % 2 ? 0 : 2), x - G.FIGUR.mx, bot - G.FIGUR.fot); return; }
   const k = Math.floor(t * 6) % 3, gupp = k === 1 ? 1 : 0;
-  rita(G.figur(roll, 0, 'h', 0), x - 5, bot - 16 + gupp, true);   // vänd åt vänster, mot porten
+  rita(G.figur(roll, 0, 'h', 0), x - G.FIGUR.mx, bot - G.FIGUR.fot + gupp, true);   // vänd åt vänster, mot porten
   if (roll === 'mekaniker') {
     fyll(x - 7, bot - 9 - k * 2, 2, 2, F.krom1); if (k === 2) fyll(x - 8, bot - 14, 1, 1, F.vit);
   } else {
@@ -822,8 +850,8 @@ function personalVid(roll, x, bot, jobbar, t) {
 }
 function ritaFx(f, ox, oy) {
   const x = ox + f.x, y = oy + f.y;
-  if (f.typ === 'gnista') { rita(G.gnista(), x - 2, y - 2 - f.t * 10); return; }
-  if (f.typ === 'bubbla') { rita(G.rokpuff(Math.min(2, (f.t * 3) | 0)), x - 4, y - 4 - f.t * 6); return; }
+  if (f.typ === 'gnista') { rita(G.gnista(), x - 3, y - 3 - f.t * 10); return; }
+  if (f.typ === 'bubbla') { rita(G.rokpuff(Math.min(2, (f.t * 3) | 0)), x - 5, y - 5 - f.t * 6); return; }
   if (f.typ === 'mynt') {
     const yy = y - f.t * 16, s = `+${f.text}`, w = textW(s) + 14;
     rita(G.ikon('mynt', 12), x - w / 2, yy - 1);
@@ -853,7 +881,7 @@ function ritaOvanpa(ox, oy, t, o) {
   for (const st of stationer.values()) {
     const obj = st.o, [w, h] = fot(obj), x = ox + L.lx + obj.c * RUTA, y = oy + L.ly + obj.r * RUTA;
     const b = st.ko[0], framme = b && b.lage !== 'kor' && b.station === st;
-    if (framme && b.lage === 'vantar' && (!pumpisGor(b.behov[0]) || (b.vip && (b.vantT || 0) < VIP_TID))) rita(G.bubbla(BUBBLA[b.behov[0]] || 'droppe'), ox + b.x - 9, oy + b.y - 30 - gupp);
+    if (framme && b.lage === 'vantar' && (!pumpisGor(b.behov[0]) || (b.vip && (b.vantT || 0) < VIP_TID))) rita(G.bubbla(BUBBLA[b.behov[0]] || 'droppe'), ox + b.x - 10, oy + b.y - 33 - gupp);
     if (framme && b.lage === 'jobbar') matare(ox + b.x - 9, oy + b.y - 18, 18, 4, b.tank, b.behov[0] === 'tvatt' ? F.tur1 : b.behov[0] === 'ladd' ? F.gron1 : F.gul1);
     if (framme && b.lage === 'tankad' && b.forare && !b.forare.klar && b.behov[0] !== 'lastbil') rita(G.ikon('klocka', 12), ox + b.x - 6, oy + b.y - 26);
     if (st.ko.length > 1) skriv(`${st.ko.length - 1}`, x + w * RUTA - 4, y - 2, { color: F.gul0, outline: F.kontur });
@@ -903,9 +931,9 @@ function ritaOvanpa(ox, oy, t, o) {
   const d = husO('diner');
   if (d) G.DINER.fonster.forEach(([fx0, fy0], i) => {
     const p = bord[i]; if (!p || p.lage !== 'bestall') return;
-    const x = ox + L.lx + d.c * RUTA + fx0, y = oy + L.ly + d.r * RUTA - 22 + 4 + fy0;
-    rita(G.bubbla(p.ratt), x - 9, y - 18 - gupp);
-    if (p.t > 25) matare(x - 6, y - 21, 12, 2, 1 - (p.t - 25) / 15, F.rod1);
+    const x = ox + L.lx + d.c * RUTA + fx0, y = oy + L.ly + (d.r + 3) * RUTA - G.DINER.h + 4 + fy0;
+    rita(G.bubbla(p.ratt), x - 10, y - 20 - gupp);
+    if (p.t > 25) matare(x - 6, y - 24, 12, 3, 1 - (p.t - 25) / 15, F.rod1);
     if (!o.bygglage) yta(`bord:${i}`, x - 10, y - 20, 20, 34, () => { if (serveraBord(i)) o.ljud?.('klocka'); }, { ljud: null });
   });
   for (const [id, x, y, w, h, gor] of bilYtor) yta(id, x, y, w, h, gor, { ljud: null });

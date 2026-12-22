@@ -75,6 +75,14 @@ export function kakel(x, y, w, h, r, c) {
   for (let i = 0; i < r; i++) { fyll(x + r - i, y + i, w - 2 * (r - i), 1, c); fyll(x + r - i, y + h - 1 - i, w - 2 * (r - i), 1, c); }
   fyll(x, y + r, w, h - 2 * r, c);
 }
+// menyraderna uppe och nere: mörk disk med kromlist och en rutig bård
+export function disk(y, h, uppe) {
+  fyll(0, y, U.W, h, F.natt3);
+  const k = uppe ? y + h - 6 : y;
+  fyll(0, k, U.W, 1, F.kontur); fyll(0, k + 1, U.W, 1, F.krom0); fyll(0, k + 2, U.W, 1, F.krom2); fyll(0, k + 5, U.W, 1, F.kontur);
+  for (let x = 0; x < U.W; x += 2) { const r = (x >> 1) % 2; fyll(x, k + 3, 2, 1, r ? F.rod2 : F.kram0); fyll(x, k + 4, 2, 1, r ? F.kram1 : F.rod3); }
+  if (!uppe) fyll(0, k + 6, U.W, 1, F.natt2);
+}
 const skuggCache = new Map();
 export function markskugga(cx, cy, rx, ry = Math.max(1, Math.round(rx * 0.38))) {
   const k = rx * 100 + ry;
@@ -89,36 +97,38 @@ export function kort(x, y, w, h, typ = 'kort') {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
   if (typ === 'remsa') {
     g.globalAlpha = 0.92; kakel(x, y, w, h, 2, F.natt3); g.globalAlpha = 1;
-    fyll(x + 2, y + 1, w - 4, 1, F.natt1);
+    fyll(x + 2, y, w - 4, 1, F.natt1); fyll(x + 2, y + h - 1, w - 4, 1, F.natt4); for (const [px, py] of [[x + 2, y + 2], [x + w - 3, y + 2]]) punkt(px, py, F.natt0);
     return;
   }
-  const emalj = typ === 'skylt';
+  const skyltlik = typ === 'skylt';
+  kakel(x + 1, y + 3, w, h, 4, F.skugga);
+  kakel(x, y, w, h, 4, F.kontur);
+  // kromlisten: ljus över- och vänsterkant, mörk under, en skåra i mitten och nitar i hörnen
+  kakel(x + 1, y + 1, w - 2, h - 2, 3, F.krom2);
+  fyll(x + 4, y + 1, w - 8, 1, F.krom0); fyll(x + 1, y + 4, 1, h - 8, F.krom0); fyll(x + w - 2, y + 4, 1, h - 8, F.krom3); fyll(x + 4, y + h - 2, w - 8, 1, F.krom3);
+  punkt(x + 3, y + 2, F.krom0); punkt(x + 2, y + 3, F.krom0); punkt(x + w - 4, y + h - 3, F.krom4); punkt(x + w - 3, y + h - 4, F.krom4);
+  const yta = skyltlik ? [F.tur1, F.tur2, F.tur3] : [F.kram0, F.kram1, F.kram2];
+  kakel(x + 3, y + 3, w - 6, h - 6, 2, F.krom4);
+  kakel(x + 4, y + 4, w - 8, h - 8, 1, yta[1]);
+  fyll(x + 5, y + 4, w - 10, 1, yta[0]); fyll(x + 5, y + h - 5, w - 10, 1, yta[2]);
+  if (skyltlik || h < 26) return;
+  // rutig bård som ett diner-golv: rött och grädde, två rader om två bildpunkter
+  for (let i = 0; i < w - 8; i++) for (let j = 0; j < 4; j++) {
+    const r = ((i >> 1) + (j >> 1)) % 2 === 0;
+    fyll(x + 4 + i, y + 4 + j, 1, 1, r ? (j % 2 ? F.rod3 : F.rod2) : j % 2 ? F.kram2 : F.kram0);
+  }
+  fyll(x + 4, y + 8, w - 8, 1, F.kram3);
+}
+// vägskylten: turkos emalj, gräddvit ram och text, nitar i kanterna och två krokar
+export function skylt(cx, y, s, c = F.tur2) {
+  const w = textW(s) + 24, x = Math.round(cx - w / 2), h = 16;
   kakel(x + 1, y + 2, w, h, 3, F.skugga);
   kakel(x, y, w, h, 3, F.kontur);
-  kakel(x + 1, y + 1, w - 2, h - 2, 2, F.krom2);                 // kromlisten
-  fyll(x + 3, y + 1, w - 6, 1, F.krom0); fyll(x + 1, y + 3, 1, h - 6, F.krom1);
-  fyll(x + 3, y + h - 2, w - 6, 1, F.krom3);
-  const yta = emalj ? [F.tur1, F.tur2, F.tur3] : [F.kram0, F.kram1, F.kram2];
-  kakel(x + 3, y + 3, w - 6, h - 6, 1, yta[1]);
-  fyll(x + 4, y + 3, w - 8, 1, yta[0]); fyll(x + 4, y + h - 4, w - 8, 1, yta[2]);
-  if (emalj || h < 26) return;
-  // rutig rand överst: rött och grädde, två rader
-  for (let i = 0; i < w - 8; i += 2) {
-    const r = (i >> 1) % 2 === 0;
-    fyll(x + 4 + i, y + 5, 2, 1, r ? F.rod2 : F.kram0); fyll(x + 4 + i, y + 6, 2, 1, r ? F.kram0 : F.rod2);
-  }
-  fyll(x + 4, y + 7, w - 8, 1, F.kram2);
-}
-// vägskylten: turkos emalj, gräddvit text, nitar i kanterna
-export function skylt(cx, y, s, c = F.tur2) {
-  const w = textW(s) + 22, x = Math.round(cx - w / 2), h = 15;
-  kakel(x + 1, y + 2, w, h, 2, F.skugga);
-  kakel(x, y, w, h, 2, F.kontur);
-  kakel(x + 1, y + 1, w - 2, h - 2, 1, F.kram0);
-  kakel(x + 2, y + 2, w - 4, h - 4, 1, c);
-  fyll(x + 3, y + 2, w - 6, 1, 'rgba(255,248,236,0.35)');
-  for (const nx of [x + 4, x + w - 5]) { punkt(nx, y + 7, F.krom1); punkt(nx, y + 8, F.krom3); }
-  text(g, s, cx, y + 4, { align: 'c', color: F.vit, shadow: 'rgba(30,26,20,0.35)' });
+  kakel(x + 1, y + 1, w - 2, h - 2, 2, F.kram0); fyll(x + 3, y + h - 2, w - 6, 1, F.kram3);
+  kakel(x + 2, y + 2, w - 4, h - 4, 1, F.tur4); kakel(x + 3, y + 3, w - 6, h - 6, 1, c);
+  fyll(x + 4, y + 3, w - 8, 1, 'rgba(255,248,236,0.45)'); fyll(x + 4, y + h - 4, w - 8, 1, 'rgba(30,26,20,0.18)');
+  for (const nx of [x + 5, x + w - 7]) { fyll(nx, y + 7, 2, 2, F.krom1); punkt(nx, y + 7, F.vit); punkt(nx + 1, y + 8, F.krom4); }
+  text(g, s, cx, y + 4, { align: 'c', color: F.vit, shadow: 'rgba(30,26,20,0.45)' });
 }
 
 // ---------- jukeboxknapparna ----------
@@ -135,8 +145,10 @@ export function emalj(x, y, w, h, farg = 'rod', intryckt = false) {
   kakel(tx, ty, w, th + kant, 3, F.kontur);
   kakel(tx + 1, ty + 1, w - 2, th + kant - 2, 2, under);
   kakel(tx + 1, ty + 1, w - 2, th - 2, 2, yta);
-  fyll(tx + 3, ty + 2, w - 6, 1, glans);
-  if (w > 12) punkt(tx + 2, ty + 3, glans);
+  // emaljens glans: ljus kant upptill och till vänster, en blänk i hörnet, mörkare nederkant
+  fyll(tx + 3, ty + 1, w - 6, 1, glans); fyll(tx + 1, ty + 3, 1, th - 7, glans); punkt(tx + 2, ty + 2, glans);
+  fyll(tx + 3, ty + th - 2, w - 6, 1, 'rgba(42,28,30,0.16)'); fyll(tx + w - 2, ty + 3, 1, th - 6, 'rgba(42,28,30,0.16)');
+  if (w > 16) { fyll(tx + 4, ty + 3, 3, 1, 'rgba(255,248,236,0.7)'); punkt(tx + 3, ty + 4, 'rgba(255,248,236,0.7)'); punkt(tx + 9, ty + 3, 'rgba(255,248,236,0.5)'); }
   return ty;
 }
 export function knappYta(x, y, w, h, s, o = {}) {
@@ -153,12 +165,12 @@ export function matare(x, y, w, h, del, c = F.gul1, bak = F.natt3) {
   fyll(x, y, w, h, F.kontur);
   fyll(x + 1, y + 1, w - 2, h - 2, bak);
   const n = Math.round((w - 2) * Math.max(0, Math.min(1, del)));
-  if (n > 0) { fyll(x + 1, y + 1, n, h - 2, c); fyll(x + 1, y + 1, n, 1, 'rgba(255,248,236,0.4)'); }
+  if (n > 0) { fyll(x + 1, y + 1, n, h - 2, c); fyll(x + 1, y + 1, n, 1, 'rgba(255,248,236,0.5)'); if (h > 4) fyll(x + 1, y + h - 2, n, 1, 'rgba(42,28,30,0.2)'); if (n > 3) fyll(x + n, y + 1, 1, h - 2, 'rgba(255,248,236,0.55)'); }
 }
 // röd lampa: något väntar
 export function lampa(x, y) {
   kakel(x - 2, y - 2, 6, 6, 1, F.kontur);
-  fyll(x - 1, y - 1, 4, 4, F.rod1); punkt(x - 1, y - 1, F.rod0); punkt(x, y - 1, F.rod0);
+  fyll(x - 1, y - 1, 4, 4, F.rod1); fyll(x - 1, y - 1, 2, 1, F.rod0); punkt(x - 1, y - 1, F.vit); fyll(x - 1, y + 2, 4, 1, F.rod2); punkt(x + 2, y + 1, F.rod2);
 }
 export function stycke(s, x, y, maxW, o = {}) {
   const rader = wrap(s, maxW), lh = o.lh || LINE, cx = o.align === 'c' ? x + maxW / 2 : x;

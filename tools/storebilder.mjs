@@ -51,6 +51,7 @@ function spar() {
     boost: 0, guldpump: false, kop: { own: {}, tx: [] }, erbj: { roadtrip: nu - 100 * 3600e3, forstaVinst: true },
     sessioner: 30, forst: nu - 9 * 864e5, sedd: nu, totalt: 150000,
     ljud: { musik: 0, ljud: 0 }, guide: { klar: true, steg: 6 }, notisVisad: true,
+    album: Object.fromEntries('bil/mc/husbil/pickup/jeep/surf/taxi/elbil/lastbil/veteran/vip/buss/mattruck'.split('/').map((k) => [k, 9])), tips: { ko: 1, meny: 1, missade: 1, natt: 1, uppgr: 1, vip: 1 },
     handelse: { vecka: '', har: 0, tagen: false }, nick: 'Dusty Driver 42', glada: 0, kopta: 0,
   };
 }
@@ -58,7 +59,9 @@ function spar() {
 const fel = [];
 const srv = await startServer(PORT);
 const br = await chromium.launch({ args: ['--use-angle=d3d11'] });
-for (const lang of SPRAK) for (const enh of ENHETER) {
+// sex sidor åt gången: alla språk på någon minut
+const ko = SPRAK.flatMap((l) => ENHETER.map((e) => [l, e]));
+const kor = async (lang, enh) => {
   const E = ENHET[enh];
   const pg = await br.newPage({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr });
   pg.on('pageerror', (e) => fel.push(`${lang} ${enh}: ${e.message}`));
@@ -83,10 +86,10 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
     const { execFileSync } = await import('node:child_process');
     execFileSync('python', ['-c', `from PIL import Image\nImage.open(r'${png}').convert('RGB').save(r'${path.join(mapp, 'granskning.jpg')}', quality=92)`]);
     fs.unlinkSync(png); console.log('âœ“ app/store/iap/granskning.jpg');
-    await pg.close(); continue;
+    await pg.close(); return;
   }
   // 1: macken full av bilar (spola fram sÃ¥ att kÃ¶n och dinern fylls)
-  await ev(() => window.__sim(40)); await pg.waitForTimeout(1500); await stang();
+  await ev(() => { globalThis.__natt = 0; window.__sim(40); }); await pg.waitForTimeout(3600); await stang();
   await bild(1);
   // 2: en dieselpump placeras (rutnÃ¤tet och det grÃ¶na spÃ¶ket)
   await ev(() => { window.__api.placeraNy({ k: 'diesel' }, 1600); const P = window.__P(); if (P) { P.c = 9; P.r = 8; P.ok = window.__mack.kanStalla(P.obj, 9, 8); } });
@@ -97,11 +100,12 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   // 4: MÃ¥l
   await ev(() => window.__visa('mal')); await pg.waitForTimeout(500); await bild(4); await stang();
   // 5: Bergspasset
-  await ev(() => window.__api.bytMack(1)); await ev(() => window.__sim(30)); await pg.waitForTimeout(1500); await stang(); await bild(5);
+  await ev(() => { globalThis.__natt = 1; window.__api.bytMack(1); }); await ev(() => window.__sim(30)); await pg.waitForTimeout(3600); await stang(); await bild(5);
   // 6: VÃ¤gkartan
   await ev(() => window.__visa('karta')); await pg.waitForTimeout(500); await bild(6);
   await pg.close();
-}
-await br.close(); srv.close();
+};
+await Promise.all(Array.from({ length: 6 }, async () => { while (ko.length) { const [l, e] = ko.shift(); await kor(l, e).catch((x) => fel.push(`${l} ${e}: ${x.message.split('\n')[0]}`)); } }));
+await Promise.race([br.close(), new Promise((k) => setTimeout(k, 400))]); srv.close();
 if (fel.length) { console.log('FEL:\n' + fel.join('\n')); process.exit(1); }
 process.exit(0);

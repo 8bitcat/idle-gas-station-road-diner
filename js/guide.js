@@ -69,8 +69,8 @@ function bubbla(text, r, t, liten = false, knappText = T(['Skip guide', 'Hoppa Ã
   let by = topp;
   if (r && r.y < topp + bh + 12) by = Math.min(U.H - U.nere - bh - 52, r.y + r.h + 14);
   kort(bx, by, bw, bh, 'kort');
-  kakel(bx + 6, by + 10, 18, 22, 2, F.kram2);
-  g.drawImage(G.figur('majken', 0, 'n', 0), bx + 10, by + 13);
+  kakel(bx + 6, by + 10, 20, 25, 2, F.tur1); kakel(bx + 7, by + 11, 18, 23, 1, F.tur0);
+  g.drawImage(G.figur('majken', 0, 'n', 0), bx + 9, by + 12);
   stycke(text, bx + 30, by + 10, bw - 36, { color: F.blak });
   knapp('guide:hoppa', bx + bw - 78, by + bh - knappH - 4, 72, knappH, knappText, knappGor, { farg: 'krom', ljud: 'close', marg: 2 });
   void t;
