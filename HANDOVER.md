@@ -9,6 +9,17 @@
 - **Repo:** 8bitcat/idle-gas-station-road-diner. Allt i dev är committat lokalt men inte pushat (pusha med `bash tools/push.sh`).
 - **Inget pågår:** ingen vakt, ingen loop, inga jobb i byggkön eller på grafikkortet. Den lokala wrangler-servern är stoppad.
 
+## Omritningen (2026-12-22, Opus 5.6) – läs den här delen först
+- All grafik är omritad och mergad till master lokalt. Master är **inte pushad**, eftersom en push publicerar webbversionen.
+- Bygget 1.0 (2) till TestFlight har den nya grafiken och rapportens 35 förslag. Spelversionen i bygget är 1.0.2. Inskicket med bygge 1 är orört.
+- Före och efter: https://kingensdator.taildec823.ts.net/rapport/idle-gas-station-road-diner-omritning/
+- **När 1.0 står som READY_FOR_SALE:**
+  1. Servern först: `bash tools/server-deploy.sh`.
+  2. Självuppdateringen: `node tools/slapp.mjs 1.0.3 "Ny grafik"`. Använd 1.0.3 och inte 1.0.2, eftersom TestFlight-bygget redan är 1.0.2. Sedan `bash tools/push.sh` och `bash tools/push.sh origin v1.0.3`.
+  3. **Skicka in nästa appversion (1.1) direkt.** App Store visar då den gamla ikonen och de gamla bilderna. Den nya ikonen ligger i `assets/ui/`, och de nya butiksbilderna görs om med `node tools/storebilder.mjs alla` (en minut, 15 språk, iPhone 6,9" och iPad) och `node tools/storebilder.mjs iap`. Ta med köpet `start` (p5) i samma inskick.
+- Verktyg: `node tools/prov.mjs` (hela spelet på 15 s), `node tools/omrit.mjs efter [scen]` (bilder av alla vyer), `node tools/ikon.mjs` (ikon och startbild).
+- Grafiken ritas i `js/konst.js`, `fordonbild.js`, `figurbild.js`, `husbild.js`, `naturbild.js`, `markbild.js` och `ikonbild.js`. `js/sprites.js` skickar bara vidare.
+
 ## Klart
 Rapportens 37 förslag (Carl: «allt ska göras»): **35 av 37 är byggda och committade i dev, men inget av det är släppt.**
 - Klara: u1–u6, m1–m6, m8, m9, a1–a10, s1–s7, p1–p4. Framsteg i tornet: 35/37.
@@ -25,7 +36,7 @@ Rapportens 37 förslag (Carl: «allt ska göras»): **35 av 37 är byggda och co
 ## Väntar – och på vad
 | Vad | Väntar på |
 |---|---|
-| Släppa allt ovan (självuppdatering 1.0.2) | **Apple:** 1.0 ska stå som READY_FOR_SALE. App Store-lägets regel: ingen `slapp.mjs` medan en version granskas. |
+| Släppa allt ovan (självuppdatering 1.0.3) | **Apple:** 1.0 ska stå som READY_FOR_SALE. App Store-lägets regel: ingen `slapp.mjs` medan en version granskas. |
 | Servern för s5 (besök/dricks) | Samma släpp, deployas före självuppdateringen. |
 | p5 startpaketet | **Apple:** köpet `io.eightbitcat.idlegasstationroaddiner.start` ($0.99, butikens lägsta pris) skapas i ASC efter 1.0 och skickas med nästa appversion. Koden visar inget förrän App Store har produkten. |
 | p6 produktsidans bilder (PPO-test) | **Apple:** appen måste vara ute. Görs i App Store Connect. |
@@ -33,8 +44,8 @@ Rapportens 37 förslag (Carl: «allt ska göras»): **35 av 37 är byggda och co
 ## Nästa steg när tornet väcker (1.0 är READY_FOR_SALE)
 1. `node app/tools/asc-app.mjs koll` ska visa READY_FOR_SALE.
 2. **Servern först** (s5 behöver den): `bash tools/server-deploy.sh`. Prova `POST /besok`, `/dricks` och `/dricks/ta` mot roaddiner.8bitcat.io.
-3. Självuppdateringen: `node tools/slapp.mjs 1.0.2 "<rubrik>"`, sedan `bash tools/push.sh` och `bash tools/push.sh origin v1.0.2`.
-4. `klart.mjs` för varje del som kom ut, `framsteg.mjs --klar` stämmer redan. Spara release-minnet (project_release_1.0.2.md).
+3. Självuppdateringen: `node tools/slapp.mjs 1.0.3 "<rubrik>"`, sedan `bash tools/push.sh` och `bash tools/push.sh origin v1.0.3`.
+4. `klart.mjs` för varje del som kom ut, `framsteg.mjs --klar` stämmer redan. Spara release-minnet (project_release_1.0.3.md).
 5. p5: skapa köpet med `app/tools/asc-iap.mjs` (alla språk), bygg nästa version via byggkön (BYGGKO, inte Codemagic) och skicka köpet i samma reviewSubmission.
 6. p6: två bildserier som PPO-test i ASC (full mack mot diner med neon).
 7. **Avvisar Apple 1.0:** rätta, bygg nytt via byggkön och skicka in igen med `asc-app.mjs skicka`. Rör inte inskicket annars.
