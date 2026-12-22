@@ -10,7 +10,7 @@ import { T, tal, tid, SPRAKLISTA, SPRAK, sprakNamn } from './sprak.js';
 import * as G from './sprites.js';
 import { g, U, F, fyll, rita, kakel, kort, skylt, knapp, matare, stycke, hojdFor, skriv, textW, yta, klipp, ytorNu,
   finger, lampa } from './ui.js';
-import { dekorBild } from './mack.js';
+import { dekorBild, L } from './mack.js';
 
 export { MAXNIVA };
 let api = {};
@@ -563,7 +563,6 @@ function vanRuta(x, y, w) {
   return y - y0;
 }
 // en väns mack (rapporten s5): tomten ovanifrån med husen, nivåerna och stjärnorna, och dagens dricks
-const BESOK_FARG = { pump: ['#f6d050', '#b87a26'], hall: ['#6cc4bc', '#367a7a'], hus: ['#e8604c', '#962a30'], plan: ['#cfc6ba', '#776e68'] };
 function besokRuta(x, y, w, d) {
   const y0 = y;
   if (d.laddar) return brodtext(T(['Driving over...', 'Kör dit...']), x, y, w, F.blak3) + 4;
@@ -580,24 +579,22 @@ function besokRuta(x, y, w, d) {
   rita(ik('stjarna'), x + w - 16, y + 6);
   skriv(String(m.stj | 0), x + w - 20, y + 8, { align: 'r', color: F.rod3 });
   y += 28;
-  // tomten: 13×13 rutor, vägen under
+  // tomten: 13×13 rutor, vägen under; skyltarna på översta raden sticker upp
+  y += 30;
   const ts = Math.floor(w / KOLS), tw = ts * KOLS, tx = x + ((w - tw) >> 1);
-  fyll(tx - 1, y - 1, tw + 2, ts * RADER + 2, F.sand3);
-  fyll(tx, y, tw, ts * RADER, F.sand1);
-  for (let r = 0; r < RADER; r++) for (let c = (r & 1); c < KOLS; c += 2) fyll(tx + c * ts, y + r * ts, ts, ts, F.sand0);
-  const vy = y + ts * RADER;
-  fyll(tx - 1, vy, tw + 2, 12, F.krom3); fyll(tx - 1, vy + 5, tw + 2, 1, F.gul1);
-  for (const [k, c, r, extra] of m.obj || []) {
-    const ox = tx + c * ts, oy = y + r * ts;
-    if (k === 'infart' || k === 'utfart') { fyll(ox, oy, ts, ts, F.krom2); fyll(ox + (ts >> 1), oy, 1, ts, F.vit); continue; }
-    if (k === 'dekor') { const b = dekorBild(extra || 'kaktus'); g.drawImage(b, 0, 0, b.width, b.height, ox + 1, oy + 1, ts - 2, ts - 2); continue; }
-    const b = BYGG[k]; if (!b) continue;
-    const bw = b.w * ts, bh = b.h * ts, [ljus, mork] = BESOK_FARG[b.typ] || BESOK_FARG.plan;
-    fyll(ox + 1, oy + bh - 1, bw - 1, 2, F.skugga);
-    fyll(ox, oy, bw - 1, bh - 1, F.kontur); fyll(ox + 1, oy + 1, bw - 3, bh - 3, mork); fyll(ox + 1, oy + 1, bw - 3, bh - 5, ljus);
-    rita(ik(b.ikon), ox + ((bw - 13) >> 1), oy + ((bh - 14) >> 1));
-    const n = m.niva?.[k] | 0;
-    if (n > 1 && b.w > 1) skriv(String(n), ox + bw - 3, oy + bh - 9, { align: 'r', color: F.vit });
+  const vy = y + ts * RADER, mb = G.mark(Math.max(0, Math.min(3, m.st | 0)), L);   // samma mark som i spelet, beskuren
+  g.drawImage(mb, L.lx, L.ly, tw, ts * RADER, tx, y, tw, ts * RADER);
+  g.drawImage(mb, 0, L.vag - 3, tw, 15, tx, vy, tw, 15);
+  fyll(tx - 1, y - 1, tw + 2, 1, F.kram4); fyll(tx - 1, y - 1, 1, ts * RADER + 16, F.kram4); fyll(tx + tw, y - 1, 1, ts * RADER + 16, F.kram4); fyll(tx - 1, vy + 15, tw + 2, 1, F.kram4);
+  // husen, stationerna och pyntet i samma bilder som i spelet, bakifrån och fram
+  const saker = (m.obj || []).map(([k, c, r, extra]) => ({ k, c, r, extra, w: BYGG[k]?.w || 1, h: BYGG[k]?.h || 1 })).sort((a, b) => a.r + a.h - b.r - b.h);
+  for (const o of saker) {
+    const n = m.niva?.[o.k] | 0, mx = tx + (o.c + o.w / 2) * ts, bot = y + (o.r + o.h) * ts;
+    if (o.k === 'infart' || o.k === 'utfart') { g.drawImage(G.infart(o.k === 'utfart'), 0, 0, 16, 20, Math.round(mx - 8), bot - ts, 16, 20); continue; }
+    if (o.k === 'lastbil') { g.drawImage(G.lastbilsplan(), Math.round(mx - 32), bot - 30); continue; }
+    if (o.k === 'tvatt') { for (const b of [G.tvattBak(), G.tvattFram(0, false)]) rita(b, mx - b.width / 2, bot - b.height + 2); continue; }
+    const b = o.k === 'dekor' ? dekorBild(o.extra || 'kaktus') : o.k === 'diner' ? G.diner(n) : o.k === 'kiosk' ? G.kiosk(n) : o.k === 'verkstad' ? G.verkstad(false) : o.k === 'ladd' ? G.laddstolpe(false) : o.k === 'luft' ? G.luftstation(false) : o.k === 'bensin' || o.k === 'diesel' ? G.pump(o.k, n, false, 0) : null;
+    if (b) rita(b, mx - b.width / 2, bot - b.height + 1);
   }
   y = vy + 18;
   // dricksen: en gång per vän och dag, båda får mynt

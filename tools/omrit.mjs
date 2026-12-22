@@ -47,6 +47,7 @@ const SCENER = {
   'placera': async (p) => { await p.evaluate(() => { globalThis.__natt = 0; window.__api.placeraNy({ k: 'luft' }, 1600); const P = window.__P(); if (P) { P.c = 9; P.r = 9; P.ok = window.__mack.kanStalla(P.obj, 9, 9); } }); await p.waitForTimeout(500); },
   'guide-start': async () => {},
   'ruta-bygg': ruta('bygg'), 'ruta-mal': ruta('mal'), 'ruta-karta': ruta('karta'), 'ruta-butik': ruta('butik'), 'ruta-meny': ruta('meny'), 'ruta-personal': ruta('personal'), 'ruta-album': ruta('album'), 'ruta-gava': ruta('gava'), 'ruta-notis': ruta('notis'),
+  'ruta-besok': ruta('besok', { namn: 'Rusty Ranger 7', mack: { st: 1, stj: 8, obj: [['kiosk', 0, 0], ['diner', 6, 0], ['bensin', 2, 5], ['bensin', 4, 5], ['diesel', 6, 5], ['ladd', 8, 5], ['luft', 10, 5], ['tvatt', 1, 8], ['verkstad', 6, 8], ['dekor', 12, 3, 'kaktus'], ['dekor', 10, 9, 'skylt'], ['infart', 1, 12], ['utfart', 11, 12]], niva: { diner: 7, kiosk: 7, bensin: 7 } } }),
   'ruta-diner': ruta('station', { k: 'diner' }), 'ruta-pump': ruta('station', { k: 'bensin' }),
   'ark-bilar': ark(`let y=2;const T=['bil','taxi','elbil','pickup','jeep','veteran','surf','husbil','buss','mattruck','mc','lastbil'];
     T.forEach((t,i)=>{const f=[0xe0503a,0,0,0x4fa3a0,0x86c04a,1,0,0x5a90dc,0,1,0x5a90dc,0xe0503a][i];const h=G.fordonMatt(t,'h'),n=G.fordonMatt(t,'n');const x=(i%2)*124+2;y=2+Math.floor(i/2)*37;

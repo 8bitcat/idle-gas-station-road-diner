@@ -58,7 +58,9 @@ function spar() {
 const fel = [];
 const srv = await startServer(PORT);
 const br = await chromium.launch({ args: ['--use-angle=d3d11'] });
-for (const lang of SPRAK) for (const enh of ENHETER) {
+// sex sidor åt gången: alla språk på någon minut
+const ko = SPRAK.flatMap((l) => ENHETER.map((e) => [l, e]));
+const kor = async (lang, enh) => {
   const E = ENHET[enh];
   const pg = await br.newPage({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dpr });
   pg.on('pageerror', (e) => fel.push(`${lang} ${enh}: ${e.message}`));
@@ -83,7 +85,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
     const { execFileSync } = await import('node:child_process');
     execFileSync('python', ['-c', `from PIL import Image\nImage.open(r'${png}').convert('RGB').save(r'${path.join(mapp, 'granskning.jpg')}', quality=92)`]);
     fs.unlinkSync(png); console.log('âœ“ app/store/iap/granskning.jpg');
-    await pg.close(); continue;
+    await pg.close(); return;
   }
   // 1: macken full av bilar (spola fram sÃ¥ att kÃ¶n och dinern fylls)
   await ev(() => window.__sim(40)); await pg.waitForTimeout(1500); await stang();
@@ -101,7 +103,8 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   // 6: VÃ¤gkartan
   await ev(() => window.__visa('karta')); await pg.waitForTimeout(500); await bild(6);
   await pg.close();
-}
-await br.close(); srv.close();
+};
+await Promise.all(Array.from({ length: 6 }, async () => { while (ko.length) { const [l, e] = ko.shift(); await kor(l, e).catch((x) => fel.push(`${l} ${e}: ${x.message.split('\n')[0]}`)); } }));
+await Promise.race([br.close(), new Promise((k) => setTimeout(k, 400))]); srv.close();
 if (fel.length) { console.log('FEL:\n' + fel.join('\n')); process.exit(1); }
 process.exit(0);
