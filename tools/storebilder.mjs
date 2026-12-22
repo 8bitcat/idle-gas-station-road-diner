@@ -51,6 +51,7 @@ function spar() {
     boost: 0, guldpump: false, kop: { own: {}, tx: [] }, erbj: { roadtrip: nu - 100 * 3600e3, forstaVinst: true },
     sessioner: 30, forst: nu - 9 * 864e5, sedd: nu, totalt: 150000,
     ljud: { musik: 0, ljud: 0 }, guide: { klar: true, steg: 6 }, notisVisad: true,
+    album: Object.fromEntries('bil/mc/husbil/pickup/jeep/surf/taxi/elbil/lastbil/veteran/vip/buss/mattruck'.split('/').map((k) => [k, 9])), tips: { ko: 1, meny: 1, missade: 1, natt: 1, uppgr: 1, vip: 1 },
     handelse: { vecka: '', har: 0, tagen: false }, nick: 'Dusty Driver 42', glada: 0, kopta: 0,
   };
 }
@@ -88,7 +89,7 @@ const kor = async (lang, enh) => {
     await pg.close(); return;
   }
   // 1: macken full av bilar (spola fram så att kön och dinern fylls)
-  await ev(() => window.__sim(40)); await pg.waitForTimeout(1500); await stang();
+  await ev(() => { globalThis.__natt = 0; window.__sim(40); }); await pg.waitForTimeout(3600); await stang();
   await bild(1);
   // 2: en dieselpump placeras (rutnätet och det gröna spöket)
   await ev(() => { window.__api.placeraNy({ k: 'diesel' }, 1600); const P = window.__P(); if (P) { P.c = 9; P.r = 8; P.ok = window.__mack.kanStalla(P.obj, 9, 8); } });
@@ -99,7 +100,7 @@ const kor = async (lang, enh) => {
   // 4: Mål
   await ev(() => window.__visa('mal')); await pg.waitForTimeout(500); await bild(4); await stang();
   // 5: Bergspasset
-  await ev(() => window.__api.bytMack(1)); await ev(() => window.__sim(30)); await pg.waitForTimeout(1500); await stang(); await bild(5);
+  await ev(() => { globalThis.__natt = 1; window.__api.bytMack(1); }); await ev(() => window.__sim(30)); await pg.waitForTimeout(3600); await stang(); await bild(5);
   // 6: Vägkartan
   await ev(() => window.__visa('karta')); await pg.waitForTimeout(500); await bild(6);
   await pg.close();
