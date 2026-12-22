@@ -1,12 +1,12 @@
-# HANDOVER – Idle Gas Station: Road Diner (avslutad 2026-12-21 kväll)
+# HANDOVER – Idle Gas Station: Road Diner (uppdaterad 2026-12-22 kväll)
 
 ## Läget nu
 - **App Store:** 1.0 (bygge 1) väntar på App Review (WAITING_FOR_REVIEW), inskick ad50495d, AFTER_APPROVAL, med alla sju köp i samma inskick.
   - Apple ID 6850287089, bundle io.eightbitcat.idlegasstationroaddiner.
-- **TestFlight:** bygget är IN_BETA_TESTING. Carls inbjudan skickades igen, eftersom han stod som INVITED.
-- **Självuppdatering:** 1.0.1 är ute på GitHub Pages (commit 34d29f7, tagg v1.0.1). Den rättar borta-intäkten vid kallstart.
+- **TestFlight:** 1.0 (2) med den nya grafiken är VALID och IN_BETA_TESTING. Carl står som INSTALLED. Byggjobbet job-000443 är klart och kvitterat, inget mer ska göras för det.
+- **Självuppdatering:** 1.0.1 är ute på GitHub Pages (commit 34d29f7, tagg v1.0.1). Den rättar borta-intäkten vid kallstart. Nästa blir 1.0.3, efter godkännandet.
 - **Server:** roaddiner.8bitcat.io kör den gamla versionen. Den nya (s5) är committad men inte deployad.
-- **Repo:** 8bitcat/idle-gas-station-road-diner. Allt i dev är committat lokalt men inte pushat (pusha med `bash tools/push.sh`).
+- **Repo:** 8bitcat/idle-gas-station-road-diner. Allt är committat lokalt på master men inte pushat. Pusha först efter godkännandet (`bash tools/push.sh`), eftersom en push publicerar webbversionen.
 - **Inget pågår:** ingen vakt, ingen loop, inga jobb i byggkön eller på grafikkortet. Den lokala wrangler-servern är stoppad.
 
 ## Omritningen (2026-12-22, Opus 5.6) – läs den här delen först
