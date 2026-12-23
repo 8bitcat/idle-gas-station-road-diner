@@ -128,7 +128,7 @@ export function aktivaMal(i = S.mack) {
     if (m.klara.includes(mal.id)) continue;
     const raknat = !/^(antal:|pynt|anstall:|niva:)/.test(mal.typ);
     if (raknat && m.bas[mal.id] == null) m.bas[mal.id] = m.rakn[mal.typ] || 0;
-    const n = malN(mal, i), v = malVarde(mal, m) - (raknat ? m.bas[mal.id] : 0);
+    const n = malN(mal, i, m.r >= 2), v = malVarde(mal, m) - (raknat ? m.bas[mal.id] : 0);
     ut.push({ mal, n, har: Math.min(n, Math.max(0, v)), klar: v >= n });
     if (ut.length >= 3) break;
   }
