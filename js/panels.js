@@ -61,6 +61,11 @@ function prisKnapp(id, x, y, w, pris, gor, o = {}) {
 function gemKnapp(id, x, y, w, n, gor) {
   knapp(id, x, y, w, 20, tal(n), () => { if (S.gems >= n) gor(); else api.gemBrist(n); }, { ikon: ik('gem'), farg: S.gems >= n ? 'tur' : 'gra', ljud: S.gems >= n ? 'tap' : null });
 }
+// vad ädelstenar kostar i pengar, räknat på den minsta påsen: «[ädelsten] 80 = pris» (utan ord, så att det gäller alla språk)
+function gemPengar(x, y, align = 'l') {
+  const s = `${KOP.gems80.gems} = ${api.pris('gems80')}`, b = textW(s) + 14, x0 = align === 'r' ? x - b : align === 'c' ? Math.round(x - b / 2) : x;
+  rita(ik('gem'), x0, y - 2); skriv(s, x0 + 14, y, { color: F.blak3 });
+}
 function bock(x, y, s) { rita(ik('bock'), x, y); if (s) skriv(s, x + 14, y + 1, { color: F.gron3 }); }
 
 // ---------- varje ruta: titel och innehåll ----------
@@ -478,7 +483,7 @@ function butikRuta(x, y, w, d) {
   knapp('butik:aterstall', x, y, w, 22, T(['Restore purchases', 'Återställ köp']), () => api.aterstall(), { farg: 'krom' });
   y += 30;
   y += rubrik(T(['Use gems', 'Använd ädelstenar']), x, y, w);
-  rad(x, y, w, 30); rita(ik('gem'), x + 5, y + 9); skriv(T(['You have {0}', 'Du har {0}'], tal(S.gems)), x + 21, y + 11, { color: F.blak }); y += 34;
+  rad(x, y, w, 30); rita(ik('gem'), x + 5, y + 9); skriv(T(['You have {0}', 'Du har {0}'], tal(S.gems)), x + 21, y + 11, { color: F.blak }); gemPengar(x + w - 6, y + 11, 'r'); y += 34;
   const sack = api.sackMynt();
   const gemRader = [
     ['boost', T(['Double income for {0} min', 'Dubbel intäkt i {0} min'], BOOST_MIN), BOOST_GEMS, () => api.gemBoost()],
@@ -680,7 +685,8 @@ function bortaRuta(x, y, w, d) {
   if (d.mynt > 0) {
     knapp('borta:dubbla', x, y, w, 22, T(['Double it', 'Dubbla']), () => api.bortaTa(true, dubbelGems), { farg: S.gems >= dubbelGems ? 'tur' : 'gra', ljud: null });
     skriv(`${dubbelGems}`, x + w - 22, y + 6, { color: F.vit, align: 'r' }); rita(ik('gem'), x + w - 20, y + 4);
-    y += 26;
+    gemPengar(x + w / 2, y + 26, 'c');
+    y += 40;
   }
   knapp('borta:ta', x, y, w, 22, T(['Collect', 'Hämta']), () => api.bortaTa(false), { farg: 'gron', ljud: null });
   return y + 26 - y0;
@@ -732,7 +738,8 @@ function bristRuta(x, y, w, d) {
   const y0 = y, brist = d.pris - S.mynt, gems = api.gemsFor(brist);
   y += stycke(T(['You need {0} more coins. Use {1} gems instead?', 'Du behöver {0} mynt till. Vill du använda {1} ädelstenar?'], tal(brist), gems), x, y, w, { color: F.blak, align: 'c' }) + 8;
   knapp('brist:ja', x + 10, y, w - 20, 22, tal(gems), () => api.bristGems(d, gems), { farg: S.gems >= gems ? 'tur' : 'gra', ikon: ik('gem'), ljud: null });
-  y += 26;
+  gemPengar(x + w / 2, y + 26, 'c');
+  y += 40;
   knapp('brist:nej', x + 30, y, w - 60, 26, T(['Not now', 'Inte nu']), stang, { farg: 'krom', ljud: 'close' });
   return y + 30 - y0;
 }

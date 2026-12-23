@@ -10,7 +10,7 @@ export const MACKAR = [
   { id: 'kaktus', namn: ['Cactus Corner', 'Kaktushörnet'], mult: 1, kost: 1.5, stjarnor: 0, pris: 0, pris0: 0, typer: ['bil', 'mc', 'husbil', 'pickup'] },
   { id: 'berg', namn: ['Mountain Pass', 'Bergspasset'], mult: 8, kost: 2.5, stjarnor: 10, pris: 150000, pris0: 60000, typer: ['bil', 'mc', 'husbil', 'jeep'] },
   { id: 'kust', namn: ['Coast Road', 'Kustvägen'], mult: 60, kost: 4, stjarnor: 10, pris: 3000000, pris0: 900000, typer: ['bil', 'mc', 'husbil', 'surf'] },
-  { id: 'stad', namn: ['Big City', 'Storstaden'], mult: 450, kost: 9.5, stjarnor: 10, pris: 70000000, pris0: 12000000, typer: ['bil', 'mc', 'taxi', 'pickup'] },
+  { id: 'stad', namn: ['Big City', 'Storstaden'], mult: 450, kost: 14, stjarnor: 10, pris: 70000000, pris0: 12000000, typer: ['bil', 'mc', 'taxi', 'pickup'] },
 ];
 export const STJARNOR_KRAV = 10;
 export const KOST_FRAN = 500;
