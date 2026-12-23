@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
-  "title": "Away income is paid after a restart",
-  "zip": "app-paket/roaddiner-1.0.1.zip",
-  "sha256": "91a9e84b47b357331bc2db47e9e5e6245370377329ae79aa4a9c25728328d07b"
+  "version": "1.0.2",
+  "title": "New graphics",
+  "zip": "app-paket/roaddiner-1.0.2.zip",
+  "sha256": "4994184d1442a5ab7dfe6e6b707f0889a3eb57ef46ef9dea46c1eceef2009f8e"
 }
