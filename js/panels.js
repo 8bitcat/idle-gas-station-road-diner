@@ -10,6 +10,7 @@ import { T, tal, tid, SPRAKLISTA, SPRAK, sprakNamn } from './sprak.js';
 import * as G from './sprites.js';
 import { g, U, F, fyll, rita, kakel, kort, skylt, knapp, matare, stycke, hojdFor, skriv, textW, yta, klipp, ytorNu,
   finger, lampa } from './ui.js';
+import { NYTT } from './config.js';
 import { dekorBild, L } from './mack.js';
 
 export { MAXNIVA };
@@ -343,10 +344,12 @@ function malRuta(x, y, w) {
     y += h + 4;
   });
   // bilalbumet
+  if (NYTT) {
   y += 4;
   knapp('album:oppna', x, y, w, 22, T(['Car Album {0}/{1}', 'Bilalbumet {0}/{1}'], albumAntal(), albumTyper()), () => visa('album'), { farg: albumRedo() ? 'gron' : 'tur', ikon: ik('stjarna') });
   if (albumRedo()) lampa(x + w - 4, y + 1);
   y += 26;
+  }
   // veckans händelse
   const h = handelseNu();
   y += 4;
@@ -557,7 +560,7 @@ function vanRuta(x, y, w) {
     const mk = MACKAR[Math.max(0, Math.min(MACKAR.length - 1, (f.rang | 0) - 1))];
     skriv(`${T(mk.namn)}${f.streak ? `  ${f.streak}d` : ''}`, x + 21, y + 15, { color: F.blak3 });
     if (f.streak) rita(ik('eld'), x + w - 74, y + 8);
-    if (f.kod) knapp(`besok:${f.kod}`, x + w - 58, y + 4, 54, 20, T(['Visit', 'Hälsa på']), () => api.besok(f), { farg: 'tur' });
+    if (NYTT && f.kod) knapp(`besok:${f.kod}`, x + w - 58, y + 4, 54, 20, T(['Visit', 'Hälsa på']), () => api.besok(f), { farg: 'tur' });
     y += 32;
   }
   return y - y0;

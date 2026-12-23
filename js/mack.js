@@ -4,6 +4,7 @@
 import { S, M, mult, niva, har, antal, anstalld, intaktF, tjana, raknaUpp, handelseNu } from './state.js';
 import { FORDON, BILFARGER, MACKAR, PRIS, BYGG, DEKOR, RUTA, KOLS, RADER, tankTid, betalTid, lagaTid, laddTid, luftTid,
   tvattTid, prisF, borden, kioskChans, dricksF, MAXNIVA, nivaPris, MENY, MENYORDNING } from './data.js';
+import { NYTT } from './config.js';
 import { T, kortTal } from './sprak.js';
 import * as G from './sprites.js';
 import { g, fyll, rita, markskugga, matare, yta, F, skriv, textW, kakel } from './ui.js';
@@ -285,7 +286,7 @@ function spawna(dt) {
     const b = nyBil(typ, kund ? 'ovre' : 'nedre', kund);
     // då och då en VIP-kund (inte under guiden) (rapporten s2)
     vipT -= spawnT;
-    if (kund && b && vipT <= 0 && S.guide?.klar && typ !== 'mc') { b.vip = true; vipT = VIP_VAR * (0.7 + rnd() * 0.6); }
+    if (NYTT && kund && b && vipT <= 0 && S.guide?.klar && typ !== 'mc') { b.vip = true; vipT = VIP_VAR * (0.7 + rnd() * 0.6); }
   }
   trafikT -= dt;
   if (trafikT <= 0) { trafikT = 3 + rnd() * 4; nyBil(val(MACKAR[S.mack].typer), 'nedre', false); }
@@ -728,7 +729,7 @@ function dinerGaster(dx, dy, t) {
 let servering = null;
 // dag och natt efter telefonens klocka (rapporten s4): skymning 18–19, natt 19–06, gryning 06–07.
 // På natten tonas macken mörkblå, neonskyltarna lyser, bilarna har strålkastare och nattkunderna betalar 25 % mer.
-export const NATT_F = 1.25;
+export const NATT_F = NYTT ? 1.25 : 1;
 export function nattNiva() {
   if (typeof globalThis.__natt === 'number') return globalThis.__natt;
   const d = new Date(), h = d.getHours() + d.getMinutes() / 60;

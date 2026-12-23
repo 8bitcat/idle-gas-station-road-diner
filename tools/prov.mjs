@@ -1,4 +1,4 @@
-// Prov av hela spelet: node tools/prov.mjs   (cirka 30 s, allt körs samtidigt)
+// Prov av hela spelet: node tools/prov.mjs [nytt|gammalt]   (utan argument: som config.js NYTT, cirka 30 s, allt körs samtidigt)
 //  1 utan nät: ny spelare startar, går guidens första tryck och öppnar varje ruta  2 köp med ?testkop=1  3 alla 15 språk: varje ruta utan fel
 //  4 skärmstorlekar (SE, iPhone, Pro Max, iPad): inget utanför skärmen, bilder i tools/out/prov  5 bildtakt med full mack, dag och natt
 import { chromium } from 'file:///C:/GamesProjects/car-wash-tycoon-pixel-garage/node_modules/playwright/index.mjs';
@@ -6,6 +6,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), UT = path.join(ROOT, 'tools/out/prov'); fs.mkdirSync(UT, { recursive: true });
 const RUTOR = ['bygg', 'personal', 'mal', 'karta', 'gava', 'butik', 'meny', 'sprak', 'vanner', 'fler', 'album', 'notis', 'brist'];
+const LAGE = process.argv[2];
 const ALLA = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
 const srv = await startServer(9800 + Math.floor(Math.random() * 150)), PORT = srv.address().port;
 const br = await chromium.launch({ args: ['--use-angle=d3d11'] }), fel = [];
@@ -14,6 +15,7 @@ async function sida(namn, { w = 390, h = 844, dpr = 2, q = '', full = false } = 
   const c = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, bypassCSP: true }), p = await c.newPage();
   p.on('pageerror', (e) => fel.push(`${namn}: ${e.message}`));
   await p.route((u) => u.port !== String(PORT), (r) => r.abort('internetdisconnected'));
+  if (LAGE) await p.addInitScript((v) => { globalThis.__nytt = v; }, LAGE === 'nytt');
   if (full) await p.addInitScript(() => localStorage.setItem('roaddiner.spel', JSON.stringify((() => { const n = { bensin: 12, kiosk: 12, diner: 12, luft: 12, diesel: 12, tvatt: 12, verkstad: 12, ladd: 12, lastbil: 5 };
     const m = () => ({ open: true, stjarnor: 7, takt: 40, tjanat: 1e5, rakn: {}, bas: {}, klara: [], niva: { ...n }, personal: { pumpis: true, servitris: true, forestandare: true, mekaniker: true, tvattare: true }, objekt: [['kiosk', 0, 0], ['diner', 6, 0], ['bensin', 2, 5], ['bensin', 4, 5], ['diesel', 6, 5], ['ladd', 8, 5], ['luft', 10, 5], ['tvatt', 1, 8], ['verkstad', 6, 8], ['infart', 1, 12], ['utfart', 11, 12]].map(([k, c, r]) => ({ k, c, r })).concat([{ k: 'dekor', d: 'palm', dekor: true, c: 12, r: 0 }, { k: 'dekor', d: 'lykta', dekor: true, c: 0, r: 3 }]) });
     const d = new Date(), i = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -23,6 +25,13 @@ async function sida(namn, { w = 390, h = 844, dpr = 2, q = '', full = false } = 
 }
 const oppna = (p, r) => p.evaluate(async (r) => { window.__visa(r); await new Promise((k) => setTimeout(k, 60)); const n = window.__ark.arNamn?.() ?? null; window.__ark.stangAlla(); return n; }, r);
 const jobb = [
+  async () => {   // nytt innehåll: allt på eller allt av (config.js NYTT)
+    const p = await sida('innehåll', { full: true });
+    const r = await p.evaluate(async () => { const D = await import('/js/data.js'), C = await import('/js/config.js'); globalThis.__natt = 1; window.__sim(400);
+      window.__visa('mal'); await new Promise((k) => setTimeout(k, 200)); const album = !!window.__yta('album:oppna'); window.__ark.stangAlla();
+      return { nytt: C.NYTT, meny: D.MENYORDNING.length, handelser: D.HANDELSER.length, milstolpar: D.MILSTOLPAR.length, album, vip: !!window.__S.album?.vip }; });
+    const v = r.nytt; kolla(r.meny === (v ? 5 : 2) && r.handelser === (v ? 6 : 3) && r.milstolpar === (v ? 3 : 0) && r.album === v && (v || !r.vip), `nytt innehåll ${v ? 'på' : 'av'}: ${JSON.stringify(r)}`);
+  },
   async () => {
     const p = await sida('utan nät'); let traff = 0;
     for (let i = 0; i < 40 && traff < 4; i++) {   // guiden: tryck på det som går att trycka på (inte «hoppa över»)
@@ -46,6 +55,7 @@ const jobb = [
     const ute = await p.evaluate(() => { const u = window.__U; return ['hud:mynt', 'hud:gems', 'hud:butik', 'hud:meny', 'bar:bygg', 'bar:gava'].filter((i) => { const z = window.__yta(i); return !z || z.x < 0 || z.y < 0 || z.x + z.w > u.W || z.y + z.h > u.H; }); });
     await p.screenshot({ path: path.join(UT, `${n}.png`) }); kolla(!ute.length, `skärm ${n} ${w}×${h}: knapparna innanför ${ute.join(' ')}`); await p.context().close(); } },
 ];
+setTimeout(() => { console.log('✗ provet hann inte klart på 4 min'); process.exit(2); }, 240000).unref();
 await Promise.all(jobb.map((f) => f().catch((e) => fel.push(e.message.split('\n')[0]))));
 // bildtakten mäts för sig, när inget annat körs
 { const p = await sida('takt', { full: true, dpr: 3 }); for (const natt of [0, 1]) { const ms = await p.evaluate(async (n) => { globalThis.__natt = n; window.__sim(40); await new Promise((r) => setTimeout(r, 600)); const t = []; let s = performance.now(); for (let i = 0; i < 90; i++) { await new Promise(requestAnimationFrame); const nu = performance.now(); t.push(nu - s); s = nu; } t.sort((a, b) => a - b); return [t[45], t[85]]; }, natt); kolla(ms[0] < 20, `bildtakt ${natt ? 'natt' : 'dag'}: median ${ms[0].toFixed(1)} ms, 95 % ${ms[1].toFixed(1)} ms`); } }

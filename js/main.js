@@ -2,7 +2,7 @@
 // bensin, diesel, el, luft, biltvätt, verkstad, kiosk och diner. Allt ställs ut fritt på tomten, och bilarna hittar
 // själva vägen dit. Skärmen: instrumentbrädan överst (mynt, ädelstenar, stjärnor, butik, inställningar), macken i
 // mitten och fem knappar längst ner (Bygg, Personal, Mål, Kartan, Gåvan).
-import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP as APPNAMN } from './config.js';
+import { VERSION, NYTT, WEB, APP_STORE_ID, BUNDLE, STATS_APP as APPNAMN } from './config.js';
 import * as st from './state.js';
 import { S, M, mult, niva, antal, har, anstalld, takt, betala, tjana, raknaUpp, boostKvar, intaktF } from './state.js';
 import * as D from './data.js';
@@ -96,7 +96,7 @@ mack.lyssna((typ, d) => {
   } else if (typ === 'gick') {
     if (performance.now() - spel.gickT > 60000 && !anstalld('servitris')) { spel.gickT = performance.now(); meddela(T(['A guest got tired of waiting. Tap the orders, or hire a waitress!', 'En gäst tröttnade på att vänta. Tryck på beställningarna, eller anställ en servitris!']), F.rod0); }
   } else if (typ === 'album') {
-    if (S.guide.klar) meddela(T(['New in your car album: {0}!', 'Nytt i bilalbumet: {0}!'], d === 'vip' ? 'VIP' : T(D.FORDON[d].namn)), F.tur0);
+    if (NYTT && S.guide.klar) meddela(T(['New in your car album: {0}!', 'Nytt i bilalbumet: {0}!'], d === 'vip' ? 'VIP' : T(D.FORDON[d].namn)), F.tur0);
   } else if (typ === 'vip') {
     ljud('kop'); mack.lagg({ typ: 'text', x: d.x, y: d.y - 30, text: T(['VIP bonus!', 'VIP-bonus!']), farg: F.gul0, liv: 1.4 });
   } else if (typ === 'framme' && d.vip) {
@@ -415,7 +415,7 @@ const dricksMynt = () => Math.round(Math.max(40 * mult(), takt() * 90));
 const minMack = () => ({ st: S.mack, stj: M().stjarnor || 0, niva: { ...M().niva }, obj: M().objekt.map((o) => [o.k, o.c, o.r, o.d || '']) });
 function skickaMack() { if (kompisar.kod()) kompisar.mack(minMack()).catch(() => {}); }
 function hamtaDricks() {
-  if (!kompisar.kod()) return;
+  if (!NYTT || !kompisar.kod()) return;
   kompisar.dricksTa().then((lista) => {
     if (!lista.length) return;
     const n = dricksMynt() * lista.length;
@@ -704,7 +704,7 @@ function ruta(nu) {
     }
   }
   // första kvällen: säg vad natten ger (rapporten s4)
-  if (!S.tips?.natt && S.guide.klar && mack.natt()) {
+  if (NYTT && !S.tips?.natt && S.guide.klar && mack.natt()) {
     S.tips = { ...S.tips, natt: true }; st.spara(true);
     tipsa(T(['Evening on the road! The neon is on, and night drivers pay 25% more.', 'Kväll på vägen! Neonskyltarna lyser och nattbilisterna betalar 25 % mer.']), F.tur0);
   }

@@ -1,6 +1,8 @@
 // Road Diner – allt som går att räkna: mackarna längs vägen, byggnaderna, fordonen, personalen, målen och köpen.
 // Texter skrivs som par [engelska, svenska]; de andra tretton språken ligger i js/i18n/<kod>.js.
 
+import { NYTT } from './config.js';
+
 // ---------- mackarna längs ökenvägen ----------
 // mult: hur mycket allt kostar och betalar · stjarnor: stjärnor som krävs vid förra macken · pris: mynt för att öppna
 export const MACKAR = [
@@ -62,7 +64,7 @@ export const laddTid = (n) => Math.max(3, 10 * Math.pow(0.94, n - 1));
 export const luftTid = (n) => Math.max(0.8, 2.6 * Math.pow(0.93, n - 1));
 export const tvattTid = (n) => Math.max(1.5, 5 * Math.pow(0.93, n - 1));
 // milstolpar (rapporten s1): vid nivå 10, 25 och 40 dubblas stationens betalning
-export const MILSTOLPAR = [10, 25, 40];
+export const MILSTOLPAR = NYTT ? [10, 25, 40] : [];
 export const milstolpF = (n) => 2 ** MILSTOLPAR.filter((m) => n >= m).length;
 export const prisF = (n) => (1 + 0.22 * (n - 1)) * milstolpF(n);                     // allt betalar mer per nivå
 export const borden = (n) => Math.min(6, 2 + Math.floor((n + 1) / 3));               // bord i dinern
@@ -79,7 +81,7 @@ export const MENY = {
   paj: { namn: ['Apple Pie', 'Äppelpaj'], pris: 22, niva: 8, kost: 9000 },
   shake: { namn: ['Milkshake', 'Milkshake'], pris: 30, niva: 12, kost: 40000 },
 };
-export const MENYORDNING = ['kaffe', 'pannkaka', 'burgare', 'paj', 'shake'];
+export const MENYORDNING = ['kaffe', 'pannkaka', 'burgare', 'paj', 'shake'].filter((r) => NYTT || !MENY[r].kost);
 export const PRIS = { tank: 7, diesel: 9, maltid: 9, kaffe: 4, godis: 3, laga: 30, ladd: 16, luft: 3, tvatt: 14, parkering: 20 };
 
 // ---------- fordonen ----------
@@ -191,6 +193,7 @@ export const HANDELSER = [
   { id: 'skolbuss', typ: 'buss', namn: ['School Bus Trip', 'Skolutflykten'], text: ['School buses stop for lunch. A class lunch pays x4!', 'Skolbussar stannar för lunch. En klasslunch betalar x4!'], mal: 8 },
   { id: 'festival', typ: 'mattruck', rakna: 'mat', namn: ['Food Truck Festival', 'Matbilsfestivalen'], text: ['Food trucks roll by on the way to the festival. Every meal pays double!', 'Matbilar rullar förbi på väg till festivalen. Varje måltid betalar dubbelt!'], mal: 50 },
 ];
+if (!NYTT) HANDELSER.length = 3;   // de tre första fanns i 1.0
 export const HANDELSE_GEMS = 30;
 
 // ---------- ädelstenar ----------
