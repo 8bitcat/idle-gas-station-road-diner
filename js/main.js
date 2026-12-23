@@ -4,10 +4,10 @@
 // mitten och fem knappar längst ner (Bygg, Personal, Mål, Kartan, Gåvan).
 import { VERSION, NYTT, WEB, APP_STORE_ID, BUNDLE, STATS_APP as APPNAMN } from './config.js';
 import * as st from './state.js';
-import { S, M, mult, niva, antal, har, anstalld, takt, betala, tjana, raknaUpp, boostKvar, intaktF } from './state.js';
+import { S, M, mult, kpris, nivaKost, byggKost, mackPris, ge, niva, antal, har, anstalld, takt, betala, raknaUpp, boostKvar, intaktF } from './state.js';
 import * as D from './data.js';
 import { BYGG, MACKAR, GAVOR, KOP, PERSONAL, HANDELSE_GEMS, BOOST_GEMS, BOOST_MIN, SACK_GEMS, SACK_MIN, KARAVAN_GEMS,
-  nivaPris, byggPris, gemsForMynt, RUTA } from './data.js';
+  gemsForMynt, RUTA } from './data.js';
 import * as mack from './mack.js';
 import { L } from './mack.js';
 import * as G from './sprites.js';
@@ -32,6 +32,9 @@ const s8 = (f, ...a) => { try { window.stats8?.[f]?.(...a); } catch { /* ingen s
 
 // ---------- start ----------
 st.ladda();
+// spara() sätter S.sedd = nu; förra besöket behövs för borta-intäkten i forstaBilden(). Det läses före nyDag(), som sparar
+// vid ny dag: annars blev borta-intäkten 0 vid dagens första besök, alltså för hela natten (rättat 2026-12-23)
+const seddVidStart = S.sedd;
 const nySpelare = !(S.sessioner > 0);
 S.sessioner = (S.sessioner | 0) + 1;
 const dagarBorta = S.sedd ? Math.floor((Date.now() - S.sedd) / 864e5) : 0;
@@ -42,8 +45,6 @@ if (!S.nick) {
   const v = (l) => l[(Math.random() * l.length) | 0];
   S.nick = `${v(a)} ${v(b)} ${10 + ((Math.random() * 90) | 0)}`;
 }
-// spara() sätter S.sedd = nu; förra besöket behövs för borta-intäkten i forstaBilden() (annars blir den alltid 0 vid kallstart)
-const seddVidStart = S.sedd;
 st.spara(true);
 S.sedd = seddVidStart;
 try { window.stats8?.start(APPNAMN, { version: VERSION, befintlig: false, forsta: st.datum(S.forst) }); } catch { /* ok */ }
@@ -205,7 +206,7 @@ const api = {
   gemBrist() { ljud('fel'); ark.stangAlla(); ark.visa('butik', { fokus: 'gems', plats: 'slut_pa_gems' }); api.sett('gems'); },
   sackMynt: () => Math.round(Math.max(100 * mult(), takt() * 60 * SACK_MIN)),
   gemBoost() { S.gems -= BOOST_GEMS; S.boost = Math.max(S.boost, Date.now()) + BOOST_MIN * 60e3; st.spara(true); ljud('upp'); mat('gems_boost'); meddela(T(['Double income for {0} minutes!', 'Dubbel intäkt i {0} minuter!'], BOOST_MIN), F.gul0); },
-  gemSack() { const n = api.sackMynt(); S.gems -= SACK_GEMS; tjana(n); st.spara(true); ljud('mynt'); mat('gems_sack'); meddela(`+${tal(n)}`, F.gul0); },
+  gemSack() { const n = api.sackMynt(); S.gems -= SACK_GEMS; ge(n); st.spara(true); ljud('mynt'); mat('gems_sack'); meddela(`+${tal(n)}`, F.gul0); },
   gemKaravan() { S.gems -= KARAVAN_GEMS; mack.karavan(5); st.spara(true); ljud('tuta'); mat('gems_karavan'); ark.stangAlla(); meddela(T(['A camper caravan is on its way!', 'En husbilskaravan är på väg!']), F.gul0); },
   kop(k) {
     vacka();
@@ -229,7 +230,7 @@ const api = {
   placeraNy, flytta,
   flyttlage() { ark.stangAlla(); flyttlage = true; P = null; },
   uppgradera(k) {
-    const p = nivaPris(k, niva(k), mult());
+    const p = nivaKost(k, niva(k));
     if (niva(k) >= ark.MAXNIVA || !betala(p)) return;
     M().niva[k]++; raknaUpp('uppgr'); ljud('upp'); st.spara(true);
     mat(`uppgr_${k}_${niva(k)}`);
@@ -241,12 +242,12 @@ const api = {
   },
   menyLas(r) {   // en ny rätt på dinerns meny (rapporten s6)
     const m = D.MENY[r];
-    if (!m?.kost || M().meny?.[r] || niva('diner') < m.niva || !betala(Math.round(m.kost * mult()))) return;
+    if (!m?.kost || M().meny?.[r] || niva('diner') < m.niva || !betala(kpris(m.kost))) return;
     M().meny = { ...M().meny, [r]: true }; st.spara(true); ljud('bygg'); mat(`meny_${r}`);
     meddela(T(['New on the menu: {0}! Guests pay more for it.', 'Nytt på menyn: {0}! Gästerna betalar mer för den.'], T(m.namn)), F.gul0);
   },
   anstall(p) {
-    if (!betala(Math.round(PERSONAL[p].pris * mult()))) return;
+    if (!betala(kpris(PERSONAL[p].pris))) return;
     M().personal[p] = true; st.spara(true); ljud('bygg'); mat(`anstall_${p}`);
     meddela(T(['{0} has started working!', '{0} har börjat jobba!'], T(PERSONAL[p].namn)), F.gron0);
   },
@@ -278,11 +279,11 @@ const api = {
   },
   bytMack(i) {
     if (!S.mackar[i]?.open) return;
-    S.mack = i; st.spara(true); mack.nollstall(); P = null; flyttlage = false; ark.stangAlla();
+    S.mack = i; st.nyTakt(); st.spara(true); mack.nollstall(); P = null; flyttlage = false; ark.stangAlla();
     ljud('motor'); meddela(T(MACKAR[i].namn), F.gul0);
   },
   oppnaMack(i) {
-    if (!st.nastaMackOk(i - 1) || !betala(MACKAR[i].pris)) return;
+    if (!st.nastaMackOk(i - 1) || !betala(mackPris(i))) return;
     S.mackar[i].open = true; mat(`mack_${i}`);
     api.bytMack(i);
     happyMoment('mack', st.forstaDag());
@@ -296,7 +297,7 @@ const api = {
     let text;
     if (gv.typ === 'gems') { const n = Math.round(gv.n * f); S.gems += n; text = T(['{0} gems!', '{0} ädelstenar!'], n); }
     else if (gv.typ === 'boost') { const min = Math.round(gv.min * f); S.boost = Math.max(S.boost, Date.now()) + min * 60e3; text = T(['Double income for {0} minutes!', 'Dubbel intäkt i {0} minuter!'], min); }
-    else { const n = Math.round(api.gavaMynt(r.idx) * f); tjana(n); text = T(['{0} coins!', '{0} mynt!'], tal(n)); }
+    else { const n = Math.round(api.gavaMynt(r.idx) * f); ge(n); text = T(['{0} coins!', '{0} mynt!'], tal(n)); }
     if (r.raddad) text += ' ' + T(['(Your streak was saved this week.)', '(Din svit räddades den här veckan.)']);
     st.spara(true); ljud('gava'); mat('gava');
     ark.visa('beloning', { titel: T(['Day {0}', 'Dag {0}'], r.idx + 1), ikon: gv.typ === 'gems' ? 'gem' : gv.typ === 'boost' ? 'boost' : 'mynt', text });
@@ -306,12 +307,12 @@ const api = {
   passInfo() {
     const i = S.mack + 1;
     if (!st.nastaMackOk() || S.mackar[i]?.open || S.kop.own.allt) return null;
-    const kvar = MACKAR[i].pris - S.mynt;
+    const kvar = mackPris(i) - S.mynt;
     if (kvar <= 0) return null;
     const v = Math.max(0.1, takt()), x2 = S.kop.own.dubbel ? 1 : 2, gemMynt = v * 30;
     return { i, namn: T(MACKAR[i].namn), kvar, sek: kvar / v, sekDubbel: S.kop.own.dubbel ? null : kvar / (v * 2), sekAllt: Math.max(0, kvar - (D.KOP.allt.gems + S.gems) * gemMynt) / (v * x2) };
   },
-  erbjudande: () => (roadtripAktiv() ? { k: 'roadtrip', slut: S.erbj.roadtrip + 72 * 3600e3 } : startAktiv() ? { k: 'start', slut: S.forst + START_H * 3600e3 } : null),
+  erbjudande: () => (startAktiv() ? { k: 'start', slut: S.forst + START_H * 3600e3 } : null),
   vred(k, d = 1) {
     const i = Math.max(0, VRED.findIndex((v) => Math.abs(v - S.ljud[k]) < 0.05));
     S.ljud[k] = VRED[Math.max(0, Math.min(VRED.length - 1, i + d))]; st.spara(true);
@@ -352,7 +353,7 @@ const api = {
       d.skickar = false;
       if (r.ok) {
         d.gav = true; const n = dricksMynt();
-        tjana(n); st.spara(true); ljud('kassa'); mat('dricks_gav');
+        ge(n); st.spara(true); ljud('kassa'); mat('dricks_gav');
         meddela(T(['Tip sent! You got {0} coins too.', 'Dricksen är skickad! Du fick också {0} mynt.'], tal(n)), F.gul0);
       } else if (r.fel === 'idag') d.gav = true;
       else meddela(T(['No connection right now.', 'Ingen uppkoppling just nu.']));
@@ -364,45 +365,38 @@ const api = {
     const d = ark.arkData(); if (!d) return;
     let n = d.mynt;
     if (dubbla) { if (S.gems < gems) { api.gemBrist(gems); return; } S.gems -= gems; n *= 2; mat('borta_dubbel'); }
-    tjana(n); st.spara(true); ljud('kassa'); ark.stang();
+    ge(n); st.spara(true); ljud('kassa'); ark.stang();
     meddela(`+${tal(n)}`, F.gul0);
   },
 };
 ark.koppla(api);
 
-// ---------- erbjudanden (G1: startpaketet en gång i 72 timmar) ----------
-// rapporten p3: tiden börjar vid första muren (något kostar mer än spelaren har), inte vid starten. Erbjudandet
-// kommer direkt efter rutan «Mynten räcker inte», och sedan en gång per session så länge tiden går.
+// ---------- erbjudanden ----------
+// balansen 2026-12-23: högst ett erbjudande som visar sig självt per spelpass. Det som inte får plats väntar till nästa pass.
+let erbjPass = false;
+// Roadtrip-paketet: en enda gång, vid första muren (något kostar mer än spelaren har), direkt efter rutan «Mynten räcker
+// inte». Ingen nedräkning: paketet säljs alltid i butiken till samma pris.
 function muren() {
-  if (S.erbj.roadtrip || S.kop.own.roadtrip || !S.guide.klar || guide.aktiv() || allaStjarnor() < 1) return;
-  S.erbj.roadtrip = Date.now(); st.spara(true); mat('roadtrip_muren');
-  ark.visa('erbjudande', { k: 'roadtrip', slut: S.erbj.roadtrip + 72 * 3600e3, fri: true, mur: true });   // köas efter bristrutan
+  if (S.erbj.roadtrip || S.kop.own.roadtrip || !S.guide.klar || guide.aktiv() || allaStjarnor() < 1 || erbjPass) return;
+  erbjPass = true; S.erbj.roadtrip = Date.now(); st.spara(true); mat('roadtrip_muren');
+  ark.visa('erbjudande', { k: 'roadtrip', fri: true, mur: true });   // köas efter bristrutan
   api.sett('roadtrip');
 }
 function passErbjudande() {
-  if (ark.oppen() || guide.aktiv() || P) return;
+  if (ark.oppen() || guide.aktiv() || P || erbjPass) return;
   const p = api.passInfo();
   if (!p || p.sek < 600 || S.erbj.pass?.[p.i]) return;   // under tio minuter kvar: inget erbjudande
-  S.erbj.pass = { ...S.erbj.pass, [p.i]: Date.now() }; st.spara(true);
+  erbjPass = true; S.erbj.pass = { ...S.erbj.pass, [p.i]: Date.now() }; st.spara(true);
   ark.visa('pass', { fri: true }); mat(`pass_visat_${p.i}`); api.sett('dubbel'); api.sett('allt');
 }
 // rapporten p5: startpaketet de första 48 timmarna, en gång som kort och sedan överst i butiken
 const START_H = 48;
 const startAktiv = () => !S.kop.own.start && S.guide.klar && Date.now() < S.forst + START_H * 3600e3 && butik.finnsIButiken('start');
 function visaErbjudande() {
-  if (ark.oppen() || guide.aktiv() || P) return;
-  if (startAktiv() && !S.erbj.startVisad && !roadtripAktiv()) {
-    S.erbj.startVisad = Date.now(); st.spara(true);
-    ark.visa('erbjudande', { k: 'start', slut: S.forst + START_H * 3600e3, fri: true }); api.sett('start');
-    return;
-  }
-  if (S.kop.own.roadtrip || !S.erbj.roadtrip || spel.sett.has('roadtrip')) return;
-  const slut = S.erbj.roadtrip + 72 * 3600e3;
-  if (Date.now() > slut) return;
-  ark.visa('erbjudande', { k: 'roadtrip', slut, fri: true });
-  api.sett('roadtrip');
+  if (ark.oppen() || guide.aktiv() || P || erbjPass || !startAktiv() || S.erbj.startVisad) return;
+  erbjPass = true; S.erbj.startVisad = Date.now(); st.spara(true);
+  ark.visa('erbjudande', { k: 'start', slut: S.forst + START_H * 3600e3, fri: true }); api.sett('start');
 }
-const roadtripAktiv = () => !S.kop.own.roadtrip && S.erbj.roadtrip && Date.now() < S.erbj.roadtrip + 72 * 3600e3;
 
 // ---------- kompisar och fler spel ----------
 function laddaVanner() {
@@ -419,7 +413,7 @@ function hamtaDricks() {
   kompisar.dricksTa().then((lista) => {
     if (!lista.length) return;
     const n = dricksMynt() * lista.length;
-    tjana(n); st.spara(true); ljud('kassa'); mat('dricks_fick');
+    ge(n); st.spara(true); ljud('kassa'); mat('dricks_fick');
     const namn = String(lista[0].namn || '?').slice(0, 16);
     meddela(lista.length > 1 ? T(['{0} friends left you tips! +{1} coins', '{0} kompisar har gett dig dricks! +{1} mynt'], lista.length, tal(n)) : T(['{0} left you a tip! +{1} coins', '{0} har gett dig dricks! +{1} mynt'], namn, tal(n)), F.gul0, 4200);
   }).catch(() => {});
@@ -455,7 +449,7 @@ guide.koppla({
     if (id === 'placera') return !!P;
     if (SMA_KORT.includes(ark.oppen())) return false;
     if (id === 'hamta') return st.aktivaMal().some((a) => a.klar) && (!ark.oppen() || ark.oppen() === 'mal');
-    if (id === 'pumpis') return S.mynt >= Math.round(PERSONAL.pumpis.pris * mult()) && (!ark.oppen() || ark.oppen() === 'personal');
+    if (id === 'pumpis') return S.mynt >= kpris(PERSONAL.pumpis.pris) && (!ark.oppen() || ark.oppen() === 'personal');
     return !ark.oppen() || id === 'bygg';
   },
   oppen: () => ark.oppen(),
@@ -466,11 +460,11 @@ guide.koppla({
     if (id === 'pumpis') return anstalld('pumpis') || !har('bensin');
     return false;
   },
-  ventaArg: (id) => (id === 'pumpis' ? [tal(Math.round(PERSONAL.pumpis.pris * mult()))] : []),
+  ventaArg: (id) => (id === 'pumpis' ? [tal(kpris(PERSONAL.pumpis.pris))] : []),
   vidSteg(id, hoppad) {
     if (id) mat(`guide_${id}`);
     if (id === 'tanka') { mack.kundNu('bil'); return; }
-    if (id === 'bygg') { const behov = byggPris('bensin', antal('bensin'), mult()) + 10; if (S.mynt < behov) { S.mynt = behov; st.spara(true); ljud('mynt'); } return; }
+    if (id === 'bygg') { const behov = byggKost('bensin', antal('bensin')) + 10; if (S.mynt < behov) { S.mynt = behov; st.spara(true); ljud('mynt'); } return; }
     if (id === null) { mat(hoppad ? 'intro_hoppad' : 'intro_klar'); if (!hoppad) meddela(T(['Good luck out on the road!', 'Lycka till ute på vägen!']), F.gul0); }
   },
 });
@@ -481,14 +475,14 @@ const BAR = [
   { id: 'bygg', ikon: 'plus', namn: ['Build', 'Bygg'], gor: () => ark.visa('bygg'), lampa: () => kanBygga() },
   { id: 'personal', ikon: 'personal', namn: ['Staff', 'Folk'], gor: () => ark.visa('personal'), lampa: () => kanAnstalla() },
   { id: 'mal', ikon: 'stjarna', namn: ['Goals', 'Mål'], gor: () => ark.visa('mal'), lampa: () => malKlart() },
-  { id: 'karta', ikon: 'karta', namn: ['Map', 'Karta'], gor: () => ark.visa('karta'), lampa: () => S.mack + 1 < MACKAR.length && !S.mackar[S.mack + 1].open && st.nastaMackOk() && S.mynt >= MACKAR[S.mack + 1].pris },
+  { id: 'karta', ikon: 'karta', namn: ['Map', 'Karta'], gor: () => ark.visa('karta'), lampa: () => S.mack + 1 < MACKAR.length && !S.mackar[S.mack + 1].open && st.nastaMackOk() && S.mynt >= mackPris(S.mack + 1) },
   { id: 'gava', ikon: 'gava', namn: ['Gift', 'Gåva'], gor: () => ark.visa('gava'), lampa: () => st.gavaKlar() },
 ];
 function kanBygga() {
-  for (const k of D.BYGGORDNING) { const n = antal(k); if (n < BYGG[k].max && n === 0 && S.mynt >= byggPris(k, 0, mult())) return true; }
+  for (const k of D.BYGGORDNING) { const n = antal(k); if (n < BYGG[k].max && n === 0 && S.mynt >= byggKost(k, 0)) return true; }
   return false;
 }
-const kanAnstalla = () => D.PERSONALORDNING.some((p) => !anstalld(p) && (!PERSONAL[p].bygg || har(PERSONAL[p].bygg)) && S.mynt >= PERSONAL[p].pris * mult());
+const kanAnstalla = () => D.PERSONALORDNING.some((p) => !anstalld(p) && (!PERSONAL[p].bygg || har(PERSONAL[p].bygg)) && S.mynt >= kpris(PERSONAL[p].pris));
 const malKlart = () => st.aktivaMal().some((a) => a.klar) || st.dagsmal().some((x) => !x.tagen && x.har >= x.n) || (st.handelseNu() && !S.handelse.tagen && S.handelse.har >= st.handelseNu().mal);
 
 // himlen och marken utanför macken (provas ur mackens egen bild)
@@ -564,7 +558,7 @@ function ritaHud() {
   yta('hud:stjarnor', sx, py - 4, 36, 24, () => ark.visa('mal'), { marg: 2 });
   const bw = 28, bx = U.bx + U.bw - 2 * bw - 5;
   hudKnapp('hud:butik', bx, y + 2, bw, HUD_H - 5, 'butik', T(['Shop', 'Butik']), 'tur', () => ark.visa('butik'));
-  if (roadtripAktiv()) lampa(bx + bw - 3, y + 3);
+  if (startAktiv()) lampa(bx + bw - 3, y + 3);
   hudKnapp('hud:meny', bx + bw + 2, y + 2, bw, HUD_H - 5, 'kugge', T(['Menu', 'Meny']), 'krom', () => ark.visa('meny'));
 }
 // «Nästa mål» i sanden under vägen: stjärnorna och mynten mot nästa mack, ett tryck öppnar kartan
@@ -582,14 +576,14 @@ function ritaNasta() {
   kort(x, y, w, NASTA_H - 2, 'remsa');
   skriv(T(['Next: {0}', 'Nästa: {0}'], T(mk.namn)), x + 5, y + 3, { color: F.kram0 });
   skriv(`${T(['Map', 'Karta'])} >`, x + w - 5, y + 3, { color: F.tur0, align: 'r' });
-  const halv = (w - 14) >> 1, sOk = forra.stjarnor >= mk.stjarnor, mOk = S.mynt >= mk.pris;
+  const halv = (w - 14) >> 1, sOk = forra.stjarnor >= mk.stjarnor, mOk = S.mynt >= mackPris(i);
   rita(G.ikon('stjarna', 12), x + 4, y + 13);
   matare(x + 18, y + 18, halv - 54, 4, forra.stjarnor / mk.stjarnor, sOk ? F.gron1 : F.gul1, F.natt4);
   skriv(`${Math.min(forra.stjarnor, mk.stjarnor)}/${mk.stjarnor}`, x + halv, y + 15, { color: sOk ? F.gron0 : F.gul0, align: 'r' });
   rita(G.ikon('mynt', 12), x + halv + 8, y + 13);
-  const mt = `${kortTal(S.mynt)}/${kortTal(mk.pris)}`;
+  const mt = `${kortTal(S.mynt)}/${kortTal(mackPris(i))}`;
   const mw = Math.max(8, w - halv - 30 - textW(mt) - 4);
-  matare(x + halv + 22, y + 18, mw, 4, S.mynt / mk.pris, mOk ? F.gron1 : F.gul1, F.natt4);
+  matare(x + halv + 22, y + 18, mw, 4, S.mynt / mackPris(i), mOk ? F.gron1 : F.gul1, F.natt4);
   // delbelöningarna som små streck på mätaren när stjärnorna är klara (turkos = kvar, mörk = hämtad)
   if (sOk) D.DELMAL.forEach(([andel], j) => { const tx = x + halv + 22 + Math.round(andel * mw); fyll(tx, y + 16, 1, 8, S.mackar[i].delmal?.[j] ? F.natt1 : F.tur0); });
   skriv(mt, x + w - 5, y + 15, { color: mOk ? F.gron0 : F.gul0, align: 'r' });
@@ -680,12 +674,12 @@ function ruta(nu) {
   if ((minutT += dt) > 30) { minutT = 0; if (st.nyDag()) meddela(T(['A new day on the road! New daily goals.', 'En ny dag på vägen! Nya dagsmål.']), F.tur0); }
   // nya klara mål: en remsa en gång
   // första gången en uppgradering går att köpa: säg en gång att stationen ska tryckas på
-  if (S.guide.klar && !S.tips?.uppgr && !P && D.BYGGORDNING.some((k) => har(k) && niva(k) < D.MAXNIVA && S.mynt >= nivaPris(k, niva(k), mult()))) {
+  if (S.guide.klar && !S.tips?.uppgr && !P && D.BYGGORDNING.some((k) => har(k) && niva(k) < D.MAXNIVA && S.mynt >= nivaKost(k, niva(k)))) {
     S.tips = { ...S.tips, uppgr: true }; st.spara(true);
     tipsa(T(['A green tag means you can upgrade. Tap the station to make it faster!', 'En grön lapp betyder att du kan uppgradera. Tryck på stationen för att göra den snabbare!']), F.gron0);
   }
   // första gången en ny rätt går att köpa till menyn: säg det en gång (rapporten s6)
-  if (S.guide.klar && !S.tips?.meny && !P && har('diner') && D.MENYORDNING.some((r) => D.MENY[r].kost && !M().meny?.[r] && niva('diner') >= D.MENY[r].niva && S.mynt >= D.MENY[r].kost * mult())) {
+  if (S.guide.klar && !S.tips?.meny && !P && har('diner') && D.MENYORDNING.some((r) => D.MENY[r].kost && !M().meny?.[r] && niva('diner') >= D.MENY[r].niva && S.mynt >= kpris(D.MENY[r].kost))) {
     S.tips = { ...S.tips, meny: true }; st.spara(true);
     tipsa(T(['A new dish can go on the diner menu! Tap the diner to add it.', 'En ny rätt kan komma på dinerns meny! Tryck på dinern för att lägga till den.']), F.gul0);
   }
@@ -713,7 +707,7 @@ function ruta(nu) {
     if (i > 0 && S.mackar[i - 1].stjarnor >= MACKAR[i].stjarnor) {
       const nm = S.mackar[i]; nm.delmal = nm.delmal || [];
       D.DELMAL.forEach(([andel, gems], j) => {
-        if (nm.delmal[j] || S.mynt < Math.round(andel * MACKAR[i].pris)) return;
+        if (nm.delmal[j] || S.mynt < Math.round(andel * mackPris(i))) return;
         nm.delmal[j] = true; S.gems += gems; st.spara(true); ljud('gava'); mat(`delmal_${MACKAR[i].id}_${j + 1}`);
         meddela(T(['On the way to {0}: +{1} gems!', 'På väg mot {0}: +{1} ädelstenar!'], T(MACKAR[i].namn), gems), F.tur0);
       });
@@ -766,14 +760,18 @@ addEventListener('resize', () => { ui.storlek(); mack.planera(U.W); mack.ordna()
 let doldT = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { doldT = Date.now(); st.spara(true); rapportera(); tystaMusik(); return; }
+  st.nyTakt();
   if (S.ljud.musik > 0) spelaMusik(kvall() ? 'kvall' : 'dag');
-  if (Date.now() - doldT > 30 * 60e3) { S.sessioner++; st.spara(true); }
+  if (Date.now() - doldT > 30 * 60e3) { S.sessioner++; erbjPass = false; st.spara(true); }
   visaBorta(300);
 });
 function visaBorta(minSek) {
   const res = st.bortaIntakt();
   if (guide.aktiv() || res.sek < minSek) return;
-  if (res.mynt > 0) { ark.visa('borta', { ...res }); mat('borta_intakt'); }
+  // Nattskiftet visas i rutan en enda gång, och bara om inget annat erbjudande har visats i passet
+  const natt = res.mynt > 0 && res.tak && !S.kop.own.natt && !S.erbj.natt && !erbjPass;
+  if (natt) { erbjPass = true; S.erbj.natt = Date.now(); }
+  if (res.mynt > 0) { ark.visa('borta', { ...res, natt }); mat('borta_intakt'); }
   else if (res.fullSek > 3600 && !anstalld('forestandare') && allaStjarnor() >= 2) meddela(T(['Hire a manager to earn while you are away!', 'Anställ en föreståndare så tjänar du även när du är borta!']), F.gul0);
   S.sedd = Date.now();
 }
@@ -801,7 +799,7 @@ spelaMusik(kvall() ? 'kvall' : 'dag');
   visaBorta(300);
   if (dagarBorta >= 3) {
     const n = Math.round(Math.max(200 * mult(), takt() * 60 * 30));
-    tjana(n); st.spara(true); mat('valkommen_tillbaka');
+    ge(n); st.spara(true); mat('valkommen_tillbaka');
     ark.visa('beloning', { titel: T(['Welcome back!', 'Välkommen tillbaka!']), ikon: 'gava', text: T(['The truckers missed you! A welcome-back gift: {0} coins.', 'Chaufförerna har saknat dig! En välkommen tillbaka-gåva: {0} mynt.'], tal(n)) });
   }
   setTimeout(visaErbjudande, 2500); setTimeout(passErbjudande, 2700);

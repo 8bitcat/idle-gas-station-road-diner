@@ -4,14 +4,16 @@
 import { NYTT } from './config.js';
 
 // ---------- mackarna längs ökenvägen ----------
-// mult: hur mycket allt kostar och betalar · stjarnor: stjärnor som krävs vid förra macken · pris: mynt för att öppna
+// mult: hur mycket allt betalar · kost: hur mycket dyrare allt på macken är än det den betalar (balansen 2026-12-23)
+// stjarnor: stjärnor som krävs vid förra macken · pris: mynt för att öppna · pris0: priset i 1.0, för den som redan sparade till den
 export const MACKAR = [
-  { id: 'kaktus', namn: ['Cactus Corner', 'Kaktushörnet'], mult: 1, stjarnor: 0, pris: 0, typer: ['bil', 'mc', 'husbil', 'pickup'] },
-  { id: 'berg', namn: ['Mountain Pass', 'Bergspasset'], mult: 8, stjarnor: 10, pris: 60000, typer: ['bil', 'mc', 'husbil', 'jeep'] },
-  { id: 'kust', namn: ['Coast Road', 'Kustvägen'], mult: 60, stjarnor: 10, pris: 900000, typer: ['bil', 'mc', 'husbil', 'surf'] },
-  { id: 'stad', namn: ['Big City', 'Storstaden'], mult: 450, stjarnor: 10, pris: 12000000, typer: ['bil', 'mc', 'taxi', 'pickup'] },
+  { id: 'kaktus', namn: ['Cactus Corner', 'Kaktushörnet'], mult: 1, kost: 1.5, stjarnor: 0, pris: 0, pris0: 0, typer: ['bil', 'mc', 'husbil', 'pickup'] },
+  { id: 'berg', namn: ['Mountain Pass', 'Bergspasset'], mult: 8, kost: 2.5, stjarnor: 10, pris: 150000, pris0: 60000, typer: ['bil', 'mc', 'husbil', 'jeep'] },
+  { id: 'kust', namn: ['Coast Road', 'Kustvägen'], mult: 60, kost: 4, stjarnor: 10, pris: 3000000, pris0: 900000, typer: ['bil', 'mc', 'husbil', 'surf'] },
+  { id: 'stad', namn: ['Big City', 'Storstaden'], mult: 450, kost: 7.5, stjarnor: 10, pris: 60000000, pris0: 12000000, typer: ['bil', 'mc', 'taxi', 'pickup'] },
 ];
 export const STJARNOR_KRAV = 10;
+export const KOST_FRAN = 500;
 
 // ---------- stationerna och husen (spelaren placerar ut allt på rutnätet) ----------
 // w×h: rutor · bygg: pris för den första (× mult) · fler: pris för nästa av samma slag · max: hur många
@@ -123,10 +125,12 @@ export const PERSONAL = {
   tvattare: { namn: ['Washer', 'Tvättare'], bygg: 'tvatt', pris: 2500,
     text: ['Washes twice as fast with a sponge and a hose.', 'Tvättar dubbelt så fort med svamp och slang.'], figur: 'dieselkille' },
   forestandare: { namn: ['Station Manager', 'Föreståndare'], bygg: null, pris: 1200,
-    text: ['Runs the station while you are away: up to 8 hours of income.', 'Sköter macken när du är borta: upp till 8 timmars intäkt.'], figur: 'forestandare' },
+    text: ['Runs the station and earns coins while you are away, for up to 8 hours.', 'Sköter macken och tjänar mynt när du är borta, i upp till 8 timmar.'], figur: 'forestandare' },
 };
 export const PERSONALORDNING = ['pumpis', 'servitris', 'forestandare', 'tvattare', 'mekaniker'];
-export const BORTA_H = 8, NATT_H = 24, BORTA_ANDEL = 0.6;
+// borta: 8 timmar ger ungefär en halvtimmes spelande (24 timmar med Nattskiftet tre gånger så mycket). Mackar som öppnades före
+// balansen (m.r < 2) behåller 0,6. ANDRA_ANDEL: de andra mackarna medan man spelar.
+export const BORTA_H = 8, NATT_H = 24, BORTA_ANDEL = 0.06, BORTA_ANDEL0 = 0.6, ANDRA_ANDEL = 0.6;
 
 // ---------- målen (stjärnorna) ----------
 // typ: vad som räknas · n: hur många (× skala per mack) · bara visa när villkoret finns
@@ -210,8 +214,8 @@ export const KOP = {
   dubbel: { namn: ['Double Till', 'Dubbel kassa'], text: ['All income doubled, forever.', 'All intäkt dubblas, för alltid.'], usd: '$4.99' },
   natt: { namn: ['Night Shift', 'Nattskiftet'], text: ['Your manager earns for 24 hours while you are away instead of 8.', 'Föreståndaren tjänar i 24 timmar när du är borta i stället för 8.'], usd: '$2.99' },
   gems80: { namn: ['Handful of Gems', 'Näve ädelstenar'], text: ['80 gems.', '80 ädelstenar.'], usd: '$0.99', gems: 80, forbruk: true },
-  gems250: { namn: ['Bag of Gems', 'Påse ädelstenar'], text: ['250 gems.', '250 ädelstenar.'], usd: '$2.99', gems: 250, forbruk: true, popular: true },
+  gems250: { namn: ['Bag of Gems', 'Påse ädelstenar'], text: ['250 gems.', '250 ädelstenar.'], usd: '$2.99', gems: 250, forbruk: true },
   gems1300: { namn: ['Chest of Gems', 'Kista ädelstenar'], text: ['1,300 gems.', '1 300 ädelstenar.'], usd: '$9.99', gems: 1300, forbruk: true, varde: true },
   allt: { namn: ['The Whole Road', 'Hela vägen'], text: ['Double Till, Night Shift, 3,000 gems, neon signs and vintage cars as customers.', 'Dubbel kassa, Nattskiftet, 3 000 ädelstenar, neonskyltar och veteranbilar som kunder.'], usd: '$19.99', gems: 3000, basta: true },
 };
-export const KOPORDNING = ['allt', 'roadtrip', 'dubbel', 'natt', 'gems250', 'gems1300', 'gems80'];
+export const KOPORDNING = ['roadtrip', 'allt', 'dubbel', 'natt', 'gems250', 'gems1300', 'gems80'];

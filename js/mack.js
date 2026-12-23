@@ -1,9 +1,9 @@
 // Road Diner – macken i rörelse. Tomten är ett rutnät (16 bildpunkter per ruta) där spelaren ställer ut stationer och
 // hus själv. Bilarna svänger in vid infarten, hittar vägen till en ledig station av rätt slag (bredden-först över fria
 // rutor), ställer sig i kö om den är upptagen, och kör ut genom utfarten. Förarna går till kassan och dinern.
-import { S, M, mult, niva, har, antal, anstalld, intaktF, tjana, raknaUpp, handelseNu } from './state.js';
+import { S, M, mult, nivaKost, niva, har, antal, anstalld, intaktF, tjana, raknaUpp, handelseNu } from './state.js';
 import { FORDON, BILFARGER, MACKAR, PRIS, BYGG, DEKOR, RUTA, KOLS, RADER, tankTid, betalTid, lagaTid, laddTid, luftTid,
-  tvattTid, prisF, borden, kioskChans, dricksF, MAXNIVA, nivaPris, MENY, MENYORDNING } from './data.js';
+  tvattTid, prisF, borden, kioskChans, dricksF, MAXNIVA, MENY, MENYORDNING } from './data.js';
 import { NYTT } from './config.js';
 import { T, kortTal } from './sprak.js';
 import * as G from './sprites.js';
@@ -907,7 +907,7 @@ function ritaOvanpa(ox, oy, t, o) {
       const obj = st.o, k = obj.k;
       if (sedda.has(k) || !BYGG[k]) continue;
       sedda.add(k);
-      const [w, h] = fot(obj), n = niva(k), max = n >= MAXNIVA, pris = nivaPris(k, n, mult()), rad = !max && S.mynt >= pris;
+      const [w, h] = fot(obj), n = niva(k), max = n >= MAXNIVA, pris = nivaKost(k, n), rad = !max && S.mynt >= pris;
       const s1 = T(['Lv {0}', 'Nv {0}'], n), s2 = max ? 'MAX' : kortTal(pris);
       const tw = textW(s1) + textW(s2) + (rad ? 18 : 10), th = 11;
       const tx = Math.round(ox + L.lx + obj.c * RUTA + (w * RUTA - tw) / 2), ty = Math.round(oy + L.ly + (obj.r + h) * RUTA - 3);

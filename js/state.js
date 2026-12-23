@@ -1,9 +1,11 @@
 // Road Diner – spelläget: mynt, mackarna, nivåerna, personalen, målen, dagens gåva och köpen. Sparas i localStorage.
-import { MACKAR, BYGG, BYGGORDNING, PERSONAL, MAL, malN, DAGSMAL, DAGSMAL_GEMS, KOP, HANDELSER, BORTA_H, NATT_H,
-  BORTA_ANDEL, MAL_GEMS, STJARNOR_KRAV } from './data.js';
+import { KOST_FRAN, nivaPris, byggPris, MACKAR, BYGG, BYGGORDNING, PERSONAL, MAL, malN, DAGSMAL, DAGSMAL_GEMS, KOP, HANDELSER, BORTA_H, NATT_H,
+  BORTA_ANDEL, BORTA_ANDEL0, ANDRA_ANDEL, MAL_GEMS, STJARNOR_KRAV } from './data.js';
 
 const NYCKEL = 'roaddiner.spel';
 const DAG = 864e5;
+// balansen 2026-12-23: mackar som redan var öppna behåller sina gamla priser och sin gamla borta-intäkt (m.r = 1)
+const REGLER = 2;
 
 export const datum = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const dagNr = (s) => Math.round(new Date(s + 'T12:00:00').getTime() / DAG);
@@ -18,11 +20,11 @@ function nyMack(i) {
   niva.bensin = 1; niva.kiosk = 1;
   // startläget: kiosken uppe i mitten, en bensinpump, infarten till vänster och utfarten till höger
   const objekt = [{ k: 'kiosk', c: 5, r: 1 }, { k: 'bensin', c: 6, r: 7 }, { k: 'infart', c: 2, r: 12 }, { k: 'utfart', c: 11, r: 12 }];
-  return { open: i === 0, objekt, niva, personal: {}, klara: [], stjarnor: 0, rakn: {}, takt: 0.4 * MACKAR[i].mult, tjanat: 0 };
+  return { open: i === 0, objekt, niva, personal: {}, klara: [], stjarnor: 0, rakn: {}, takt: 0.4 * MACKAR[i].mult, tjanat: 0, r: REGLER };
 }
 function nytt() {
   return {
-    v: 1, mynt: 25, gems: 10, mack: 0, mackar: MACKAR.map((_, i) => nyMack(i)),
+    v: 1, regler: REGLER, mynt: 25, gems: 10, mack: 0, mackar: MACKAR.map((_, i) => nyMack(i)),
     dag: { datum: '', n: 0, mal: [], rakn: {} },
     gava: { idx: 0, senast: '', svit: 0, raddad: '' },
     boost: 0, guldpump: false, kop: { own: {}, tx: [] }, erbj: {},
@@ -39,6 +41,11 @@ export function ladda() {
       const bas = nytt();
       S = Object.assign(bas, r);
       S.mackar = MACKAR.map((_, i) => Object.assign(nyMack(i), r.mackar?.[i] || {}));
+      if (!r.regler) {   // sparning från före balansen: inget som är påbörjat får bli dyrare
+        S.mackar.forEach((m, i) => { if (m.open) m.r = 1; else if (S.mackar[i - 1]?.open) m.pris0 = true; });
+        S.natt0 = !!S.kop.own.natt;
+      }
+      S.regler = REGLER;
       for (const m of S.mackar) for (const k of BYGGORDNING) if (m.niva[k] == null) m.niva[k] = 0;
     }
   } catch { /* trasig sparning: börja om */ }
@@ -55,6 +62,13 @@ export function nollstall() { S = nytt(); spara(true); }
 // ---------- den aktiva macken ----------
 export const M = () => S.mackar[S.mack];
 export const mult = (i = S.mack) => MACKAR[i].mult;
+// det som köps på macken: grundpriset × mult × mackens kost. På första macken gäller det bara det som kostar minst KOST_FRAN,
+// så att de första minuterna är som förut.
+const kostF = (bas) => (M().r >= 2 && (S.mack > 0 || bas >= KOST_FRAN) ? MACKAR[S.mack].kost : 1);
+export const kpris = (bas) => Math.round(bas * mult() * kostF(bas));                             // personal, menyn, pynt
+export const nivaKost = (k, n) => { const p = nivaPris(k, n, mult()); return Math.round(p * kostF(p / mult())); };
+export const byggKost = (k, n) => { const p = byggPris(k, n, mult()); return Math.round(p * kostF(p / mult())); };
+export const mackPris = (i) => (S.mackar[i].pris0 ? MACKAR[i].pris0 : MACKAR[i].pris);          // att öppna macken
 export const niva = (k, m = M()) => m.niva[k] | 0;
 export const antal = (k, m = M()) => m.objekt.filter((o) => o.k === k).length;
 export const har = (k, m = M()) => antal(k, m) > 0;
@@ -74,10 +88,15 @@ export function tjana(n, mack = S.mack) {
   if (mack === S.mack) fonster.sum += n;
   return n;
 }
+// mynt som inte är macken själv (borta, gåvor, säckar, dricks): in i kassan och målen, men aldrig i takten,
+// annars växer nästa borta-intäkt av den förra
+export function ge(n, mack = S.mack) { const f = fonster.sum; n = tjana(n, mack); fonster.sum = f; return n; }
+export function nyTakt() { fonster = { t: Date.now(), sum: 0 }; }   // ny mack, eller tillbaka från bakgrunden
 // taktmätaren: medel över minuter med spel, sparad per mack (för borta-intäkten)
 export function mataTakt() {
   const dt = (Date.now() - fonster.t) / 1000;
   if (dt < 20) return;
+  if (dt > 60) { nyTakt(); return; }   // appen har legat i bakgrunden: ingen riktig mätning
   const nu = fonster.sum / dt / intaktF(), m = M();
   m.takt = m.takt ? m.takt * 0.7 + nu * 0.3 : nu;
   fonster = { t: Date.now(), sum: 0 };
@@ -205,13 +224,13 @@ export function bortaIntakt(nu = Date.now()) {
   const sek = Math.min(Math.max(0, (nu - (S.sedd || nu)) / 1000), bortaTimmar() * 3600);
   const fullSek = (nu - (S.sedd || nu)) / 1000;
   let sum = 0;
-  S.mackar.forEach((m, i) => { if (m.open && m.personal.forestandare) sum += takt(i) * BORTA_ANDEL * sek; });
+  S.mackar.forEach((m, i) => { if (m.open && m.personal.forestandare) sum += takt(i) * (m.r >= 2 && !S.natt0 ? BORTA_ANDEL : BORTA_ANDEL0) * sek; });
   return { mynt: Math.round(sum * intaktF()), sek, fullSek, tak: fullSek > bortaTimmar() * 3600 && sum > 0 };
 }
 // de andra mackarna med föreståndare tjänar också medan man spelar här (lite långsammare)
 export function andraMackar(dt) {
   let sum = 0;
-  S.mackar.forEach((m, i) => { if (i !== S.mack && m.open && m.personal.forestandare) sum += takt(i) * BORTA_ANDEL * dt; });
+  S.mackar.forEach((m, i) => { if (i !== S.mack && m.open && m.personal.forestandare) sum += takt(i) * ANDRA_ANDEL * dt; });
   return sum * intaktF();
 }
 

@@ -1,10 +1,10 @@
 // Road Diner – rutorna: menykorten som öppnas över macken (bygg, en station, personal, mål, kartan, gåvan, butiken,
 // menyn, kompisar, fler spel) och de små korten (belöning, borta, erbjudande, notisfrågan, myntbrist).
 // Rutan ritar bara; allt som ändrar spelet går genom `api` som main.js kopplar in.
-import { S, M, mult, niva, antal, har, anstalld, takt, aktivaMal, dagsmal, gavaKlar, svitNu, handelseNu, nastaHandelse,
+import { S, M, mult, kpris, nivaKost, byggKost, mackPris, niva, antal, har, anstalld, takt, aktivaMal, dagsmal, gavaKlar, svitNu, handelseNu, nastaHandelse,
   stjarnorKvar, nastaMackOk } from './state.js';
-import { MACKAR, BYGG, BYGGORDNING, DEKOR, DEKORORDNING, PERSONAL, PERSONALORDNING, KOP, KOPORDNING, GAVOR, nivaPris,
-  byggPris, tankTid, betalTid, lagaTid, laddTid, luftTid, tvattTid, prisF, MILSTOLPAR, borden, dricksF, BOOST_GEMS, BOOST_MIN,
+import { MACKAR, BYGG, BYGGORDNING, DEKOR, DEKORORDNING, PERSONAL, PERSONALORDNING, KOP, KOPORDNING, GAVOR,
+  tankTid, betalTid, lagaTid, laddTid, luftTid, tvattTid, prisF, MILSTOLPAR, borden, dricksF, BOOST_GEMS, BOOST_MIN,
   SACK_GEMS, SACK_MIN, KARAVAN_GEMS, HANDELSE_GEMS, MAL_GEMS, STJARNOR_KRAV, MAXNIVA, ALBUM, ALBUM_GEMS, FORDON, KOLS, RADER, MENY, MENYORDNING } from './data.js';
 import { T, tal, tid, SPRAKLISTA, SPRAK, sprakNamn } from './sprak.js';
 import * as G from './sprites.js';
@@ -131,7 +131,7 @@ function byggRuta(x, y, w) {
   y += 26;
   y += rubrik(T(['Stations and buildings', 'Stationer och hus']), x, y, w);
   for (const k of BYGGORDNING) {
-    const b = BYGG[k], n = antal(k), pris = byggPris(k, n, mult()), full = n >= b.max;
+    const b = BYGG[k], n = antal(k), pris = byggKost(k, n), full = n >= b.max;
     const h = Math.max(44, 20 + hojdFor(T(b.text), w - 84));
     rad(x, y, w, h, full ? F.kram1 : F.kram0);
     rita(ik(b.ikon), x + 5, y + 5);
@@ -146,7 +146,7 @@ function byggRuta(x, y, w) {
   y += rubrik(T(['Decorations (+1% tips each)', 'Pynt (+1 % dricks var)']), x, y, w);
   const kol = 3, tw = Math.floor((w - (kol - 1) * 4) / kol);
   DEKORORDNING.forEach((d, i) => {
-    const c = i % kol, tx = x + c * (tw + 4), ty = y + Math.floor(i / kol) * 66, pris = Math.round(DEKOR[d].pris * mult());
+    const c = i % kol, tx = x + c * (tw + 4), ty = y + Math.floor(i / kol) * 66, pris = kpris(DEKOR[d].pris);
     rad(tx, ty, tw, 62);
     const bild = dekorBild(d);
     rita(bild, tx + ((tw - bild.width) >> 1), ty + 32 - bild.height);
@@ -201,7 +201,7 @@ function stationRuta(x, y, w, d) {
       y += 11;
     }
     y += 4;
-    const pris = nivaPris(k, n, mult());
+    const pris = nivaKost(k, n);
     rad(x, y, w, 26, F.gul0);
     rita(ik('pil'), x + 5, y + 7);
     skriv(T(['Upgrade to level {0}', 'Uppgradera till nivå {0}'], n + 1), x + 21, y + 8, { color: F.blak });
@@ -210,7 +210,7 @@ function stationRuta(x, y, w, d) {
   } else { bock(x, y, T(['Top level!', 'Högsta nivån!'])); y += 16; }
   const st = antal(k);
   if (st < b.max) {
-    const pris = byggPris(k, st, mult());
+    const pris = byggKost(k, st);
     rad(x, y, w, 26);
     skriv(T(['Build another ({0}/{1})', 'Bygg en till ({0}/{1})'], st, b.max), x + 6, y + 8, { color: F.blak });
     prisKnapp('station:fler', x + w - 60, y + 3, 56, pris, () => api.placeraNy({ k }, pris));
@@ -237,7 +237,7 @@ function dinerMeny(x, y, w, n) {
     skriv(T(['Pays {0}', 'Betalar {0}'], tal(betal)), x + 21, y + 13, { color: F.blak3 });
     if (finns) bock(x + w - 16, y + 6);
     else if (n < m.niva) skriv(T(['Diner level {0}', 'Dinern nivå {0}'], m.niva), x + w - 4, y + 9, { color: F.blak3, align: 'r' });
-    else prisKnapp(`meny:${r}`, x + w - 62, y + 2, 58, Math.round(m.kost * mult()), () => api.menyLas(r));
+    else prisKnapp(`meny:${r}`, x + w - 62, y + 2, 58, kpris(m.kost), () => api.menyLas(r));
     y += 28;
   }
   return y - y0;
@@ -245,7 +245,7 @@ function dinerMeny(x, y, w, n) {
 
 // ================= PERSONAL =================
 function personalRad(p, x, y, w) {
-  const P = PERSONAL[p], h = Math.max(50, 20 + hojdFor(T(P.text), w - 90)), hyrd = anstalld(p), pris = Math.round(P.pris * mult());
+  const P = PERSONAL[p], h = Math.max(50, 20 + hojdFor(T(P.text), w - 90)), hyrd = anstalld(p), pris = kpris(P.pris);
   rad(x, y, w, h, hyrd ? F.kram1 : F.kram0);
   kakel(x + 4, y + 4, 19, 28, 2, F.tur3); kakel(x + 5, y + 5, 17, 26, 1, F.tur1); fyll(x + 6, y + 25, 15, 5, F.tur2); rita(G.figur(P.figur, 0, 'n', 0), x + 6, y + 7);
   skriv(T(P.namn), x + 27, y + 5, { color: F.blak });
@@ -314,8 +314,8 @@ function malRuta(x, y, w) {
   // och mynten som krävs efter stjärnorna, i förväg (rapporten u4)
   if (stangd) {
     rita(ik('mynt'), x + 5, y + 40);
-    skriv(T(['Then {0} coins to drive there', 'Sedan {0} mynt för att åka dit'], tal(nasta.pris)), x + 21, y + 40, { color: F.blak2 });
-    matare(x + 21, y + 52, w - 28, 4, S.mynt / nasta.pris, S.mynt >= nasta.pris ? F.gron1 : F.gul1, F.kram2);
+    skriv(T(['Then {0} coins to drive there', 'Sedan {0} mynt för att åka dit'], tal(mackPris(S.mack + 1))), x + 21, y + 40, { color: F.blak2 });
+    matare(x + 21, y + 52, w - 28, 4, S.mynt / mackPris(S.mack + 1), S.mynt >= mackPris(S.mack + 1) ? F.gron1 : F.gul1, F.kram2);
   }
   y += stangd ? 68 : 46;
   y += rubrik(T(['Station goals', 'Mackens mål']), x, y, w);
@@ -392,7 +392,7 @@ function kartRuta(x, y, w) {
     } else {
       const ok = nastaMackOk(i - 1);
       if (!ok) skriv(T(['Needs {0} stars at {1}', 'Kräver {0} stjärnor vid {1}'], mk.stjarnor, T(MACKAR[i - 1].namn)), x + 21, y + 30, { color: F.rod3 });
-      else prisKnapp(`mack:${i}`, x + w - 70, y + 22, 66, mk.pris, () => api.oppnaMack(i));
+      else prisKnapp(`mack:${i}`, x + w - 70, y + 22, 66, mackPris(i), () => api.oppnaMack(i));
     }
     y += h - vh + 4;
   });
@@ -458,7 +458,7 @@ function kopRad(k, x, y, w, o = {}) {
     const kvar = Math.max(0, o.slut - Date.now()) / 1000;
     skriv(T(['Only for {0} more', 'Bara i {0} till'], `${Math.floor(kvar / 3600)}h ${String(Math.floor((kvar % 3600) / 60)).padStart(2, '0')}m`), x + 21, y + h - 13, { color: F.rod3 });
   }
-  const lapp = o.erbjudande ? T(['Offer', 'Erbjudande']) : p.basta ? T(['Best deal', 'Bästa köpet']) : p.popular ? T(['Most popular', 'Populärast']) : p.varde ? T(['Best value', 'Bäst värde']) : '';
+  const lapp = o.erbjudande ? T(['Offer', 'Erbjudande']) : p.basta ? T(['Best deal', 'Bästa köpet']) : p.varde ? T(['Best value', 'Bäst värde']) : '';
   if (lapp) { const lw = textW(lapp) + 8; kakel(x + w - lw - 4, y - 4, lw, 11, 1, bast ? F.rod2 : F.tur2); skriv(lapp, x + w - lw, y - 3, { color: F.vit }); }
   if (agd) bock(x + w - 54, y + h / 2 - 6, T(['Owned', 'Köpt']));
   else knapp(`kop:${k}`, x + w - 62, y + h / 2 - 10, 58, 22, api.pris(k), () => api.kop(k), { farg: bast ? 'rod' : 'tur', ljud: null });
@@ -466,7 +466,7 @@ function kopRad(k, x, y, w, o = {}) {
 }
 function butikRuta(x, y, w, d) {
   const y0 = y;
-  // köpen först; ett erbjudande som gäller nu ligger överst med nedräkning (rapporten u5)
+  // köpen först; startpaketet ligger överst med nedräkning de 48 timmar det säljs (rapporten u5)
   const erb = api.erbjudande?.();
   if (erb) { y += kopRad(erb.k, x, y + 4, w, { erbjudande: true, slut: erb.slut }) + 10; api.sett?.(erb.k); }
   y += rubrik(T(['Road shop', 'Vägbutiken']), x, y, w);
@@ -666,7 +666,7 @@ function bortaRuta(x, y, w, d) {
   rita(ik('mynt'), x + w / 2 - textW(tal(d.mynt)) / 2 - 8, y);
   skriv(tal(d.mynt), x + w / 2 + 7, y + 2, { align: 'c', color: F.rod3 });
   y += 18;
-  if (d.tak && !S.kop.own.natt) {
+  if (d.natt && !S.kop.own.natt) {
     const nt = T(['You were away longer than {0} hours. Night Shift lets your manager work for 24.', 'Du var borta längre än {0} timmar. Med Nattskiftet jobbar föreståndaren i 24.'], 8);
     const nh = Math.max(50, 20 + hojdFor(nt, w - 76));
     rad(x, y, w, nh, F.gul0);
