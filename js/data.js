@@ -137,14 +137,14 @@ export const BORTA_H = 8, NATT_H = 24, BORTA_ANDEL = 0.06, BORTA_ANDEL0 = 0.6, A
 // dem räcker för att komma vidare till de tio stjärnorna. Utan dem hoppar den som köpt ädelstenar förbi hela macken.
 // typ: vad som räknas · n: hur många (× skala per mack) · bara visa när villkoret finns
 export const MAL = [
-  { id: 'tanka1', typ: 'tank', n: 8, lang: [700, 1400], text: ['Fill up {0} vehicles', 'Tanka {0} fordon'] },
+  { id: 'tanka1', typ: 'tank', n: 8, lang: [700, 1600], text: ['Fill up {0} vehicles', 'Tanka {0} fordon'] },
   { id: 'pump2', typ: 'antal:bensin', n: 2, text: ['Place a second petrol pump', 'Ställ ut en andra bensinpump'] },
   { id: 'diner', typ: 'antal:diner', n: 1, text: ['Open the diner', 'Öppna dinern'] },
-  { id: 'mat1', typ: 'mat', n: 10, lang: [400, 700], text: ['Serve {0} meals', 'Servera {0} måltider'] },
+  { id: 'mat1', typ: 'mat', n: 10, lang: [400, 800], text: ['Serve {0} meals', 'Servera {0} måltider'] },
   { id: 'luft', typ: 'antal:luft', n: 1, text: ['Build an air station', 'Bygg en luftstation'] },
   { id: 'pumpis', typ: 'anstall:pumpis', n: 1, text: ['Hire a pump attendant', 'Anställ en pumpskötare'] },
   { id: 'diesel', typ: 'antal:diesel', n: 1, text: ['Build a diesel pump', 'Bygg en dieselpump'] },
-  { id: 'husbil', typ: 'tank:husbil', n: 6, lang: [100, 140], text: ['Fill up {0} campers', 'Tanka {0} husbilar'] },
+  { id: 'husbil', typ: 'tank:husbil', n: 6, lang: [100, 160], text: ['Fill up {0} campers', 'Tanka {0} husbilar'] },
   { id: 'pynt', typ: 'pynt', n: 3, text: ['Decorate with {0} things', 'Pynta med {0} saker'] },
   { id: 'pumpniva', typ: 'niva:bensin', n: 5, text: ['Upgrade the petrol pumps to level {0}', 'Uppgradera bensinpumparna till nivå {0}'] },
   { id: 'tvatt', typ: 'antal:tvatt', n: 1, text: ['Build the car wash', 'Bygg biltvätten'] },
