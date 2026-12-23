@@ -40,6 +40,9 @@ Goals give stars, and ten stars open the next station: Mountain Pass, Coast Road
 DAILY GIFTS AND WEEKEND EVENTS
 A gift every day with a forgiving streak, three daily goals, and a weekend event on the road: a camper caravan, a vintage car rally or a truck convoy.
 
+CAR ALBUM, VIPS AND A BIGGER MENU
+Collect every vehicle in the car album, tap the VIP customers in time for a big bonus, and add burgers, apple pie and milkshakes to the diner menu. At night the neon glows and the headlights light up the road. Visit your friends' stations and leave a tip.
+
 PLAY WITH FRIENDS
 Swap a six-digit friend code and follow each other's stations and streaks. No accounts, no chat.
 
@@ -55,7 +58,15 @@ gas station,tycoon,truck stop,petrol,car games,manager,business,pixel,cafe,car w
 
 **What's New**
 ```
-The station is open! Welcome to Cactus Corner.
+All graphics are redrawn: every car, building, person and landscape, plus a glowing night.
+
+New at the station:
+- Burgers, apple pie and milkshakes on the diner menu
+- A car album to fill
+- VIP customers who pay big if you tap in time
+- Three new weekend events: the Motorbike Club, the School Bus Trip and the Food Truck Festival
+- Milestones that double a station's pay
+- Visit your friends and leave a tip
 ```
 
 **Support URL**
@@ -81,9 +92,9 @@ https://8bitcat.github.io/idle-gas-station-road-diner/
 
 3) Purpose and audience: a cosy gas station tycoon game for all ages. No violence, no chat, no user generated content, no gambling, no random rewards bought with money and no ads.
 
-4) In-app purchases: the bag button at the top right. Road Trip Pack (non-consumable: 50 gems, a golden pump that fuels twice as fast and 2 hours of double income; always in the shop, and offered once from the third session after the first star, valid 72 hours). Double Till (non-consumable: all income doubled). Night Shift (non-consumable: the manager earns for 24 hours while away instead of 8). The Whole Road (non-consumable bundle: Double Till, Night Shift, 3,000 gems, neon signs and vintage cars as customers). Handful, Bag and Chest of Gems (consumables: 80, 250 and 1,300 gems, used to skip waiting for coins). "Restore purchases" is in the Shop and under the gear button.
+4) In-app purchases: the bag button at the top right. Road Trip Pack (non-consumable: 50 gems, a golden pump that fuels twice as fast and 2 hours of double income; always in the shop, and offered once from the third session after the first star, valid 72 hours). Starter Pack (new in 1.1, non-consumable: 100 gems, a pump attendant and a waitress at the current station and 30 minutes of double income; offered only during the first 48 hours after the first launch, once the short guide is finished or skipped). Double Till (non-consumable: all income doubled). Night Shift (non-consumable: the manager earns for 24 hours while away instead of 8). The Whole Road (non-consumable bundle: Double Till, Night Shift, 3,000 gems, neon signs and vintage cars as customers). Handful, Bag and Chest of Gems (consumables: 80, 250 and 1,300 gems, used to skip waiting for coins). "Restore purchases" is in the Shop and under the gear button.
 
-5) Friends (optional, gear button → "Friends"): no accounts. Each install gets a random six-digit code and a nickname made from built-in words; players cannot type names or messages. Adding a friend's code shows the friend's station, streak and vehicles filled today. Data is stored on the game's own server roaddiner.8bitcat.io.
+5) Friends (optional, gear button → "Friends"): no accounts. Each install gets a random six-digit code and a nickname made from built-in words; players cannot type names or messages. Adding a friend's code shows the friend's station, streak and vehicles filled today. New in 1.1: "Visit" shows the friend's lot from above and "Leave a tip" gives both players coins once a day per friend. Data is stored on the game's own server roaddiner.8bitcat.io.
 
 6) Notifications: after the first star the game explains first, then shows Apple's prompt. Local reminders (the till is full when the manager's hours are up, the daily gift, the weekend event on the road) at most twice a day, never between 21 and 08. If allowed, the push token, language and time zone are sent to roaddiner.8bitcat.io, which can send "your friend filled up 30 vehicles" and a reminder after 3, 7 and 14 days away. Turned off under the gear button.
 ```

@@ -39,6 +39,9 @@ Mål ger stjärnor, och tio stjärnor öppnar nästa mack: Bergspasset, Kustväg
 DAGENS GÅVA OCH HELGENS HÄNDELSER
 En gåva varje dag med en förlåtande svit, tre dagsmål och en helghändelse på vägen: en husbilskaravan, ett veteranbilsrally eller en lastbilskonvoj.
 
+BILALBUM, VIP-KUNDER OCH STÖRRE MENY
+Samla alla fordon i bilalbumet, tryck på VIP-kunderna i tid för en stor bonus och lägg till hamburgare, äppelpaj och milkshake på dinerns meny. På natten lyser neonskyltarna, och strålkastarna lyser upp vägen. Hälsa på hos dina kompisar och lämna dricks.
+
 SPELA MED KOMPISAR
 Byt en sexsiffrig kompiskod och följ varandras mackar och svitter. Inga konton, ingen chatt.
 
@@ -54,5 +57,13 @@ bensinmack,mack,tycoon,diner,vägkrog,lastbil,biltvätt,bilspel,simulator,idle,p
 
 **What's New**
 ```
-Macken har öppnat! Välkommen till Kaktushörnet.
+All grafik är omritad: varje bil, hus, person och landskap, och en natt med lysande neon.
+
+Nytt på macken:
+- Hamburgare, äppelpaj och milkshake på dinerns meny
+- Ett bilalbum att fylla
+- VIP-kunder som betalar mycket om du trycker i tid
+- Tre nya helghändelser: Motorcykelklubben, Skolutflykten och Matbilsfestivalen
+- Milstolpar som dubblar stationens betalning
+- Hälsa på hos dina kompisar och lämna dricks
 ```
