@@ -1,6 +1,7 @@
 # HANDOVER – Idle Gas Station: Road Diner (uppdaterad 2026-12-23)
 
 ## Läget nu
+- **24 dec: 1.1 är godkänd och ute. Självuppdatering 1.1.1 är släppt** med innehållet i 1.1, balansen och köpskyddet. `version-1.1` är ihopslagen med `master`. Punkterna om 1.1 i granskning nedan är historik.
 - **App Store:** 1.0 är ute (READY_FOR_SALE). **1.1 (bygge 3) väntar på App Review**, inskick d81f27f1-eb09-4fb8-b560-4fa86c2018fd, AFTER_APPROVAL, med köpet `start` ($0.99) i samma inskick. Rör inte inskicket.
   - Apple ID 6850287089, bundle io.eightbitcat.idlegasstationroaddiner.
 - **Självuppdatering:** 1.0.2 är ute (tagg v1.0.2): ny grafik, animationer och rättningar. Nytt innehåll är avstängt där.
