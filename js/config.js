@@ -1,5 +1,5 @@
 // Spelversionen (webben och självuppdateringen i appen läser den här). Släpp: node tools/slapp.mjs X.Y.Z "…"
-export const VERSION = '1.1.0';
+export const VERSION = '1.1.1';
 // Nytt innehåll går via Apples granskning, inte som självuppdatering: av i 1.0.2, på från appversion 1.1.
 // Gäller menyrätterna, tre helghändelser, bilalbumet, besöken, VIP-kunderna, milstolparna och nattbonusen.
 // Proven sätter globalThis.__nytt för att köra båda lägena.
